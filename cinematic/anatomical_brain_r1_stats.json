@@ -1,0 +1,16 @@
+{
+  "evaluatedVertices": 628522,
+  "evaluatedPolygons": 628512,
+  "boundingBoxBlender": {
+    "width_X": 1.656,
+    "length_AP_Y": 2.162,
+    "height_Z": 1.7491
+  },
+  "parts": [
+    "Brainstem_Pons_Medulla",
+    "Cerebellum_Left",
+    "Cerebellum_Right",
+    "CerebralHemisphere_Left",
+    "CerebralHemisphere_Right"
+  ]
+}

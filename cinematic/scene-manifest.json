@@ -1,6 +1,28 @@
 {
-  "version": "2.7.0",
-  "project": "DATRONIX '27 — The Genesis of Intelligence — Clean-Room Procedural Brain V2 (PEND-010 Resolved)",
+  "version": "2.8.0-r1",
+  "project": "DATRONIX '27 — Reference-Driven Anatomical Brain Sculpt (Gate R1 Ready)",
+  "referenceAnalysis": "cinematic/REFERENCE_ANALYSIS.md",
+  "targetReference": "cinematic/references/neural-brain-target.png",
+  "gateR1Sculpt": {
+    "script": "cinematic/build_anatomical_brain.py",
+    "statsFile": "cinematic/anatomical_brain_r1_stats.json",
+    "seed": 27022027,
+    "license": "MIT / Original DATRONIX '27 Authorship",
+    "evaluatedVertices": 628522,
+    "evaluatedPolygons": 628512,
+    "parts": [
+      "CerebralHemisphere_Left",
+      "CerebralHemisphere_Right",
+      "Cerebellum_Left",
+      "Cerebellum_Right",
+      "Brainstem_Pons_Medulla"
+    ],
+    "boundingBoxBlender": {
+      "width_X": 1.656,
+      "length_AP_Y": 2.162,
+      "height_Z": 1.7491
+    }
+  },
   "coordinateSystem": {
     "threejs": "Y-up right-handed (+X right, +Y up, +Z toward camera)",
     "blender": "Z-up right-handed (+X right, +Y into screen, +Z up)",

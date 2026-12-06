@@ -37,6 +37,7 @@ yarn-error.log*
 
 # large offline cinematic renders
 /cinematic/.renders/
+__pycache__/
 
 # typescript
 *.tsbuildinfo

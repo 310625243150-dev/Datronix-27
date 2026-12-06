@@ -1,12 +1,16 @@
 # DATRONIX '27 — Anatomical & Procedural Asset Licensing Audit
 
-## 1. Current Production Brain Asset Provenance (`PEND-010 RESOLVED`)
-- **Deployable Geometry Files:**
+## 1. Current Anatomical Sculpt & Production Assets (`Gate R1 Ready` / `PEND-010 RESOLVED`)
+- **Gate R1 Master Blender Anatomical Sculpt (`cinematic/build_anatomical_brain.py`):**
+  - Clean-room 5-part watertight mesh builder (`CerebralHemisphere_Left`, `CerebralHemisphere_Right`, `Cerebellum_Left`, `Cerebellum_Right`, `Brainstem_Pons_Medulla`) generated deterministically inside Blender 5.3.0 (`seed: 27022027`; `628,522` evaluated vertices, `628,512` evaluated polygons; stats recorded in [anatomical_brain_r1_stats.json](./anatomical_brain_r1_stats.json)).
+  - **Generation Methodology:** Zero third-party anatomical scans, MRI templates, FreeSurfer data, or ShareAlike meshes. Uses geodesic sphere subdivision + mathematical frontal/parietal/occipital/temporal lobe sculpting, meandering Sylvian fissure, Murray Activation-Inhibition Turing cortical folding, concentric cerebellar folia pleats, and anatomical pons/medulla brainstem modeling.
+  - **External Dataset Rejection Record:** Verified **FreeSurfer (`fsaverage`)** (MGH non-commercial) and **BodyParts3D (DBCLS)** (**CC-BY-SA 2.1 Japan** copyleft ShareAlike + attribution) are incompatible with clean unrestricted commercial/symposium licensing, confirming original clean-room synthesis as the compliant choice.
+  - **Master Sculpt License:** MIT / Original DATRONIX '27 Project Authorship.
+- **Current WebGL Procedural Assets (Preserved at Checkpoint `22aa172` pending Gate R3):**
   - [public/assets/brain/neural-brain-procedural-v1.json](../public/assets/brain/neural-brain-procedural-v1.json) (`3,079,313` bytes; `version: 6`)
   - [public/assets/brain/neural-brain-procedural-shell-v1.json](../public/assets/brain/neural-brain-procedural-shell-v1.json) (`854,997` bytes; `51,200` triangles)
-  - Generator script: [scripts/build-brain-assets.mjs](../scripts/build-brain-assets.mjs) (deterministic procedural seed: `27022027`)
-- **Generation Methodology:** 100% clean-room algorithmic synthesis in JavaScript (`buildIcosphere` order 5 cerebral + order 4 cerebellar subdivisions, neuroanatomically proportioned frontal/parietal/occipital/temporal sculpting, deep interhemispheric & oblique Sylvian clefts, tentorial cerebellar shelf, 3D domain-warped Worley/Voronoi `F2-F1` cellular + serpentine cortical folding `evaluateCorticalFolds`, fine cerebellar folia, continuous `RK2` `N × ∇sulc` cortical-contour streamlines + Catmull-Rom refinement, corpus callosum bridges, deep thalamocortical tracts, volumetric interior nodes, and 14×3 braided data ribbons). Zero external anatomical scans, vertices, topology, or sulcal datasets are read or redistributed.
-- **Deployable Asset License:** MIT / Original DATRONIX '27 Project Authorship — suitable for public web deployment, paid symposium registrations, and corporate sponsor visibility without third-party academic-only dataset encumbrances.
+  - Generator script: [scripts/build-brain-assets.mjs](../scripts/build-brain-assets.mjs) (deterministic seed: `27022027`)
+- **Deployable Asset License:** MIT / Original DATRONIX '27 Project Authorship — suitable for public web deployment, paid symposium registrations, and corporate sponsor visibility without third-party academic or ShareAlike encumbrances.
 
 ## 2. Historical FreeSurfer Removal & Git Repository History Audit
 - **Removed Prototype Derivatives:** Earlier prototype assets derived from FreeSurfer `fsaverage5` (`neural-brain-v3.json` and `neural-brain-shell-v1.json`) and all GIfTI/Nilearn parsing logic have been completely deleted from deployable `public/assets/brain/`, `scripts/build-brain-assets.mjs`, and `cinematic/scene-manifest.json` production inputs.
