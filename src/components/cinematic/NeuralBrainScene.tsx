@@ -751,9 +751,9 @@ function NeuralBrainRig({
     );
     foregroundBokehMaterial.uniforms.uSpreadX.value = spreadX;
 
-    // Final calibrated luminance & emission parity (rich metallic gold desktop + soft non-bloom mobile)
-    const particleExposure = profile.enableBloom ? 0.98 : isMobileLayout ? 1.48 : 1.24;
-    const pathwayExposure = profile.enableBloom ? 0.96 : isMobileLayout ? 1.45 : 1.22;
+    // Final calibrated luminance & emission parity (rich metallic gold desktop + subtle interior depth + soft mobile)
+    const particleExposure = profile.enableBloom ? 1.12 : isMobileLayout ? 1.48 : 1.28;
+    const pathwayExposure = profile.enableBloom ? 1.08 : isMobileLayout ? 1.45 : 1.24;
 
     volumetricCoreMaterial.uniforms.uTime.value = t;
     volumetricCoreMaterial.uniforms.uPixelRatio.value = dpr;
@@ -788,7 +788,7 @@ function NeuralBrainRig({
     secondaryPathwayMat.uniforms.uIsMobile.value = mobileFlag;
 
     interiorPathwayMat.uniforms.uTime.value = t;
-    interiorPathwayMat.uniforms.uExposure.value = pathwayExposure * 0.88;
+    interiorPathwayMat.uniforms.uExposure.value = pathwayExposure * 1.06;
     interiorPathwayMat.uniforms.uReveal.value = mobileReveal;
     interiorPathwayMat.uniforms.uIsMobile.value = mobileFlag;
 
@@ -1086,12 +1086,12 @@ export default function NeuralBrainScene({
 
     async function loadBrainAssets() {
       const [mainRes, shellRes] = await Promise.all([
-        fetch("/assets/brain/neural-brain-v3.json"),
-        fetch("/assets/brain/neural-brain-shell-v1.json"),
+        fetch("/assets/brain/neural-brain-procedural-v1.json"),
+        fetch("/assets/brain/neural-brain-procedural-shell-v1.json"),
       ]);
 
       if (!mainRes.ok) {
-        throw new Error(`Failed to fetch neural brain v3 asset: ${mainRes.status}`);
+        throw new Error(`Failed to fetch procedural neural brain asset: ${mainRes.status}`);
       }
 
       const mainJson = (await mainRes.json()) as BrainV3Payload;

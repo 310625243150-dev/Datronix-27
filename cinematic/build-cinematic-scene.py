@@ -192,8 +192,16 @@ def build_scene(target="desktop", samples=64):
         sec_mat,
         brain_root,
     )
+    if brain_data.get("interiorLinePositions"):
+        build_curve_from_segments(
+            "InteriorOpticalTracts",
+            brain_data["interiorLinePositions"],
+            0.0032,
+            sec_mat,
+            brain_root,
+        )
 
-    # Synaptic hubs via lightweight icosphere instances
+    # Synaptic hubs & sampled interior volumetric nodes via lightweight icosphere instances
     hub_mesh = bpy.data.meshes.new("SynapticHubMesh")
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.016)
     proto = bpy.context.active_object
@@ -208,6 +216,21 @@ def build_scene(target="desktop", samples=64):
         h_obj.location = loc
         h_obj.parent = brain_root
         bpy.context.collection.objects.link(h_obj)
+
+    interior_pos = brain_data.get("interiorParticlePos", [])
+    if interior_pos:
+        interior_mesh = bpy.data.meshes.new("VolumetricCoreNodeMesh")
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.009)
+        iproto = bpy.context.active_object
+        interior_mesh = iproto.data
+        bpy.data.objects.remove(iproto, do_unlink=True)
+        interior_mesh.materials.append(prim_mat)
+        for i in range(0, min(len(interior_pos) // 3, 2200), 2):
+            loc = three_to_blender(interior_pos[i * 3 : i * 3 + 3])
+            n_obj = bpy.data.objects.new(f"CoreNode_{i:04d}", interior_mesh)
+            n_obj.location = loc
+            n_obj.parent = brain_root
+            bpy.context.collection.objects.link(n_obj)
 
     # Restrained Crimson Atmospheric Area Light behind brain
     crimson_light_data = bpy.data.lights.new("CrimsonAuraLight", type="AREA")

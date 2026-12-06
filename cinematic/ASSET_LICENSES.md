@@ -1,28 +1,18 @@
-# DATRONIX '27 — Anatomical & Media Asset Licensing Audit
+# DATRONIX '27 — Anatomical & Procedural Asset Licensing Audit
 
-## 1. Original Anatomical Surface Source
-- **Dataset:** FreeSurfer `fsaverage5` cortical pial surface (`pial_left.gii.gz`, `pial_right.gii.gz`) and sulcal depth scalars (`sulc_left.gii.gz`, `sulc_right.gii.gz`).
-- **Original Authors & Citation:** Bruce Fischl, Martin I. Sereno, Roger B. H. Tootell, and Anders M. Dale (1999), *"High-resolution intersubject averaging and a coordinate system for the cortical surface"*, Human Brain Mapping, 8(4), 272–284.
-- **Distribution Source Used:** `nilearn` (`nilearn/datasets/data/fsaverage5`), version `main`.
+## 1. Current Production Brain Asset Provenance (`PEND-010 RESOLVED`)
+- **Deployable Geometry Files:**
+  - [public/assets/brain/neural-brain-procedural-v1.json](../public/assets/brain/neural-brain-procedural-v1.json) (`3,595,489` bytes; `version: 5`)
+  - [public/assets/brain/neural-brain-procedural-shell-v1.json](../public/assets/brain/neural-brain-procedural-shell-v1.json) (`716,757` bytes; `43,520` triangles)
+  - Generator script: [scripts/build-brain-assets.mjs](../scripts/build-brain-assets.mjs) (deterministic Mulberry32 + sinusoidal PRNG seed: `27022027`)
+- **Generation Methodology:** 100% clean-room algorithmic synthesis in JavaScript (`buildIcosphere` bilateral geodesic subdivisions, analytic frontal/parietal/occipital/temporal lobe sculpting, Sylvian fissure indentation, domain-warped gyral/sulcal heightfield `evaluateGyralField`, synthetic cerebellar folia lobes, stratified serpentine Catmull-Rom cortical/ridge splines, corpus callosum bridges, deep thalamocortical tracts, volumetric core nodes, and 14×3 braided Catmull-Rom data ribbons). Zero external anatomical scans, vertices, topology, or sulcal datasets are read or redistributed.
+- **Deployable Asset License:** MIT / Original DATRONIX '27 Project Authorship — suitable for public web deployment, paid symposium registrations, and corporate sponsor visibility without third-party academic-only dataset encumbrances.
 
-## 2. Dataset License & Redistribution Terms
-- **Important Distinction:** Nilearn's Python library code is distributed under the **BSD-3-Clause License**, which does **not** automatically override upstream anatomical template terms.
-- **Upstream Dataset License:** The `fsaverage` template files originate from **FreeSurfer** (The General Hospital Corporation, d/b/a Massachusetts General Hospital / MGH) and are governed by the **FreeSurfer Software License Agreement** (academic, educational, and non-commercial research permission; commercial product redistribution requires separate MGH clearance). Related Nilearn Zenodo surface polymesh releases (`doi:10.5281/zenodo.24502511`) carry `CC BY 4.0`.
-- **Symposium Scope & Unresolved Release Review:** DATRONIX '27 is a college technical symposium hosted by the Department of Artificial Intelligence and Data Science, Easwari Engineering College. However, because the public event may involve **participant registration fees and corporate sponsorships**, whether collected fees or public sponsor visibility stay strictly within MGH's non-commercial educational scope remains **unresolved until confirmed by legal/MGH review**.
-- **Release Blocker / Mitigation Path:** Flagged as `PEND-010` in `DECISIONS.md`. Before launching public paid registrations or sponsor branding on production, either secure written MGH confirmation/clearance or regenerate `neural-brain-v3.json` and `neural-brain-shell-v1.json` from a clean-room procedural ellipsoidal neural manifold (zero third-party anatomical surface dependency).
+## 2. Historical FreeSurfer Removal & Git Repository History Audit
+- **Removed Prototype Derivatives:** Earlier prototype assets derived from FreeSurfer `fsaverage5` (`neural-brain-v3.json` and `neural-brain-shell-v1.json`) and all GIfTI/Nilearn parsing logic have been completely deleted from deployable `public/assets/brain/`, `scripts/build-brain-assets.mjs`, and `cinematic/scene-manifest.json` production inputs.
+- **Retained Historical Attribution Notice (Mandatory):** Pre-resolution local checkpoint commit `87b267f` (*checkpoint: Gate A1.1 Final Calibration approved baseline (before PEND-010)*) and earlier visual review screenshots preserve historical prototypes derived from FreeSurfer `fsaverage5` (Bruce Fischl, Martin I. Sereno, Roger B. H. Tootell, and Anders M. Dale, 1999, *"High-resolution intersubject averaging and a coordinate system for the cortical surface"*, Human Brain Mapping, 8(4), 272–284; FreeSurfer Software License Agreement, The General Hospital Corporation / MGH; distributed via Nilearn BSD-3-Clause).
+- **Mandatory Pre-Push Action Before Public Git Remote:** Because local Git commit `87b267f` precedes the FreeSurfer removal commit, `git filter-repo` or an orphan clean-branch squash (`git checkout --orphan main-clean`) **must** be executed prior to pushing the Git history to any public remote repository. Note that deployable builds (`src/`, `public/`, `.next/`, `cinematic/`) already contain zero FreeSurfer assets.
 
-## 3. Mandatory Attribution & Modification Notices
-All copies and derivative visual assets retain:
-1. Copyright & license notice in [public/assets/brain/LICENSE.txt](../public/assets/brain/LICENSE.txt).
-2. Citation to Fischl et al. (1999) and acknowledgment of FreeSurfer / MGH and Nilearn.
-3. Explicit marking that the JSON meshes below are **modified derivatives** (re-centered, rescaled, Y-up transformed, and sampled into spline neural filaments), not the original FreeSurfer distribution.
-
-## 4. Generated Derivative Assets
-- `public/assets/brain/neural-brain-v3.json` — Derived cortical spline filaments, synaptic hubs, cortical node subset, and flowing particle current control paths.
-- `public/assets/brain/neural-brain-shell-v1.json` — Derived triangle indices for internal depth-only occlusion.
-- `scripts/build-brain-assets.mjs` — Reproducible build script generating the derivative assets.
-
-## 5. Third-Party Software Dependencies
-- Next.js, React, Three.js, `@react-three/fiber`, `@react-three/drei`, GSAP, Lenis, Framer Motion, Lucide Icons (MIT / permissive open-source licenses).
-- Official Branding Assets: Owner-supplied `public/assets/branding/datronix-logo.png` and `datronix-icon.png` (all rights reserved to DATRONIX '27 / Easwari Engineering College).
-- No stock footage, unlicensed 3D models, or unlicensed audio tracks are used anywhere in the repository.
+## 3. Third-Party Software & Brand Assets
+- Next.js, React, Three.js, `@react-three/fiber`, `@react-three/drei`, GSAP, Lenis, Framer Motion, Lucide Icons: MIT / permissive open-source licenses.
+- Official Branding Assets: Owner-supplied `public/assets/branding/datronix-logo.png` and `datronix-icon.png` (all rights reserved to DATRONIX '27 / Easwari Engineering College). Temporary navbar emblem placeholder [datronix-emblem-placeholder.svg](../public/assets/branding/datronix-emblem-placeholder.svg) remains flagged under `PEND-004`.

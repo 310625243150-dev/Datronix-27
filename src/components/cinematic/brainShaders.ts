@@ -182,15 +182,15 @@ export function createVolumetricCoreParticleMaterial(): VolumetricCoreParticleSh
 
         // Attenuate dense overlap near the exact core centroid so mobile/desktop centres stay airy and crisp
         float radialSpread = smoothstep(0.08, 0.78, length(position));
-        float centerDamp = mix(0.34, 1.0, radialSpread);
+        float centerDamp = mix(0.36, 1.0, radialSpread);
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         float distFromCamera = -mvPosition.z;
-        vAlpha = smoothstep(14.5, 2.5, distFromCamera) * centerDamp * (mix(0.22, 0.32, uIsMobile) + aDepthWeight * 0.36 + vWave * 0.34);
+        vAlpha = smoothstep(14.5, 2.5, distFromCamera) * centerDamp * (mix(0.28, 0.34, uIsMobile) + aDepthWeight * 0.38 + vWave * 0.36);
 
         gl_Position = projectionMatrix * mvPosition;
-        float ptBase = mix(5.4, 8.2, uIsMobile);
-        gl_PointSize = clamp((ptBase * aSize * (0.76 + vWave * 0.42) * uPixelRatio) / max(-mvPosition.z, 1.4), 1.3, mix(7.2, 9.6, uIsMobile));
+        float ptBase = mix(6.2, 8.2, uIsMobile);
+        gl_PointSize = clamp((ptBase * aSize * (0.76 + vWave * 0.42) * uPixelRatio) / max(-mvPosition.z, 1.4), 1.4, mix(8.0, 9.6, uIsMobile));
       }
     `,
     fragmentShader: /* glsl */ `
@@ -217,8 +217,8 @@ export function createVolumetricCoreParticleMaterial(): VolumetricCoreParticleSh
         vec3 col = mix(crimson, gold, 0.45 + vDepthWeight * 0.45);
         col = mix(col, champagne, clamp(vWave * 0.62, 0.0, 1.0));
 
-        float hdr = (0.64 + vWave * 0.66) * uExposure * mix(1.0, 1.08, uIsMobile) * (0.45 + 0.55 * uReveal);
-        gl_FragColor = vec4(col * hdr, clamp((core + halo) * edgeAA * vAlpha * uReveal, 0.0, 0.78));
+        float hdr = (0.94 + vWave * 0.86) * uExposure * mix(1.0, 1.08, uIsMobile) * (0.45 + 0.55 * uReveal);
+        gl_FragColor = vec4(col * hdr, clamp((core + halo) * edgeAA * vAlpha * uReveal, 0.0, 0.88));
       }
     `,
   }) as VolumetricCoreParticleShader;

@@ -1,6 +1,6 @@
 {
-  "version": "2.5.0",
-  "project": "DATRONIX '27 — The Genesis of Intelligence — Gate A1.1 Final Calibrated Hybrid Neural Intelligence",
+  "version": "2.6.0",
+  "project": "DATRONIX '27 — The Genesis of Intelligence — Clean-Room Procedural Neural Architecture (PEND-010 Resolved)",
   "coordinateSystem": {
     "threejs": "Y-up right-handed (+X right, +Y up, +Z toward camera)",
     "blender": "Z-up right-handed (+X right, +Y into screen, +Z up)",
@@ -18,19 +18,22 @@
     "royalIvory": { "hex": "#FFF5ED", "linearRgb": [1.0, 0.9131, 0.8469] }
   },
   "brainAsset": {
-    "sourceJson": "public/assets/brain/neural-brain-v3.json",
-    "assetVersion": 4,
-    "occlusionShellJson": "public/assets/brain/neural-brain-shell-v1.json",
+    "sourceJson": "public/assets/brain/neural-brain-procedural-v1.json",
+    "assetVersion": 5,
+    "occlusionShellJson": "public/assets/brain/neural-brain-procedural-shell-v1.json",
     "occlusionMode": "depth-only-colorWrite-false",
+    "provenance": "100% Clean-Room Mathematical Procedural Manifold (scripts/build-brain-assets.mjs); zero FreeSurfer or third-party anatomical surfaces",
+    "license": "MIT / Original DATRONIX '27 Authorship",
     "particleSeed": 27022027,
     "boundingRadius": 2.1,
     "geometryStats": {
-      "primaryFilaments": 17328,
-      "secondaryFilaments": 7840,
-      "interiorCoreFilaments": 1536,
-      "volumetricCoreParticles": 2600,
-      "corticalSurfaceVertices": 20484,
-      "synapticHubs": 460,
+      "primaryFilaments": 20610,
+      "secondaryFilaments": 10352,
+      "interiorCoreFilaments": 3360,
+      "volumetricCoreParticles": 5200,
+      "corticalSurfaceVertices": 21768,
+      "faceTriangles": 43520,
+      "synapticHubs": 480,
       "ribbonCount": 14,
       "ribbonStrandCount": 42,
       "ribbonParticlesPerStrand": 56,
@@ -50,15 +53,15 @@
     "crimsonAuraIntensity": 0.92,
     "bloom": {
       "threshold": 0.90,
-      "strength": 0.23,
-      "radius": 0.34
+      "strength": 0.25,
+      "radius": 0.35
     },
     "toneMapping": "ACES_FILMIC",
-    "exposure": 0.95
+    "exposure": 0.96
   },
   "shaders": {
-    "desktopParticleExposure": 0.98,
-    "desktopPathwayExposure": 0.96,
+    "desktopParticleExposure": 1.12,
+    "desktopPathwayExposure": 1.08,
     "mobileParticleExposure": 1.48,
     "mobilePathwayExposure": 1.45,
     "metallicGoldLinear": [0.84, 0.53, 0.10],

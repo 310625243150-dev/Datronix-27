@@ -17,7 +17,7 @@
 - [x] Office Bearers infinite 47-card carousel (1.8s centre hold at 128%, 1.3s transitions, no hover pause, manual pause/play)
 - [x] The Timeline & The Network sections on homepage
 
-## Phase 2.2 — Hybrid Cinematic Experience (`GATE A1.1 FINAL CALIBRATION — IMPLEMENTED — AWAITING PROJECT OWNER APPROVAL`)
+## Phase 2.2 — Hybrid Cinematic Experience (`GATE A1.1 APPROVED & PEND-010 RESOLVED — READY FOR GATE A2 APPROVAL`)
 - [x] **Gate A1 — Full-Bleed Real-Time Desktop Redesign (`APPROVED`):**
   - [x] Local rendering tool audit verified (`Blender 5.3.0`, `FFmpeg 9.1`, `ffprobe`, NVIDIA GeForce RTX 5050 Laptop GPU) & anatomical dataset licensing audit (`cinematic/ASSET_LICENSES.md`)
   - [x] Full-bleed ~90% viewport hero & floating navbar (`clamp()` typography, wordmark, countdown, and CTA buttons) for laptop, desktop, ultrawide, and 4K displays
@@ -25,13 +25,16 @@
 - [x] **Gate A1.2 — Mobile Immersive Poster Redesign (`BASELINE ACCEPTED`):**
   - [x] Redesigned `< 1024px` portrait hero into a continuous 3-zone cinematic event poster (`30%` upper capsule navbar + split institution/department + `86vw` transparent wordmark + tagline, `40%` central neural stage, `30%` lower date/countdown/CTAs/scroll cue)
   - [x] Overlapping `0–2.0s` mobile reveal choreography with `prefers-reduced-motion` and `100dvh` stability
-- [ ] **Gate A1.1 Final Visual & Performance Calibration (`IMPLEMENTED — AWAITING PROJECT OWNER APPROVAL`):**
-  - [x] Calibrated desktop lighting (`exposure: 0.95`, `bloom threshold 0.90 / strength 0.23 / radius 0.34`, rich metallic gold `[0.84, 0.53, 0.10]` base filaments, deep crimson shadows, selective ivory-white peaks) & mobile lighting (`1.48x/1.45x` parity, radial core centroid damping, `1.85` DPR cap inside `1.15M` budget, MSAA `antialias: true`)
-  - [x] Refined `14x3` data ribbons (primary/secondary hierarchy & tightened spatial text-zone attenuation), calm composed orbital/impulse motion, `posterSrc`-ready scalable `NeuralBrainFallback`, `--fluid-ui` (`calc(0.45vw + 0.65dvh)`) ultrawide/4K proportions, and non-clipping/non-wrapping `1024x768` boundary framing
-  - [x] Fixed post-render telemetry (`gl.info.autoReset = false` across render + `SelectiveBloomRig` passes, reporting `27` desktop / `13` mobile draw calls, triangles/lines/points, `P50`/`P95` ms, and hardware GPU telemetry on RTX 5050 Vulkan & Intel UHD D3D11 + 4K hysteresis downgrade `high -> balanced`)
-  - [x] Verified full 20-viewport matrix, native `prefers-reduced-motion: reduce`, `?fallback=webgl`, keyboard Tab focus, drawer, Office Bearers carousel, routes, `typecheck`/`lint`/`build`, and `reviews/hybrid-cinematic/gate-a1-1-final/` (`01`–`18` PNGs + `19`–`21` `.mp4`)
-  - [ ] Project owner visual approval of Gate A1.1 Final Calibration (required before Gate A2; keep `PEND-010` open until resolved)
-- [ ] **Gate A2 — Offline Blender Look-Dev Stills:** Render `01-offline-desktop-hero.png`, `02-offline-mobile-hero.png`, and `06-offline-vs-realtime-comparison.png` via Blender Cycles 5.3.0 (pending Gate A1.1 Revised approval)
+- [x] **Gate A1.1 Final Visual & Performance Calibration (`APPROVED BY PROJECT OWNER`):**
+  - [x] Calibrated desktop lighting (`exposure: 0.96`, `bloom threshold 0.90 / strength 0.25 / radius 0.35`, rich metallic gold filaments, deep crimson shadows, selective ivory-white peaks) & mobile lighting (radial core centroid damping, `1.85` DPR cap inside `1.15M` budget, MSAA `antialias: true`)
+  - [x] Refined `14x3` data ribbons, `posterSrc`-ready `NeuralBrainFallback`, `--fluid-ui` 4K/ultrawide scaling, and non-clipping `1024x768` boundary framing
+  - [x] Fixed post-render telemetry (`27` desktop / `13` mobile draw calls, triangles/lines/points, `P50`/`P95` ms, and hardware GPU validation on RTX 5050 Vulkan & Intel UHD D3D11 + 4K hysteresis downgrade)
+- [x] **PEND-010 Clean-Room Procedural Geometry Replacement (`RESOLVED — AWAITING OWNER APPROVAL TO BEGIN GATE A2`):**
+  - [x] Saved Git checkpoint `87b267f` of the approved Gate A1.1 baseline
+  - [x] Authored deterministic clean-room mathematical brain generator (`scripts/build-brain-assets.mjs`, seed `27022027`) outputting `neural-brain-procedural-v1.json` (`21,768` vertices, `20,610` primary, `10,352` secondary, `3,360` interior tracts, `5,200` volumetric interior nodes, `480` hubs, `2,352` ribbon particles) and `neural-brain-procedural-shell-v1.json` (`43,520` triangles)
+  - [x] Removed FreeSurfer derivatives (`neural-brain-v3.json`, `neural-brain-shell-v1.json`) from deployable assets and cinematic inputs; documented provenance and pre-push git history squash requirement (`ASSET_LICENSES.md`, `DECISIONS.md`)
+  - [x] Verified clean Blender 5.3.0 Cycles/OptiX/CUDA import (`1,587` objects, `43,520` faces), RTX 5050 (`165 FPS` 1080p / `148 FPS` 4K), Intel UHD (`36 FPS` 1080p / `83 FPS` emulated mobile / 4K hysteresis `high->balanced`), `typecheck`/`lint`/`build`, regression checks, and `reviews/hybrid-cinematic/licensing-resolution/` evidence (`01`–`07`)
+- [ ] **Gate A2 — Offline Blender Look-Dev Stills:** Render `01-offline-desktop-hero.png`, `02-offline-mobile-hero.png`, and `06-offline-vs-realtime-comparison.png` via Blender Cycles 5.3.0 RTX 5050 OptiX using clean-room `neural-brain-procedural-v1.json` (awaiting owner approval to proceed)
 - [ ] **Gate B — Cinematic Preview:** Low-resolution 7.5s 5-act preview animation & handoff verification (pending Gate A2 approval)
 - [ ] **Gate C — Final Cinematic Integration:** Final WebM/MP4 encoding, HTML5 playback controller, seamless video-to-WebGL handoff, and ScrollTrigger Neural Passage (pending Gate B approval)
 

@@ -1,26 +1,35 @@
-Copyright (c) The nilearn developers.
-All rights reserved.
+# DATRONIX '27 — Procedural Neural Brain Assets Notice (PEND-010 Resolved)
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions
-are met:
-1. Redistributions of source code must retain the above copyright
-   notice, this list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright
-   notice, this list of conditions and the following disclaimer in the
-   documentation and/or other materials provided with the distribution.
-3. Neither the name of the University nor the names of its contributors
-   may be used to endorse or promote products derived from this software
-   without specific prior written permission.
+## Current Deployable Assets (100% Clean-Room Procedural Math)
+- `neural-brain-procedural-v1.json`
+- `neural-brain-procedural-shell-v1.json`
 
-THIS SOFTWARE IS PROVIDED BY THE REGENTS AND CONTRIBUTORS ``AS IS'' AND
-ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED.  IN NO EVENT SHALL THE REGENTS OR CONTRIBUTORS BE LIABLE
-FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
-OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
-HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
-LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
-OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
-SUCH DAMAGE.
+These files are generated exclusively from original mathematical code authored in
+`scripts/build-brain-assets.mjs` (seed `27022027`) using geodesic icosphere
+subdivision, parametric bilateral lobe shaping, domain-warped gyral/sulcal wave
+fields, synthetic cerebellar folia, synthetic corpus callosum bridges, deep
+internal optical tracts, volumetric data points, and Catmull-Rom 14x3 braided
+data ribbons. No external anatomical datasets, FreeSurfer surfaces, or Nilearn
+files are used or redistributed.
+
+License for current deployable procedural assets & generator script: MIT /
+Original DATRONIX '27 Project Authorship (approved for public web distribution,
+symposium registrations, and corporate sponsorship branding).
+
+---
+
+## Historical Archive Attribution Notice (Retained per Audit Requirement)
+Pre-replacement prototype assets (`neural-brain-v3.json` and
+`neural-brain-shell-v1.json`, preserved only in pre-resolution local Git
+checkpoint commit `87b267f` and earlier review renders) were derived from
+FreeSurfer `fsaverage5` cortical pial geometry sourced via Nilearn:
+- Fischl, B., Sereno, M. I., Tootell, R. B. H., & Dale, A. M. (1999).
+  "High-resolution intersubject averaging and a coordinate system for the
+  cortical surface." Human Brain Mapping, 8(4), 272-284.
+- FreeSurfer Software License Agreement (The General Hospital Corporation,
+  Boston, MA) and Nilearn (BSD-3-Clause).
+
+All FreeSurfer-derived files have been removed from `public/assets/brain/` and
+all deployable/cinematic build inputs. Before pushing this repository to any
+public remote, purge or squash commit `87b267f` so historical FreeSurfer blobs
+are not distributed publicly.

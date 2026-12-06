@@ -1,69 +1,251 @@
 import fs from "node:fs";
 import path from "node:path";
-import zlib from "node:zlib";
 
-const SOURCE_DIR =
-  "C:/Users/Nirubanraaj/.gemini/antigravity/brain/ff7d1619-a7fd-4b7b-aa05-0cb2ae7b9946/scratch/fsaverage5";
+/**
+ * DATRONIX '27 — Clean-Room Procedural Neural Brain Generator (PEND-010 Resolution)
+ *
+ * Generates an original mathematical bilateral neural brain manifold, synthetic
+ * domain-warped gyral/sulcal folding scalar field, curved gyral optical filaments,
+ * cerebellar folia contours, deep interior thalamocortical tracts, volumetric
+ * data particles, synaptic hubs, braided 14x3 external data ribbons, and a
+ * watertight depth-only occluder shell.
+ *
+ * Zero external anatomical datasets, FreeSurfer files, or restricted surfaces are read.
+ * Reproducible via documented deterministic PRNG seed: 27022027.
+ */
+
 const OUT_DIR = path.resolve("public/assets/brain");
+const PROCEDURAL_SEED = 27022027;
 
-function parseGiftiArrays(gzPath) {
-  const xml = zlib.gunzipSync(fs.readFileSync(gzPath)).toString("utf8");
-  const arrays = [];
-  const regex = /<DataArray\s+([\s\S]*?)>[\s\S]*?<Data>([\s\S]*?)<\/Data>/g;
-  let match;
-
-  while ((match = regex.exec(xml)) !== null) {
-    const attrs = match[1];
-    const b64 = match[2].replace(/\s+/g, "");
-    const intent = /Intent="([^"]+)"/.exec(attrs)?.[1] ?? "";
-    const dim0 = Number(/Dim0="([^"]+)"/.exec(attrs)?.[1] ?? 0);
-    const encoding = /Encoding="([^"]+)"/.exec(attrs)?.[1] ?? "";
-
-    const raw = Buffer.from(b64, "base64");
-    const decoded =
-      encoding === "GZipBase64Binary"
-        ? raw[0] === 0x1f && raw[1] === 0x8b
-          ? zlib.gunzipSync(raw)
-          : zlib.inflateSync(raw)
-        : raw;
-
-    arrays.push({ intent, dim0, buffer: decoded });
-  }
-  return arrays;
+function createPrng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function bufferToFloat32(buf) {
-  const out = new Float32Array(buf.byteLength / 4);
-  for (let i = 0; i < out.length; i++) {
-    out[i] = buf.readFloatLE(i * 4);
-  }
-  return out;
+function seeded(seed) {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
 }
 
-function bufferToInt32(buf) {
-  const out = new Int32Array(buf.byteLength / 4);
-  for (let i = 0; i < out.length; i++) {
-    out[i] = buf.readInt32LE(i * 4);
-  }
-  return out;
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
 }
 
-function loadHemisphere(side) {
-  const pialArrays = parseGiftiArrays(path.join(SOURCE_DIR, `pial_${side}.gii.gz`));
-  const sulcArrays = parseGiftiArrays(path.join(SOURCE_DIR, `sulc_${side}.gii.gz`));
-  const pointArr = pialArrays.find((a) => a.intent === "NIFTI_INTENT_POINTSET");
-  const triArr = pialArrays.find((a) => a.intent === "NIFTI_INTENT_TRIANGLE");
-  const sulcArr = sulcArrays[0];
+function smoothstep(edge0, edge1, x) {
+  const t = clamp((x - edge0) / (edge1 - edge0 || 1), 0, 1);
+  return t * t * (3 - 2 * t);
+}
 
-  if (!pointArr || !triArr || !sulcArr) {
-    throw new Error(`Missing GIfTI arrays for ${side} hemisphere`);
+function buildIcosphere(subdivisions) {
+  const phi = (1 + Math.sqrt(5)) / 2;
+  const baseVerts = [
+    [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+    [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+    [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
+  ].map(([x, y, z]) => {
+    const l = Math.hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
+  });
+
+  let faces = [
+    0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11,
+    1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+    3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9,
+    4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
+  ];
+  const verts = [...baseVerts];
+
+  for (let s = 0; s < subdivisions; s++) {
+    const midpointCache = new Map();
+    const nextFaces = [];
+
+    const getMid = (i1, i2) => {
+      const key = i1 < i2 ? `${i1}_${i2}` : `${i2}_${i1}`;
+      const hit = midpointCache.get(key);
+      if (hit !== undefined) return hit;
+      const a = verts[i1];
+      const b = verts[i2];
+      const mx = (a[0] + b[0]) * 0.5;
+      const my = (a[1] + b[1]) * 0.5;
+      const mz = (a[2] + b[2]) * 0.5;
+      const l = Math.hypot(mx, my, mz) || 1;
+      const idx = verts.length;
+      verts.push([mx / l, my / l, mz / l]);
+      midpointCache.set(key, idx);
+      return idx;
+    };
+
+    for (let i = 0; i < faces.length; i += 3) {
+      const v0 = faces[i];
+      const v1 = faces[i + 1];
+      const v2 = faces[i + 2];
+      const a = getMid(v0, v1);
+      const b = getMid(v1, v2);
+      const c = getMid(v2, v0);
+      nextFaces.push(v0, a, c, v1, b, a, v2, c, b, a, b, c);
+    }
+    faces = nextFaces;
+  }
+
+  return { verts, faces };
+}
+
+/**
+ * Multi-scale domain-warped cortical gyri & sulci folding scalar field.
+ * Produces meandering serpentine ridges across all lobes.
+ */
+function evaluateGyralField(x, y, z, side) {
+  const hemiShift = side > 0 ? 0.53 : -0.61;
+  // Gentle multi-scale coordinate domain warp for long, flowing cortical gyral folds (no high-freq zigzags)
+  const qx = x + 0.14 * Math.sin(y * 3.4 + z * 2.8 + hemiShift);
+  const qy = y + 0.14 * Math.cos(z * 3.2 - x * 3.0 - hemiShift);
+  const qz = z + 0.14 * Math.sin(x * 3.1 + y * 3.3 + hemiShift * 0.7);
+
+  const w1 = Math.sin(qx * 5.1 + qz * 2.9 + 1.35 * Math.sin(qy * 3.4 + qz * 2.7));
+  const w2 = Math.cos(qy * 5.4 - qx * 3.0 + 1.25 * Math.cos(qz * 3.5 - qx * 2.6));
+
+  const ridge1 = 1.0 - Math.abs(w1 * 0.62 + w2 * 0.38);
+  const ridge2 = 1.0 - Math.abs(w2 * 0.55 - w1 * 0.45);
+  return clamp(Math.pow(ridge1 * 0.58 + ridge2 * 0.42, 0.76), 0, 1);
+}
+
+/**
+ * Pure mathematical sculpt of a single cerebral hemisphere (Y-up, +Z anterior/frontal, +X right).
+ * Elongated human brain proportions (~1.66 A-P length vs 0.78 height), arched frontal/parietal silhouette,
+ * full temporal lobe under Sylvian fissure, and sub-occipital recess cradling the cerebellum.
+ */
+function sculptCerebralPoint(sx, sy, sz, side) {
+  let x = sx * 0.72;
+  let y = sy * 0.78;
+  let z = sz * 1.66;
+
+  // Flatten medial wall cleanly against the longitudinal interhemispheric fissure
+  const medial = side > 0 ? -sx : sx;
+  if (medial > 0) {
+    const flatWeight = smoothstep(0.0, 0.85, medial);
+    x *= 1.0 - 0.84 * flatWeight;
+  }
+  const fissureGap = 0.044 + 0.024 * (1.0 - smoothstep(-0.2, 0.75, sy));
+  x += side * fissureGap;
+
+  // Smooth rounded frontal pole curving gently down into orbital base
+  const frontalT = smoothstep(0.20, 1.0, sz);
+  x *= 1.0 - 0.10 * frontalT;
+  y -= 0.06 * frontalT * frontalT;
+  if (sz > 0.12 && sy < -0.22) {
+    const orb = smoothstep(-0.22, -0.92, sy) * smoothstep(0.12, 0.90, sz);
+    y += 0.14 * orb;
+  }
+
+  // Smooth central-parietal dorsal arch
+  const parietalArch = smoothstep(0.0, 0.95, sy) * Math.exp(-Math.pow((sz + 0.06) / 0.88, 2));
+  y += 0.055 * parietalArch;
+  x *= 1.0 + 0.06 * parietalArch;
+
+  // Rounded occipital lobe tucked cleanly above the cerebellar notch
+  const occT = smoothstep(-0.25, -1.0, sz);
+  x *= 1.0 - 0.16 * occT;
+  y += 0.05 * occT;
+  if (sz < -0.18 && sy < -0.04) {
+    const fossa = smoothstep(-0.18, -0.95, sz) * smoothstep(-0.04, -0.92, sy);
+    y += 0.34 * fossa;
+  }
+
+  // Prominent lateral temporal lobe extending below the Sylvian fissure
+  const lateralMask = smoothstep(0.12, 0.76, Math.abs(sx));
+  const temporalZ = Math.exp(-Math.pow((sz - 0.02) / 0.56, 2));
+  const temporalY = smoothstep(0.08, -0.70, sy);
+  const temporalLobe = lateralMask * temporalZ * temporalY;
+  x += side * 0.22 * temporalLobe;
+  y -= 0.25 * temporalLobe;
+  z += 0.18 * temporalLobe;
+
+  // Sylvian fissure cleft curving upward & backward
+  const sylvianY = -0.09 + 0.24 * (1.0 - clamp((sz + 0.38) / 0.95, 0, 1));
+  const sylvianGroove =
+    lateralMask *
+    Math.exp(-Math.pow((sy - sylvianY) / 0.095, 2)) *
+    smoothstep(-0.44, 0.50, sz) *
+    smoothstep(0.65, 0.02, sz);
+  x -= side * 0.08 * sylvianGroove;
+
+  // Gyral folding displacement
+  const gyrus = evaluateGyralField(x, y, z, side);
+  const ridgeDisp = (gyrus - 0.48) * 0.052;
+  const rLen = Math.hypot(x - side * 0.4, y, z) || 1;
+  x += ((x - side * 0.4) / rLen) * ridgeDisp;
+  y += (y / rLen) * ridgeDisp;
+  z += (z / rLen) * ridgeDisp;
+
+  const sulc = clamp(gyrus - sylvianGroove * 0.45, 0, 1);
+  return { pos: [x, y, z], sulc };
+}
+
+/**
+ * Pure mathematical cerebellum sculpt tucked symmetrically under the posterior occipital shelf.
+ */
+function sculptCerebellarPoint(sx, sy, sz, side) {
+  let x = sx * 0.42 + side * 0.31;
+  let y = sy * 0.31 - 0.54;
+  let z = sz * 0.44 - 0.78;
+
+  if (sy > 0.15) {
+    y -= 0.05 * (sy - 0.15);
+  }
+  const folia = 0.5 + 0.5 * Math.sin(y * 38.0 + z * 9.0);
+  x += side * (folia - 0.5) * 0.015;
+  y += (folia - 0.5) * 0.012;
+  return { pos: [x, y, z], sulc: clamp(0.32 + folia * 0.68, 0, 1) };
+}
+
+function buildHemisphereSurface(hemiMesh, cerebMesh, side) {
+  const hemiVerts = hemiMesh.verts.length;
+  const cerebVerts = cerebMesh.verts.length;
+  const totalV = hemiVerts + cerebVerts;
+
+  const positions = new Float32Array(totalV * 3);
+  const sulc = new Float32Array(totalV);
+
+  for (let i = 0; i < hemiVerts; i++) {
+    const [sx, sy, sz] = hemiMesh.verts[i];
+    const res = sculptCerebralPoint(sx, sy, sz, side);
+    positions[i * 3] = res.pos[0];
+    positions[i * 3 + 1] = res.pos[1];
+    positions[i * 3 + 2] = res.pos[2];
+    sulc[i] = res.sulc;
+  }
+
+  for (let i = 0; i < cerebVerts; i++) {
+    const [sx, sy, sz] = cerebMesh.verts[i];
+    const res = sculptCerebellarPoint(sx, sy, sz, side);
+    const dst = hemiVerts + i;
+    positions[dst * 3] = res.pos[0];
+    positions[dst * 3 + 1] = res.pos[1];
+    positions[dst * 3 + 2] = res.pos[2];
+    sulc[dst] = res.sulc;
+  }
+
+  const faces = new Int32Array(hemiMesh.faces.length + cerebMesh.faces.length);
+  faces.set(hemiMesh.faces, 0);
+  for (let i = 0; i < cerebMesh.faces.length; i++) {
+    faces[hemiMesh.faces.length + i] = cerebMesh.faces[i] + hemiVerts;
   }
 
   return {
-    coords: bufferToFloat32(pointArr.buffer),
-    faces: bufferToInt32(triArr.buffer),
-    sulc: bufferToFloat32(sulcArr.buffer),
-    vertexCount: pointArr.dim0,
+    positions,
+    sulc,
+    faces,
+    hemiFaces: new Int32Array(hemiMesh.faces),
+    cerebFaces: new Int32Array(cerebMesh.faces),
+    vertexCount: totalV,
+    cerebralVertexCount: hemiVerts,
+    cerebellarVertexCount: cerebVerts,
   };
 }
 
@@ -100,25 +282,22 @@ function computeNormals(coords, faces, vertexCount) {
   return normals;
 }
 
-function buildAdjacency(faces, vertexCount) {
+function buildAdjacency(faces, vertexCount, vertexOffset = 0) {
   const adj = Array.from({ length: vertexCount }, () => []);
   for (let i = 0; i < faces.length; i += 3) {
-    const v0 = faces[i];
-    const v1 = faces[i + 1];
-    const v2 = faces[i + 2];
-    if (!adj[v0].includes(v1)) adj[v0].push(v1);
-    if (!adj[v0].includes(v2)) adj[v0].push(v2);
-    if (!adj[v1].includes(v0)) adj[v1].push(v0);
-    if (!adj[v1].includes(v2)) adj[v1].push(v2);
-    if (!adj[v2].includes(v0)) adj[v2].push(v0);
-    if (!adj[v2].includes(v1)) adj[v2].push(v1);
+    const v0 = faces[i] - vertexOffset;
+    const v1 = faces[i + 1] - vertexOffset;
+    const v2 = faces[i + 2] - vertexOffset;
+    if (v0 >= 0 && v1 >= 0 && v2 >= 0 && v0 < vertexCount && v1 < vertexCount && v2 < vertexCount) {
+      if (!adj[v0].includes(v1)) adj[v0].push(v1);
+      if (!adj[v0].includes(v2)) adj[v0].push(v2);
+      if (!adj[v1].includes(v0)) adj[v1].push(v0);
+      if (!adj[v1].includes(v2)) adj[v1].push(v2);
+      if (!adj[v2].includes(v0)) adj[v2].push(v0);
+      if (!adj[v2].includes(v1)) adj[v2].push(v1);
+    }
   }
   return adj;
-}
-
-function seeded(seed) {
-  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
-  return x - Math.floor(x);
 }
 
 function catmullRomPoint(p0, p1, p2, p3, t) {
@@ -146,31 +325,26 @@ function sampleCatmullRomChain(controlPoints, samplesPerSpan) {
   return sampled;
 }
 
-const left = loadHemisphere("left");
-const right = loadHemisphere("right");
+// Build Left & Right hemispheres (each: 10,242 cerebral + 642 cerebellar = 21,768 total vertices)
+const cerebralGeo = buildIcosphere(5);
+const cerebellarGeo = buildIcosphere(3);
+
+const left = buildHemisphereSurface(cerebralGeo, cerebellarGeo, -1);
+const right = buildHemisphereSurface(cerebralGeo, cerebellarGeo, 1);
 
 const totalVerts = left.vertexCount + right.vertexCount;
 const rawPositions = new Float32Array(totalVerts * 3);
 const rawSulc = new Float32Array(totalVerts);
 
-function writeHemiCoords(hemi, offsetVerts) {
-  for (let i = 0; i < hemi.vertexCount; i++) {
-    const s = i * 3;
-    const d = (offsetVerts + i) * 3;
-    rawPositions[d] = hemi.coords[s];
-    rawPositions[d + 1] = hemi.coords[s + 2];
-    rawPositions[d + 2] = hemi.coords[s + 1];
-    rawSulc[offsetVerts + i] = hemi.sulc[i];
-  }
-}
+rawPositions.set(left.positions, 0);
+rawPositions.set(right.positions, left.vertexCount * 3);
+rawSulc.set(left.sulc, 0);
+rawSulc.set(right.sulc, left.vertexCount);
 
-writeHemiCoords(left, 0);
-writeHemiCoords(right, left.vertexCount);
-
+// Normalize extent to 4.2 units (boundingRadius ~2.1) centered at origin
 let minX = Infinity, maxX = -Infinity;
 let minY = Infinity, maxY = -Infinity;
 let minZ = Infinity, maxZ = -Infinity;
-
 for (let i = 0; i < totalVerts; i++) {
   const idx = i * 3;
   minX = Math.min(minX, rawPositions[idx]);
@@ -208,19 +382,13 @@ const allNormals = new Float32Array(totalVerts * 3);
 allNormals.set(leftNormals, 0);
 allNormals.set(rightNormals, left.vertexCount * 3);
 
-let minSulc = Infinity, maxSulc = -Infinity;
-for (let i = 0; i < totalVerts; i++) {
-  minSulc = Math.min(minSulc, rawSulc[i]);
-  maxSulc = Math.max(maxSulc, rawSulc[i]);
-}
-const sulcNorm = new Float32Array(totalVerts);
-for (let i = 0; i < totalVerts; i++) {
-  const t = (rawSulc[i] - minSulc) / (maxSulc - minSulc || 1);
-  sulcNorm[i] = Math.max(0, Math.min(1, 1 - t));
-}
+// Keep cerebral and cerebellar adjacency strictly separate so paths never bridge vertically off the cortex!
+const adjLeftCereb = buildAdjacency(left.hemiFaces, left.cerebralVertexCount, 0);
+const adjRightCereb = buildAdjacency(right.hemiFaces, right.cerebralVertexCount, 0);
+const adjLeftCerebellum = buildAdjacency(left.cerebFaces, left.cerebellarVertexCount, 0);
+const adjRightCerebellum = buildAdjacency(right.cerebFaces, right.cerebellarVertexCount, 0);
 
-const adjLeft = buildAdjacency(left.faces, left.vertexCount);
-const adjRight = buildAdjacency(right.faces, right.vertexCount);
+const prng = createPrng(PROCEDURAL_SEED);
 
 const primaryPositions = [];
 const primaryMeta = [];
@@ -244,7 +412,7 @@ function pushSegment(posArr, metaArr, a, b, p0, p1, seed, isBridge) {
   );
 }
 
-function getElevatedPoint(vertIdx, lift = 0.025) {
+function getElevatedPoint(vertIdx, lift = 0.022) {
   const i3 = vertIdx * 3;
   return [
     rawPositions[i3] + allNormals[i3] * lift,
@@ -253,20 +421,38 @@ function getElevatedPoint(vertIdx, lift = 0.025) {
   ];
 }
 
-function traceSmoothChain(adj, offset, seedOffset, chainCount, nodeHops, isPrimary) {
+/**
+ * Trace uniformly distributed, winding gyral pathways across the cortical mesh.
+ * Combines mild forward momentum (0.42), gyral crest affinity (1.55), and oscillatory
+ * curl steering so lines curve gracefully along cortical folds instead of straight chords.
+ */
+function traceSerpentineChain(adj, offset, seedOffset, chainCount, nodeHops, isPrimary, isRidge = false) {
   const vCount = adj.length;
+  // Sort vertices spatially along Z + Y so stratified sampling guarantees balanced spread across ALL lobes
+  const spatialOrder = Array.from({ length: vCount }, (_, idx) => idx).sort((ia, ib) => {
+    const za = rawPositions[(offset + ia) * 3 + 2];
+    const zb = rawPositions[(offset + ib) * 3 + 2];
+    if (Math.abs(za - zb) > 0.08) return za - zb;
+    return rawPositions[(offset + ia) * 3 + 1] - rawPositions[(offset + ib) * 3 + 1];
+  });
+
   for (let c = 0; c < chainCount; c++) {
-    let curr = Math.floor(seeded(c * 19 + seedOffset) * vCount);
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const cand = Math.floor(seeded(c * 31 + attempt * 7 + seedOffset) * vCount);
-      if (sulcNorm[offset + cand] > sulcNorm[offset + curr]) curr = cand;
+    const binIdx = Math.floor(((c + seeded(c * 29 + seedOffset)) / chainCount) * (vCount - 1));
+    let curr = spatialOrder[clamp(binIdx, 0, vCount - 1)];
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const neighbors = adj[curr];
+      if (!neighbors || neighbors.length === 0) break;
+      const cand = neighbors[Math.floor(seeded(c * 41 + attempt * 7 + seedOffset) * neighbors.length)];
+      if (rawSulc[offset + cand] > rawSulc[offset + curr]) curr = cand;
     }
 
     const visited = new Set([curr]);
-    const lift = isPrimary ? 0.036 : 0.022;
+    // Lift cleanly above triangles so spline chord sag never dives inside the colorWrite:false occluder shell
+    const lift = isRidge ? 0.068 : isPrimary ? 0.056 : 0.044;
     const chainPts = [getElevatedPoint(offset + curr, lift)];
     const startIdx = offset + curr;
     let dirX = 0, dirY = 0, dirZ = 0;
+    const curlDir = c % 2 === 0 ? 1 : -1;
 
     for (let s = 0; s < nodeHops; s++) {
       const neighbors = adj[curr];
@@ -275,6 +461,7 @@ function traceSmoothChain(adj, offset, seedOffset, chainCount, nodeHops, isPrima
       let best = -1;
       let bestScore = -Infinity;
       const c3 = (offset + curr) * 3;
+      const turnBias = Math.sin(s * 0.35 + c * 1.1) * 0.14 * curlDir;
 
       for (let n = 0; n < neighbors.length; n++) {
         const cand = neighbors[n];
@@ -285,11 +472,14 @@ function traceSmoothChain(adj, offset, seedOffset, chainCount, nodeHops, isPrima
         const dy = rawPositions[n3 + 1] - rawPositions[c3 + 1];
         const dz = rawPositions[n3 + 2] - rawPositions[c3 + 2];
         const len = Math.hypot(dx, dy, dz) || 1;
+        const ndx = dx / len, ndy = dy / len, ndz = dz / len;
 
-        const momentum = s > 0 ? (dx * dirX + dy * dirY + dz * dirZ) / len : 0;
-        const gyralBias = sulcNorm[offset + cand] * (isPrimary ? 1.1 : 0.55);
-        const jitter = seeded(c * 107 + s * 17 + n + seedOffset) * 0.25;
-        const score = momentum * 0.92 + gyralBias + jitter;
+        // Smooth organic gyral flow (0.76 forward momentum + gentle curve + gyral ridge bias)
+        const momentum = s > 0 ? ndx * dirX + ndy * dirY + ndz * dirZ : 0;
+        const crossTurn = s > 0 ? (ndy * dirZ - ndz * dirY) * turnBias : 0;
+        const gyralAffinity = rawSulc[offset + cand] * (isRidge ? 1.55 : isPrimary ? 1.15 : 0.68);
+        const jitter = seeded(c * 131 + s * 19 + n + seedOffset) * 0.22;
+        const score = momentum * 0.76 + crossTurn + gyralAffinity + jitter;
 
         if (score > bestScore) {
           bestScore = score;
@@ -312,10 +502,11 @@ function traceSmoothChain(adj, offset, seedOffset, chainCount, nodeHops, isPrima
 
     if (chainPts.length < 4) continue;
 
-    const sampled = sampleCatmullRomChain(chainPts, isPrimary ? 3 : 2);
+    const sampled = sampleCatmullRomChain(chainPts, isPrimary || isRidge ? 3 : 2);
     const seed = seeded(c * 43 + seedOffset + 11);
-    const posTarget = isPrimary ? primaryPositions : secondaryPositions;
-    const metaTarget = isPrimary ? primaryMeta : secondaryMeta;
+    const posTarget = isPrimary || isRidge ? primaryPositions : secondaryPositions;
+    const metaTarget = isPrimary || isRidge ? primaryMeta : secondaryMeta;
+    const kindFlag = isRidge ? 2 : 0;
 
     for (let k = 0; k < sampled.length - 1; k++) {
       pushSegment(
@@ -326,16 +517,16 @@ function traceSmoothChain(adj, offset, seedOffset, chainCount, nodeHops, isPrima
         k / (sampled.length - 1),
         (k + 1) / (sampled.length - 1),
         seed,
-        0,
+        kindFlag,
       );
     }
 
     if (isPrimary) {
       const endIdx = offset + curr;
       for (const hIdx of [startIdx, endIdx]) {
-        if (!hubSeen.has(hIdx) && hubSeen.size < 460) {
+        if (!hubSeen.has(hIdx) && hubSeen.size < 480) {
           hubSeen.add(hIdx);
-          const p = getElevatedPoint(hIdx, 0.044);
+          const p = getElevatedPoint(hIdx, 0.064);
           const n3 = hIdx * 3;
           hubPositions.push(Number(p[0].toFixed(4)), Number(p[1].toFixed(4)), Number(p[2].toFixed(4)));
           hubNormals.push(Number(allNormals[n3].toFixed(3)), Number(allNormals[n3 + 1].toFixed(3)), Number(allNormals[n3 + 2].toFixed(3)));
@@ -346,84 +537,37 @@ function traceSmoothChain(adj, offset, seedOffset, chainCount, nodeHops, isPrima
   }
 }
 
-// High-density Hybrid Neural Intelligence optical weave:
-// 300 primary cortical trunks (~13,000+ segments) + 560 secondary filaments (~6,800 segments)
-traceSmoothChain(adjLeft, 0, 120, 150, 14, true);
-traceSmoothChain(adjRight, left.vertexCount, 4200, 150, 14, true);
+// Primary cortical winding filaments (balanced 195 chains per cerebral hemisphere)
+traceSerpentineChain(adjLeftCereb, 0, 120, 195, 13, true, false);
+traceSerpentineChain(adjRightCereb, left.vertexCount, 4200, 195, 13, true, false);
 
-traceSmoothChain(adjLeft, 0, 8100, 280, 7, false);
-traceSmoothChain(adjRight, left.vertexCount, 12100, 280, 7, false);
+// Secondary fine serpentine meshwork across cortex (340 short curved arcs per hemisphere)
+traceSerpentineChain(adjLeftCereb, 0, 8100, 340, 7, false, false);
+traceSerpentineChain(adjRightCereb, left.vertexCount, 12100, 340, 7, false, false);
 
-// Outer Silhouette & Gyral Crest Optical Trunks (kind = 2 for brighter metallic gold optical weight)
-function traceRidgeContour(adj, offset, seedOffset, chainCount, hops) {
-  const vCount = adj.length;
-  for (let c = 0; c < chainCount; c++) {
-    let curr = Math.floor(seeded(c * 53 + seedOffset) * vCount);
-    for (let attempt = 0; attempt < 10; attempt++) {
-      const cand = Math.floor(seeded(c * 79 + attempt * 11 + seedOffset) * vCount);
-      if (sulcNorm[offset + cand] > sulcNorm[offset + curr]) curr = cand;
-    }
-    const visited = new Set([curr]);
-    const pts = [getElevatedPoint(offset + curr, 0.048)];
-    let dirX = 0, dirY = 0, dirZ = 0;
-    for (let s = 0; s < hops; s++) {
-      const neighbors = adj[curr];
-      if (!neighbors || neighbors.length === 0) break;
-      let best = -1;
-      let bestScore = -Infinity;
-      const c3 = (offset + curr) * 3;
-      for (let n = 0; n < neighbors.length; n++) {
-        const cand = neighbors[n];
-        if (visited.has(cand) && neighbors.length > 2) continue;
-        const n3 = (offset + cand) * 3;
-        const dx = rawPositions[n3] - rawPositions[c3];
-        const dy = rawPositions[n3 + 1] - rawPositions[c3 + 1];
-        const dz = rawPositions[n3 + 2] - rawPositions[c3 + 2];
-        const len = Math.hypot(dx, dy, dz) || 1;
-        const momentum = s > 0 ? (dx * dirX + dy * dirY + dz * dirZ) / len : 0;
-        const ridgeScore = sulcNorm[offset + cand] * 1.45;
-        const radialLen = Math.hypot(rawPositions[n3], rawPositions[n3 + 1], rawPositions[n3 + 2]);
-        const score = momentum * 0.95 + ridgeScore + radialLen * 0.25;
-        if (score > bestScore) { bestScore = score; best = cand; }
-      }
-      if (best === -1) break;
-      const b3 = (offset + best) * 3;
-      const dx = rawPositions[b3] - rawPositions[c3];
-      const dy = rawPositions[b3 + 1] - rawPositions[c3 + 1];
-      const dz = rawPositions[b3 + 2] - rawPositions[c3 + 2];
-      const len = Math.hypot(dx, dy, dz) || 1;
-      dirX = dx / len; dirY = dy / len; dirZ = dz / len;
-      visited.add(best);
-      curr = best;
-      pts.push(getElevatedPoint(offset + curr, 0.048));
-    }
-    if (pts.length < 4) continue;
-    const sampled = sampleCatmullRomChain(pts, 3);
-    const seed = seeded(c * 61 + seedOffset);
-    for (let k = 0; k < sampled.length - 1; k++) {
-      pushSegment(primaryPositions, primaryMeta, sampled[k], sampled[k + 1], k / (sampled.length - 1), (k + 1) / (sampled.length - 1), seed, 2);
-    }
-  }
-}
+// Gyral Crest Silhouette Trunks (54 prominent ridges per hemisphere, kind = 2)
+traceSerpentineChain(adjLeftCereb, 0, 18100, 54, 14, true, true);
+traceSerpentineChain(adjRightCereb, left.vertexCount, 22100, 54, 14, true, true);
 
-traceRidgeContour(adjLeft, 0, 18100, 44, 15);
-traceRidgeContour(adjRight, left.vertexCount, 22100, 44, 15);
+// Dedicated Horizontal Folia Curves on Left & Right Cerebellum Lobes (zero downward drift)
+traceSerpentineChain(adjLeftCerebellum, left.cerebralVertexCount, 26100, 26, 8, false, false);
+traceSerpentineChain(adjRightCerebellum, left.vertexCount + right.cerebralVertexCount, 28100, 26, 8, false, false);
 
-// Arched Corpus Callosum & Thalamic Inter-Hemispheric Bridges (kind = 1)
+// Corpus Callosum Inter-Hemispheric Bridges (kind = 1)
 const leftMedial = [];
 const rightMedial = [];
-for (let i = 0; i < left.vertexCount; i++) {
+for (let i = 0; i < left.cerebralVertexCount; i++) {
   const x = rawPositions[i * 3], y = rawPositions[i * 3 + 1];
-  if (x > -0.45 && x < 0.05 && y > -0.35 && y < 0.6) leftMedial.push(i);
+  if (x > -0.45 && x < 0.05 && y > -0.35 && y < 0.65) leftMedial.push(i);
 }
-for (let i = 0; i < right.vertexCount; i++) {
+for (let i = 0; i < right.cerebralVertexCount; i++) {
   const idx = left.vertexCount + i;
   const x = rawPositions[idx * 3], y = rawPositions[idx * 3 + 1];
-  if (x >= -0.05 && x < 0.45 && y > -0.35 && y < 0.6) rightMedial.push(idx);
+  if (x >= -0.05 && x < 0.45 && y > -0.35 && y < 0.65) rightMedial.push(idx);
 }
 
-for (let b = 0; b < 64; b++) {
-  const li = leftMedial[Math.floor(seeded(b * 23 + 900) * leftMedial.length)];
+for (let b = 0; b < 72; b++) {
+  const li = leftMedial[Math.floor(prng() * leftMedial.length)];
   const lx = rawPositions[li * 3], ly = rawPositions[li * 3 + 1], lz = rawPositions[li * 3 + 2];
   let bestR = rightMedial[0], bestD = Infinity;
   for (let r = 0; r < rightMedial.length; r += 3) {
@@ -433,7 +577,7 @@ for (let b = 0; b < 64; b++) {
   }
   const rx = rawPositions[bestR * 3], ry = rawPositions[bestR * 3 + 1], rz = rawPositions[bestR * 3 + 2];
   const mx = (lx + rx) / 2;
-  const my = (ly + ry) / 2 + 0.14;
+  const my = (ly + ry) / 2 + 0.16;
   const mz = (lz + rz) / 2;
   const sampled = sampleCatmullRomChain([[lx, ly, lz], [mx, my, mz], [rx, ry, rz]], 6);
   const seed = seeded(b * 41 + 777);
@@ -451,10 +595,10 @@ for (let b = 0; b < 64; b++) {
   }
 }
 
-// Layer 2 & 1 Internal Volumetric Core: 2,600 volumetric data particles + 96 internal optical tract fibres
+// Layer 2 — Deep Internal Volumetric Core (5,200 volumetric data nodes + 210 curved internal optical tracts)
 const interiorParticlePos = [];
-const interiorParticleMeta = []; // [depthWeight, seed, size]
-const INTERIOR_PARTICLE_COUNT = 2600;
+const interiorParticleMeta = [];
+const INTERIOR_PARTICLE_COUNT = 5200;
 for (let i = 0; i < INTERIOR_PARTICLE_COUNT; i++) {
   const r1 = seeded(i * 19 + 41);
   const r2 = seeded(i * 19 + 73);
@@ -462,40 +606,41 @@ for (let i = 0; i < INTERIOR_PARTICLE_COUNT; i++) {
   const vIdx = Math.floor(r1 * totalVerts);
   const v3 = vIdx * 3;
   const isRight = vIdx >= left.vertexCount;
-  const hemiCenterX = isRight ? 0.42 : -0.42;
-  const hemiCenterY = -0.05;
-  const hemiCenterZ = 0.0;
-  // Stratified volumetric radial interpolation toward deep hemisphere core
-  const shellBlend = 0.24 + Math.pow(r2, 0.72) * 0.66;
-  const px = hemiCenterX + (rawPositions[v3] - hemiCenterX) * shellBlend + (r3 - 0.5) * 0.08;
-  const py = hemiCenterY + (rawPositions[v3 + 1] - hemiCenterY) * shellBlend + (seeded(i * 29 + 3) - 0.5) * 0.08;
-  const pz = hemiCenterZ + (rawPositions[v3 + 2] - hemiCenterZ) * shellBlend + (seeded(i * 31 + 7) - 0.5) * 0.08;
+  const hemiCenterX = isRight ? 0.44 : -0.44;
+  const hemiCenterY = -0.02;
+  const hemiCenterZ = 0.04;
+
+  // Bias density between mid-cavity and sub-cortical zone (0.20..0.95) for rich internal depth
+  const shellBlend = 0.20 + Math.pow(r2, 0.72) * 0.75;
+  const px = hemiCenterX + (rawPositions[v3] - hemiCenterX) * shellBlend + (r3 - 0.5) * 0.09;
+  const py = hemiCenterY + (rawPositions[v3 + 1] - hemiCenterY) * shellBlend + (seeded(i * 29 + 3) - 0.5) * 0.09;
+  const pz = hemiCenterZ + (rawPositions[v3 + 2] - hemiCenterZ) * shellBlend + (seeded(i * 31 + 7) - 0.5) * 0.09;
   interiorParticlePos.push(Number(px.toFixed(4)), Number(py.toFixed(4)), Number(pz.toFixed(4)));
   interiorParticleMeta.push(
-    Number((1.0 - shellBlend * 0.5).toFixed(3)),
+    Number((1.0 - shellBlend * 0.42).toFixed(3)),
     Number(seeded(i * 37 + 13).toFixed(3)),
-    Number((0.75 + r3 * 0.95).toFixed(3)),
+    Number((0.76 + r3 * 0.98).toFixed(3)),
   );
 }
 
 const interiorLinePositions = [];
 const interiorLineMeta = [];
-const INTERNAL_TRACT_COUNT = 96;
+const INTERNAL_TRACT_COUNT = 210;
 for (let t = 0; t < INTERNAL_TRACT_COUNT; t++) {
   const hIdx = Math.floor(seeded(t * 67 + 19) * (hubPositions.length / 3)) * 3;
   const hx = hubPositions[hIdx] ?? 0.7;
   const hy = hubPositions[hIdx + 1] ?? 0.2;
   const hz = hubPositions[hIdx + 2] ?? 0.5;
-  const hemiX = hx >= 0 ? 0.36 : -0.36;
+  const hemiX = hx >= 0 ? 0.38 : -0.38;
   const coreOrigin = [
-    hemiX * (0.4 + seeded(t * 23 + 3) * 0.6),
-    -0.18 + (seeded(t * 23 + 9) - 0.5) * 0.45,
-    (seeded(t * 23 + 17) - 0.5) * 0.55,
+    hemiX * (0.34 + seeded(t * 23 + 3) * 0.65),
+    -0.14 + (seeded(t * 23 + 9) - 0.5) * 0.54,
+    (seeded(t * 23 + 17) - 0.5) * 0.72,
   ];
   const midPt = [
-    (coreOrigin[0] + hx) * 0.5 + (seeded(t * 31 + 5) - 0.5) * 0.32,
-    (coreOrigin[1] + hy) * 0.5 + 0.14 + (seeded(t * 31 + 11) - 0.5) * 0.22,
-    (coreOrigin[2] + hz) * 0.5 + (seeded(t * 31 + 19) - 0.5) * 0.28,
+    (coreOrigin[0] + hx) * 0.5 + (seeded(t * 31 + 5) - 0.5) * 0.36,
+    (coreOrigin[1] + hy) * 0.5 + 0.14 + (seeded(t * 31 + 11) - 0.5) * 0.26,
+    (coreOrigin[2] + hz) * 0.5 + (seeded(t * 31 + 19) - 0.5) * 0.32,
   ];
   const targetSurface = [hx * 0.94, hy * 0.94, hz * 0.94];
   const sampled = sampleCatmullRomChain([coreOrigin, midPt, targetSurface], 8);
@@ -514,11 +659,10 @@ for (let t = 0; t < INTERNAL_TRACT_COUNT; t++) {
   }
 }
 
-// Layer 5 — Coordinated Multi-Strand Flowing Data Ribbons:
-// 14 curved master ribbons x 3 tightly braided parallel strands = 42 curved strands x 56 spline steps
+// Layer 5 — 14x3 Braided Flowing Data Ribbons
 const currentParticlePos = [];
 const currentParticleTan = [];
-const currentParticleMeta = []; // [phaseOffset, speed, seed, size]
+const currentParticleMeta = [];
 const RIBBON_COUNT = 14;
 const STRANDS_PER_RIBBON = 3;
 const PARTICLES_PER_STREAM = 56;
@@ -534,7 +678,6 @@ for (let r = 0; r < RIBBON_COUNT; r++) {
   const tz = hubPositions[hubIdx + 2] ?? 0.6;
   const arcSign = r % 2 === 0 ? 1 : -1;
 
-  // Alternate sinuous peripheral inflow-to-outflow ribbons and orbital spiral ribbons (avoid straight wires)
   const isSweepingRibbon = r % 3 !== 2;
   let ctrlPts;
   if (isSweepingRibbon) {
@@ -561,7 +704,7 @@ for (let r = 0; r < RIBBON_COUNT; r++) {
   const baseSpeed = 0.20 + streamSeed * 0.14;
 
   for (let st = 0; st < STRANDS_PER_RIBBON; st++) {
-    const strandOffset = st - 1; // -1, 0, +1
+    const strandOffset = st - 1;
     const lateralAmp = 0.085 + st * 0.015;
     const strandSpeed = baseSpeed * (0.94 + st * 0.055);
     const strandWeight = st === 1 ? 1.18 : 0.78;
@@ -582,7 +725,6 @@ for (let r = 0; r < RIBBON_COUNT; r++) {
       const ny = tyDir / len;
       const nz = tzDir / len;
 
-      // Cross perpendicular basis for sinuous multi-strand braiding
       const bx = -nz;
       const by = 0.35;
       const bz = nx;
@@ -618,9 +760,12 @@ for (let i = 0; i < right.faces.length; i++) {
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const v3Payload = {
-  version: 4,
-  source: "Modified derivative from FreeSurfer fsaverage5 cortical pial surface & sulcal depth (via Nilearn; see ASSET_LICENSES.md)",
+const proceduralPayload = {
+  version: 5,
+  seed: PROCEDURAL_SEED,
+  license: "MIT / Original DATRONIX '27 Procedural Generation (Zero Third-Party Anatomical Data)",
+  source:
+    "Clean-room mathematical bilateral manifold (geodesic icosphere subdivision + analytic lobe SDF + multi-scale serpentine gyral ridges + synthetic cerebellum + internal thalamocortical tracts + callosal bridges)",
   vertexCount: totalVerts,
   hubCount: hubPositions.length / 3,
   primarySegments: primaryPositions.length / 6,
@@ -633,7 +778,7 @@ const v3Payload = {
   currentParticleCount: currentParticlePos.length / 3,
   positions: roundArr(rawPositions, 4),
   normals: roundArr(allNormals, 3),
-  sulc: roundArr(sulcNorm, 3),
+  sulc: roundArr(rawSulc, 3),
   hubPositions,
   hubNormals,
   hubSeeds,
@@ -650,20 +795,22 @@ const v3Payload = {
   currentParticleMeta,
 };
 
-const jsonPath = path.join(OUT_DIR, "neural-brain-v3.json");
-fs.writeFileSync(jsonPath, JSON.stringify(v3Payload));
+const jsonPath = path.join(OUT_DIR, "neural-brain-procedural-v1.json");
+fs.writeFileSync(jsonPath, JSON.stringify(proceduralPayload));
 
-const shellPath = path.join(OUT_DIR, "neural-brain-shell-v1.json");
+const shellPath = path.join(OUT_DIR, "neural-brain-procedural-shell-v1.json");
 fs.writeFileSync(shellPath, JSON.stringify({ faces: Array.from(combinedFaces) }));
 
-console.log("Generated neural-brain-v3.json:", {
+console.log("Generated refined procedural brain assets:", {
   jsonBytes: fs.statSync(jsonPath).size,
-  vertexCount: v3Payload.vertexCount,
-  hubCount: v3Payload.hubCount,
-  primarySegments: v3Payload.primarySegments,
-  secondarySegments: v3Payload.secondarySegments,
-  interiorLineSegments: v3Payload.interiorLineSegments,
-  interiorParticleCount: v3Payload.interiorParticleCount,
-  ribbonStrandCount: v3Payload.ribbonStrandCount,
-  currentParticleCount: v3Payload.currentParticleCount,
+  shellBytes: fs.statSync(shellPath).size,
+  vertexCount: proceduralPayload.vertexCount,
+  faceTriangles: combinedFaces.length / 3,
+  hubCount: proceduralPayload.hubCount,
+  primarySegments: proceduralPayload.primarySegments,
+  secondarySegments: proceduralPayload.secondarySegments,
+  interiorLineSegments: proceduralPayload.interiorLineSegments,
+  interiorParticleCount: proceduralPayload.interiorParticleCount,
+  ribbonStrandCount: proceduralPayload.ribbonStrandCount,
+  currentParticleCount: proceduralPayload.currentParticleCount,
 });

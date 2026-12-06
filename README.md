@@ -12,9 +12,9 @@ Official web platform for **DATRONIX '27**, the technical symposium hosted by th
 - [Development Roadmap](./DEVELOPMENT_ROADMAP.md)
 - [Decisions & Pending Items](./DECISIONS.md)
 - [Cinematic Pipeline & Scene Manifest](./cinematic/README.md)
-- [Anatomical Asset Licenses](./cinematic/ASSET_LICENSES.md)
+- [Clean-Room Procedural Asset Provenance & Licenses](./cinematic/ASSET_LICENSES.md)
 
-## Quick Start (Phase 1–2.2 Hybrid Neural Intelligence)
+## Quick Start (Phase 1–2.2 Hybrid Neural Intelligence — Procedural `PEND-010` Resolved)
 1. Copy `.env.example` to `.env.local` and fill in available configuration (leave registration/payment flags disabled until production setup).
 2. Install dependencies:
    ```bash
