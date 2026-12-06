@@ -1,0 +1,72 @@
+# DATRONIX '27 — Development Roadmap
+
+## Phase 1 — Project Foundation (`COMPLETE`)
+- [x] Inspect workspace and approved branding assets
+- [x] Create master documentation (`PROJECT_SPEC.md`, `DESIGN_SYSTEM.md`, `DATABASE_SCHEMA.md`, `BUSINESS_RULES.md`, `ANIMATION_SPEC.md`, `AGENTS.md`, `DEVELOPMENT_ROADMAP.md`, `DECISIONS.md`, `README.md`, `.env.example`)
+- [x] Initialize Next.js (App Router, strict TypeScript) & Tailwind CSS
+- [x] Install compatible core dependencies (Three.js, R3F, Drei, GSAP, Framer Motion, Lenis, Lucide, Supabase SSR)
+- [x] Configure Imperial Crimson design system tokens & optimized fonts (Cinzel, Space Grotesk, Inter, JetBrains Mono)
+- [x] Configure centralized branding asset loader & placeholder emblem notice
+- [x] Build reusable UI primitives & responsive application shell (Floating Nav, Footer, Status Badges, Section Shells)
+- [x] Verify typecheck, lint, production build, and live browser preview
+
+## Phase 2 — Cinematic Homepage (`COMPLETE — Superseded visually by Phase 2.2`)
+- [x] The Awakening opening sequence + WebGL/reduced-motion fallback + Skip control (Phase 2 initial reactor)
+- [x] The Core 3D AI Reactor hero + live IST countdown + GSAP ScrollTrigger gateway transition (Phase 2 initial reactor)
+- [x] About Datronix editorial section
+- [x] Office Bearers infinite 47-card carousel (1.8s centre hold at 128%, 1.3s transitions, no hover pause, manual pause/play)
+- [x] The Timeline & The Network sections on homepage
+
+## Phase 2.2 — Hybrid Cinematic Experience (`GATE A1.1 FINAL CALIBRATION — IMPLEMENTED — AWAITING PROJECT OWNER APPROVAL`)
+- [x] **Gate A1 — Full-Bleed Real-Time Desktop Redesign (`APPROVED`):**
+  - [x] Local rendering tool audit verified (`Blender 5.3.0`, `FFmpeg 9.1`, `ffprobe`, NVIDIA GeForce RTX 5050 Laptop GPU) & anatomical dataset licensing audit (`cinematic/ASSET_LICENSES.md`)
+  - [x] Full-bleed ~90% viewport hero & floating navbar (`clamp()` typography, wordmark, countdown, and CTA buttons) for laptop, desktop, ultrawide, and 4K displays
+  - [x] 5-layer screen-wide WebGL neural environment
+- [x] **Gate A1.2 — Mobile Immersive Poster Redesign (`BASELINE ACCEPTED`):**
+  - [x] Redesigned `< 1024px` portrait hero into a continuous 3-zone cinematic event poster (`30%` upper capsule navbar + split institution/department + `86vw` transparent wordmark + tagline, `40%` central neural stage, `30%` lower date/countdown/CTAs/scroll cue)
+  - [x] Overlapping `0–2.0s` mobile reveal choreography with `prefers-reduced-motion` and `100dvh` stability
+- [ ] **Gate A1.1 Final Visual & Performance Calibration (`IMPLEMENTED — AWAITING PROJECT OWNER APPROVAL`):**
+  - [x] Calibrated desktop lighting (`exposure: 0.95`, `bloom threshold 0.90 / strength 0.23 / radius 0.34`, rich metallic gold `[0.84, 0.53, 0.10]` base filaments, deep crimson shadows, selective ivory-white peaks) & mobile lighting (`1.48x/1.45x` parity, radial core centroid damping, `1.85` DPR cap inside `1.15M` budget, MSAA `antialias: true`)
+  - [x] Refined `14x3` data ribbons (primary/secondary hierarchy & tightened spatial text-zone attenuation), calm composed orbital/impulse motion, `posterSrc`-ready scalable `NeuralBrainFallback`, `--fluid-ui` (`calc(0.45vw + 0.65dvh)`) ultrawide/4K proportions, and non-clipping/non-wrapping `1024x768` boundary framing
+  - [x] Fixed post-render telemetry (`gl.info.autoReset = false` across render + `SelectiveBloomRig` passes, reporting `27` desktop / `13` mobile draw calls, triangles/lines/points, `P50`/`P95` ms, and hardware GPU telemetry on RTX 5050 Vulkan & Intel UHD D3D11 + 4K hysteresis downgrade `high -> balanced`)
+  - [x] Verified full 20-viewport matrix, native `prefers-reduced-motion: reduce`, `?fallback=webgl`, keyboard Tab focus, drawer, Office Bearers carousel, routes, `typecheck`/`lint`/`build`, and `reviews/hybrid-cinematic/gate-a1-1-final/` (`01`–`18` PNGs + `19`–`21` `.mp4`)
+  - [ ] Project owner visual approval of Gate A1.1 Final Calibration (required before Gate A2; keep `PEND-010` open until resolved)
+- [ ] **Gate A2 — Offline Blender Look-Dev Stills:** Render `01-offline-desktop-hero.png`, `02-offline-mobile-hero.png`, and `06-offline-vs-realtime-comparison.png` via Blender Cycles 5.3.0 (pending Gate A1.1 Revised approval)
+- [ ] **Gate B — Cinematic Preview:** Low-resolution 7.5s 5-act preview animation & handoff verification (pending Gate A2 approval)
+- [ ] **Gate C — Final Cinematic Integration:** Final WebM/MP4 encoding, HTML5 playback controller, seamless video-to-WebGL handoff, and ScrollTrigger Neural Passage (pending Gate B approval)
+
+## Phase 3 — Events & Trifecta (`PENDING`)
+- [ ] The Arena homepage horizontal event carousel
+- [ ] `/events` responsive bento-grid discovery page with search & category/eligibility filters
+- [ ] `/events/[slug]` dynamic event detail pages
+- [ ] Apple-style 3D Trifecta Pass scroll storytelling & front/back tilt card
+- [ ] Team-size selector (3/4/5), smart non-overlapping eligible event filtering, and TBA pricing states
+
+## Phase 4 — Backend Foundation (`PENDING`)
+- [ ] Supabase PostgreSQL migrations (all normalized tables, constraints, indexes, ID sequence functions, RLS policies)
+- [ ] Development-only placeholder seed script
+- [ ] Authentication flow & participant profile creation (`DTX-P-XXXX`)
+- [ ] Regular team & Trifecta Pass creation/joining workflows (`DTX-RR-XXXX`, `DTX-TP-XXXX`)
+
+## Phase 5 — Registration & Payments (`PENDING`)
+- [ ] Google Forms prefill URL builder (Regular & Trifecta forms) with configurable entry IDs
+- [ ] Server-side Google Sheets API / Apps Script idempotent sync pipeline
+- [ ] Payment verification, allocation, duplicate UPI ref detection & private proof storage
+- [ ] Resend transactional email outbox & retry worker
+
+## Phase 6 — Command Centre (`PENDING`)
+- [ ] Private participant Command Centre dashboard (`/command-centre`) with RLS & rate-limited lookup
+- [ ] Trifecta Pass authorized multi-event view
+- [ ] Coordinator round management, draft score entry, hybrid qualification recommendations & override audit
+- [ ] Atomic round publishing & Supabase Realtime live dashboard updates
+
+## Phase 7 — Administrative Portals (`PENDING`)
+- [ ] Super Admin portal (events, schedules, Trifecta pricing, office bearers, sponsors, settings, staff roles, financials, audit logs)
+- [ ] Registration Team portal (verification queue, Google Sheets sync diagnostics, confirmed lists, email status)
+- [ ] Event Coordinator portal (scoped to assigned events only)
+
+## Phase 8 — Production Readiness (`PENDING`)
+- [ ] Security & RLS penetration audit
+- [ ] End-to-end integration, accessibility, responsive, and WebGL fallback testing
+- [ ] Performance profiling & Lighthouse optimization
+- [ ] Final Vercel deployment checklist & owner sign-off

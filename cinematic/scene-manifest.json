@@ -1,0 +1,174 @@
+{
+  "version": "2.5.0",
+  "project": "DATRONIX '27 — The Genesis of Intelligence — Gate A1.1 Final Calibrated Hybrid Neural Intelligence",
+  "coordinateSystem": {
+    "threejs": "Y-up right-handed (+X right, +Y up, +Z toward camera)",
+    "blender": "Z-up right-handed (+X right, +Y into screen, +Z up)",
+    "conversion": {
+      "threeToBlender": "[x, -z, y]",
+      "blenderToThree": "[x, z, -y]"
+    }
+  },
+  "palette": {
+    "obsidianBlack": { "hex": "#0D0809", "linearRgb": [0.0044, 0.0024, 0.0027] },
+    "deepBurgundy": { "hex": "#241015", "linearRgb": [0.0176, 0.0052, 0.0080] },
+    "imperialCrimson": { "hex": "#9B1B30", "linearRgb": [0.3278, 0.0116, 0.0296] },
+    "metallicGold": { "hex": "#D4AF37", "linearRgb": [0.6584, 0.4287, 0.0382] },
+    "champagneGold": { "hex": "#F5E6B8", "linearRgb": [0.9131, 0.7913, 0.4793] },
+    "royalIvory": { "hex": "#FFF5ED", "linearRgb": [1.0, 0.9131, 0.8469] }
+  },
+  "brainAsset": {
+    "sourceJson": "public/assets/brain/neural-brain-v3.json",
+    "assetVersion": 4,
+    "occlusionShellJson": "public/assets/brain/neural-brain-shell-v1.json",
+    "occlusionMode": "depth-only-colorWrite-false",
+    "particleSeed": 27022027,
+    "boundingRadius": 2.1,
+    "geometryStats": {
+      "primaryFilaments": 17328,
+      "secondaryFilaments": 7840,
+      "interiorCoreFilaments": 1536,
+      "volumetricCoreParticles": 2600,
+      "corticalSurfaceVertices": 20484,
+      "synapticHubs": 460,
+      "ribbonCount": 14,
+      "ribbonStrandCount": 42,
+      "ribbonParticlesPerStrand": 56,
+      "totalRibbonParticles": 2352
+    }
+  },
+  "adaptivePixelBudgets": {
+    "high": { "pixelBudget": 5000000, "maxDpr": 1.6 },
+    "balanced": { "pixelBudget": 2500000, "maxDpr": 1.3 },
+    "mobile": { "pixelBudget": 1150000, "maxDpr": 1.85 }
+  },
+  "lighting": {
+    "keyDirectionThree": [0.55, 0.72, 0.58],
+    "keyColor": "#D4AF37",
+    "keyIntensity": 1.18,
+    "crimsonAuraColor": "#9B1B30",
+    "crimsonAuraIntensity": 0.92,
+    "bloom": {
+      "threshold": 0.90,
+      "strength": 0.23,
+      "radius": 0.34
+    },
+    "toneMapping": "ACES_FILMIC",
+    "exposure": 0.95
+  },
+  "shaders": {
+    "desktopParticleExposure": 0.98,
+    "desktopPathwayExposure": 0.96,
+    "mobileParticleExposure": 1.48,
+    "mobilePathwayExposure": 1.45,
+    "metallicGoldLinear": [0.84, 0.53, 0.10],
+    "crimsonShadowLinear": [0.44, 0.06, 0.12],
+    "champagnePeakLinear": [1.08, 0.86, 0.46],
+    "ivoryPeakLinear": [1.26, 1.14, 0.96],
+    "ribbonHierarchy": {
+      "primaryWeightThreshold": 0.78,
+      "secondaryBaselineMultiplier": 0.26,
+      "textZoneAlphaDesktop": 0.11,
+      "textZoneAlphaPortrait": 0.18
+    }
+  },
+  "heroComposition": {
+    "desktop": {
+      "resolution": [1920, 1080],
+      "cameraThree": {
+        "position": [0, 0, 6.45],
+        "lookAt": [0, 0, 0],
+        "verticalFovDeg": 42,
+        "sensorWidthMm": 36,
+        "sensorHeightMm": 20.25,
+        "focalLengthMm": 26.38
+      },
+      "brain": {
+        "positionThree": [1.81, 0.02, 0],
+        "eulerRadThree": [0.14, -0.86, 0],
+        "scale": 1.04
+      },
+      "layers": [
+        "1-golden-optical-filaments-and-ridge-trunks",
+        "2-volumetric-interior-and-cortical-data-particles",
+        "3-champagne-gold-synaptic-hubs",
+        "4-coordinated-intelligence-impulses",
+        "5-multi-strand-flowing-data-ribbons",
+        "6-crimson-burgundy-obsidian-atmosphere"
+      ]
+    },
+    "mobile": {
+      "resolution": [720, 1280],
+      "layoutConcept": "Gate A1.2 Preserved 3-Zone Immersive Poster + Gate A1.1 Hybrid Light-Entity Calibration",
+      "cameraThree": {
+        "position": [0, 0, 6.95],
+        "lookAt": [0, 0, 0],
+        "verticalFovDeg": 42,
+        "sensorWidthMm": 20.25,
+        "sensorHeightMm": 36,
+        "focalLengthMm": 45.28
+      },
+      "brain": {
+        "positionThree": [0.11, -0.04, 0],
+        "eulerRadThree": [0.14, -0.86, 0],
+        "scale": 0.52,
+        "targetViewportWidthFraction": 0.83,
+        "maxViewportHeightFraction": 0.37
+      },
+      "lighting": {
+        "particleExposure": 1.48,
+        "pathwayExposure": 1.45,
+        "secondaryPathwayRatio": 0.65,
+        "interiorParticleRatio": 0.72,
+        "hubRatio": 0.92,
+        "spatialAttenuationMode": "vertical-poster-top-bottom-feather"
+      },
+      "backgroundDistribution": {
+        "currentsGroupRotationZ": 0.36,
+        "currentsGroupScale": [0.58, 1.32, 1.0],
+        "layers": [
+          "1-golden-optical-filaments-and-ridge-trunks",
+          "2-volumetric-interior-and-cortical-data-particles",
+          "3-champagne-gold-synaptic-hubs",
+          "4-coordinated-intelligence-impulses",
+          "5-multi-strand-diagonal-data-ribbons",
+          "6-crimson-burgundy-obsidian-atmosphere"
+        ]
+      }
+    },
+    "mobileLandscape": {
+      "resolution": [844, 390],
+      "layoutConcept": "Gate A1.1 Dedicated 2-Column Compact Landscape Layout (<1024px wide, <540px tall)",
+      "cameraThree": {
+        "position": [0, 0, 6.80],
+        "lookAt": [0, 0, 0],
+        "verticalFovDeg": 42,
+        "sensorWidthMm": 36,
+        "sensorHeightMm": 16.64,
+        "focalLengthMm": 26.38
+      },
+      "brain": {
+        "positionThree": [1.70, -0.02, 0],
+        "eulerRadThree": [0.14, -0.86, 0],
+        "scale": 0.78
+      },
+      "backgroundDistribution": {
+        "currentsGroupRotationZ": 0.0,
+        "currentsGroupScale": [0.95, 0.88, 1.0]
+      }
+    }
+  },
+  "openingChoreography": {
+    "fps": 30,
+    "durationSeconds": 7.5,
+    "totalFrames": 225,
+    "handoffWindowSeconds": 0.7,
+    "acts": [
+      { "id": "act-1-the-spark", "start": 0.0, "end": 1.0, "description": "Single luminous golden particle in macro obsidian darkness; slow camera dolly." },
+      { "id": "act-2-the-convergence", "start": 1.0, "end": 2.4, "description": "Thousands of golden particles flow along curved streams with orbital camera." },
+      { "id": "act-3-the-emergence", "start": 2.4, "end": 3.8, "description": "Filaments weave an organized 3D neural sphere with animated travelling signals." },
+      { "id": "act-4-the-awakening", "start": 3.8, "end": 5.5, "description": "Morph into fibre-optic anatomical brain with champagne-gold wave and crimson aura." },
+      { "id": "act-5-the-revelation", "start": 5.5, "end": 7.5, "description": "Reposition into final matched hero composition; crossfade to interactive WebGL." }
+    ]
+  }
+}

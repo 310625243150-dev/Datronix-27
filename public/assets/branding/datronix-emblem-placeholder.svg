@@ -1,0 +1,22 @@
+<!-- TEMPORARY PLACEHOLDER: Standalone square D-emblem pending owner-supplied asset (datronix-icon.png is currently a 3:1 full wordmark) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="DATRONIX '27 Temporary Emblem Placeholder">
+  <defs>
+    <radialGradient id="coreGlow" cx="46%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#F5E6B8" />
+      <stop offset="28%" stop-color="#D4AF37" />
+      <stop offset="65%" stop-color="#9B1B30" />
+      <stop offset="100%" stop-color="#241015" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldMetal" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5E6B8" />
+      <stop offset="45%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#8A6B1C" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="#0D0809" />
+  <circle cx="64" cy="64" r="52" stroke="url(#goldMetal)" stroke-width="1.5" stroke-dasharray="14 6 4 6" opacity="0.7" />
+  <circle cx="64" cy="64" r="42" stroke="#D4AF37" stroke-width="2" opacity="0.9" />
+  <circle cx="58" cy="64" r="24" fill="url(#coreGlow)" />
+  <path d="M40 34H64C84 34 98 46.5 98 64C98 81.5 84 94 64 94H40L52 80H63C76 80 84 73.5 84 64C84 54.5 76 48 63 48H52L40 34Z" fill="url(#goldMetal)" />
+  <circle cx="56" cy="64" r="4.5" fill="#FFF5ED" />
+</svg>

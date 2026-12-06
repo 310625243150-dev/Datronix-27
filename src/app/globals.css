@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0D0809;
+  --color-burgundy: #241015;
+  --color-crimson: #9B1B30;
+  --color-gold: #D4AF37;
+  --color-champagne: #F5E6B8;
+  --color-ivory: #FFF5ED;
+
+  --color-status-success: #22C55E;
+  --color-status-error: #EF4444;
+  --color-status-pending: #F59E0B;
+  --color-status-ongoing: #3B82F6;
+  --color-status-upcoming: #94A3B8;
+
+  --font-cinzel: var(--font-cinzel-next), Georgia, serif;
+  --font-space: var(--font-space-next), system-ui, sans-serif;
+  --font-inter: var(--font-inter-next), system-ui, sans-serif;
+  --font-mono: var(--font-mono-next), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #0D0809;
+  --surface-burgundy: #241015;
+  --accent-crimson: #9B1B30;
+  --accent-gold: #D4AF37;
+  --highlight-champagne: #F5E6B8;
+  --text-ivory: #FFF5ED;
+  /* Combined viewport width & height fluid scalar for balanced 1024p -> 4K scaling */
+  --fluid-ui: calc(0.45vw + 0.65dvh);
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+  font-family: var(--font-inter);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(155, 27, 48, 0.55);
+  color: #FFF5ED;
+}
+
+:focus-visible {
+  outline: 2px solid #F5E6B8;
+  outline-offset: 2px;
+}
+
+/* Subtle neural-circuitry architectural grid */
+.neural-grid-bg {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(155, 27, 48, 0.16), transparent 55%),
+    linear-gradient(to right, rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
+}
+
+/* Deep burgundy metallic glass surface */
+.burgundy-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(36, 16, 21, 0.84) 0%,
+    rgba(13, 8, 9, 0.92) 100%
+  );
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 230, 184, 0.12),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* Metallic gold text sheen */
+.text-metallic-gold {
+  background: linear-gradient(
+    120deg,
+    #D4AF37 0%,
+    #F5E6B8 38%,
+    #D4AF37 72%,
+    #A38122 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hairline metallic gold divider */
+.gold-hairline {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.45) 20%,
+    rgba(245, 230, 184, 0.75) 50%,
+    rgba(212, 175, 55, 0.45) 80%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Mobile Immersive Poster Reveal Choreography (0.0s–2.0s overlapping, < 1024px only) */
+@keyframes posterFadeRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes posterLogoSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0) skewX(-20deg);
+  }
+  25% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(135%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes posterChevronFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+@media (max-width: 1023px) {
+  .mobile-poster-brand {
+    animation: posterFadeRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  }
+
+  .mobile-poster-info {
+    animation: posterFadeRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+  }
+
+  .mobile-poster-actions {
+    animation: posterFadeRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.4s both;
+  }
+
+  .mobile-poster-sweep::after {
+    content: "";
+    position: absolute;
+    inset: -12% 0;
+    width: 42%;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(245, 230, 184, 0.32) 50%,
+      transparent 100%
+    );
+    filter: blur(6px);
+    animation: posterLogoSweep 0.75s ease-out 0.35s both;
+  }
+
+  .mobile-scroll-chevron {
+    animation: posterChevronFloat 2.4s ease-in-out 2s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-poster-brand,
+  .mobile-poster-info,
+  .mobile-poster-actions,
+  .mobile-poster-sweep::after,
+  .mobile-scroll-chevron {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .mobile-poster-sweep::after {
+    display: none !important;
+  }
+}
