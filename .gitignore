@@ -35,9 +35,10 @@ yarn-error.log*
 # vercel
 .vercel
 
-# large offline cinematic renders
+# large offline cinematic renders & caches
 /cinematic/.renders/
 __pycache__/
+optix7cache.db
 
 # typescript
 *.tsbuildinfo

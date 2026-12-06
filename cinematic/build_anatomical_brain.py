@@ -125,10 +125,10 @@ def graph_diffuse(field, nbr_idx, deg_mask, nbr_deg, passes):
 
 def solve_cortical_turing_labyrinth(verts_np, nbr_idx, nbr_deg, side, landmark_inhib):
     """
-    Solve Murray's Activation-Inhibition Turing Neural Field PDE (local excitation minus lateral inhibition)
-    directly on the subdiv-6 cortical geodesic manifold (40,962 verts/hemisphere).
-    Guarantees 100% uniform cortical coverage (zero bald spots), continuous branching gyral ribbons
-    (~28-35 folds per side), zero Swiss-cheese perforations, and asymmetric hemispheric complexity.
+    Solve anisotropic region-varied Activation-Inhibition Turing PDE across subdiv-6 hemisphere.
+    Combines multi-scale directional regional sweeps (frontal/parietal/temporal/occipital) with
+    domain-sheared Turing dynamics to form elongated, irregular branching gyri rather than
+    isotropic honeycomb circles.
     """
     n_v = len(verts_np)
     sx, sy, sz = verts_np[:, 0], verts_np[:, 1], verts_np[:, 2]
@@ -136,42 +136,42 @@ def solve_cortical_turing_labyrinth(verts_np, nbr_idx, nbr_deg, side, landmark_i
     rng = np.random.default_rng(SEED + (101 if side > 0 else 203))
     asym = 0.53 if side > 0 else -0.71
 
-    # Continuous multi-octave deterministic spatial seed + micro noise guarantees rich branching everywhere
-    state = (
-        rng.normal(0.0, 1.0, n_v) * 0.72
-        + np.sin(sx * 16.5 + sy * 12.2 + asym) * np.cos(sz * 14.8 - sx * 9.3) * 0.45
-    )
+    # Region-specific directional waves break circular honeycomb isotropy across lobes
+    frontal_w = smoothstep(0.10, 0.85, sz)
+    parietal_w = smoothstep(0.05, 0.88, sy) * smoothstep(0.45, -0.35, sz)
+    temporal_w = smoothstep(0.14, 0.75, np.abs(sx)) * smoothstep(0.16, -0.68, sy) * np.exp(-((sz - 0.02) / 0.55) ** 2)
+    occipital_w = smoothstep(-0.20, -0.92, sz)
 
-    # Anisotropic directional temporal fold bias (aligns temporal gyri roughly parallel to Sylvian axis)
-    temporal_zone = (
-        smoothstep(0.14, 0.75, np.abs(sx))
-        * smoothstep(0.15, -0.68, sy)
-        * np.exp(-((sz - 0.02) / 0.55) ** 2)
-    )
-    temporal_stripes = np.sin((sy * 1.0 - sz * 0.24) * 24.0 + asym * 0.5) * temporal_zone * 0.35
+    # Smooth region-specific serpentine sweeps (zero checkerboard sin*cos dimple grids!)
+    warp1 = 0.24 * np.sin(sy * 4.6 + sz * 3.9 + asym) + 0.14 * np.cos(sz * 6.2 - sx * 4.8)
+    warp2 = 0.24 * np.cos(sx * 4.4 - sy * 4.7 - asym) + 0.14 * np.sin(sy * 5.9 + sz * 4.3)
+
+    frontal_bias = np.sin((sy * 12.2 - sx * 6.4 + warp1 * 5.2) + asym * 0.4) * frontal_w
+    parietal_bias = np.cos((sz * 8.6 - sy * 5.0 + warp2 * 4.8) - asym * 0.5) * parietal_w
+    temporal_bias = np.sin((sy * 1.0 - sz * 0.25 + warp1 * 0.28) * 16.5 + asym * 0.5) * temporal_w
+    occipital_bias = np.sin((sy * 9.2 + sx * 5.4 + warp2 * 4.6) + asym * 0.8) * occipital_w
+
+    regional_guide = 0.48 * frontal_bias + 0.36 * parietal_bias + 0.44 * temporal_bias + 0.36 * occipital_bias
 
     deg_mask = np.ones((n_v, 6), dtype=np.float64)
     deg_mask[nbr_deg < 5.5, 5] = 0.0
 
-    # Local activation (2 passes) minus broader lateral inhibition (9 passes) creates classic cortical labyrinth scale
-    for it in range(18):
-        short_range = graph_diffuse(state, nbr_idx, deg_mask, nbr_deg, passes=2)
-        long_range = graph_diffuse(state, nbr_idx, deg_mask, nbr_deg, passes=9)
-        drive = 2.45 * (short_range - 1.02 * long_range) + temporal_stripes - landmark_inhib * 0.95
-        state = np.tanh(drive)
-        if it == 8:
-            # Tiny symmetry-breaking nudge mid-evolution prevents grid alignment
-            state = np.tanh(state * 1.35 + rng.normal(0.0, 0.05, n_v))
+    # Seed regional sweep direction ONCE at t=0 (never force standing wave every iteration!)
+    raw_noise = rng.normal(0.0, 1.0, n_v)
+    raw_noise -= raw_noise.mean()
+    state_coarse = graph_diffuse(raw_noise, nbr_idx, deg_mask, nbr_deg, passes=5) + regional_guide * 0.38
 
-    # Smooth field across 2 passes cleanly so creases transition softly into convex domes
-    smooth_f = graph_diffuse(state, nbr_idx, deg_mask, nbr_deg, passes=2)
+    # Pure organic Turing relaxation with gentle temporal streak bias only (zero frontal standing-wave pits!)
+    for _ in range(18):
+        s_rng = graph_diffuse(state_coarse, nbr_idx, deg_mask, nbr_deg, passes=3)
+        l_rng = graph_diffuse(state_coarse, nbr_idx, deg_mask, nbr_deg, passes=12)
+        state_coarse = np.tanh(2.50 * (s_rng - 1.000 * l_rng) + temporal_bias * 0.35 - landmark_inhib * 0.78)
 
-    # Remap [-1, +1] -> sculpted gyral cross section:
-    # Negative valleys sharpen gently into dark sulcal fissures; positive lobes round into plump tubular gyri
-    norm = clamp((smooth_f + 0.85) / 1.70, 0.0, 1.0)
-    # Convex bell: broad rounded gyral crown above ~0.35 dipping crisply into U/V sulcal channels
-    crown = smoothstep(0.08, 0.88, norm)
-    return np.sin(crown * (math.pi * 0.5)) ** 0.62
+    smooth_f = graph_diffuse(state_coarse, nbr_idx, deg_mask, nbr_deg, passes=3)
+
+    norm = clamp((smooth_f + 0.86) / 1.72, 0.0, 1.0)
+    crown = smoothstep(0.10, 0.86, norm)
+    return np.sin(crown * (math.pi * 0.5)) ** 0.65
 
 
 def sculpt_cerebral_hemisphere(verts_np, nbr_idx, nbr_deg, side):
@@ -242,10 +242,10 @@ def sculpt_cerebral_hemisphere(verts_np, nbr_idx, nbr_deg, side):
     x -= side * 0.085 * sylvian_groove
     y += 0.012 * sylvian_groove
 
-    # 8. Primary Anatomical Sulci Landmarks (seeded organically into Turing PDE)
-    central_z = 0.05 + 0.22 * clamp(y, -0.1, 0.75) + 0.045 * np.sin(y * 7.5)
+    # 8. Primary Anatomical Sulci Landmarks (subtle meandering central sulcus, crisp Sylvian cleft)
+    central_z = 0.05 + 0.22 * clamp(y, -0.1, 0.75) + 0.055 * np.sin(y * 8.5)
     central_sulcus = (
-        np.exp(-((sz - central_z) / 0.048) ** 2)
+        np.exp(-((sz - central_z) / 0.032) ** 2)
         * smoothstep(-0.02, 0.68, sy)
         * smoothstep(0.08, 0.46, np.abs(sx))
     )
@@ -253,13 +253,13 @@ def sculpt_cerebral_hemisphere(verts_np, nbr_idx, nbr_deg, side):
     sts_y = sylvian_y - 0.17 + 0.02 * np.cos(sz * 9.0)
     sts_groove = (
         lat_mask
-        * np.exp(-((sy - sts_y) / 0.042) ** 2)
+        * np.exp(-((sy - sts_y) / 0.036) ** 2)
         * smoothstep(-0.48, -0.05, sz)
         * smoothstep(0.52, 0.14, sz)
     )
 
     # 9. Solve Activation-Inhibition Turing cortical labyrinth guided organically by anatomical fissures
-    landmark_cleft = clamp(sylvian_groove * 0.70 + central_sulcus * 0.42 + sts_groove * 0.36, 0.0, 1.0)
+    landmark_cleft = clamp(sylvian_groove * 0.70 + central_sulcus * 0.26 + sts_groove * 0.30, 0.0, 1.0)
     gyrus_dome = solve_cortical_turing_labyrinth(verts_np, nbr_idx, nbr_deg, side, landmark_inhib=landmark_cleft)
 
     sulc_height = clamp(gyrus_dome * (1.0 - landmark_cleft * 0.48), 0.0, 1.0)
@@ -278,52 +278,58 @@ def sculpt_cerebral_hemisphere(verts_np, nbr_idx, nbr_deg, side):
     z += (out_z / r_len) * disp
 
     pts = np.stack([x, y, z], axis=1)
-    return three_to_blender_np(pts)
+    return three_to_blender_np(pts), sulc_height
 
 
 def sculpt_cerebellar_lobe(verts_np, side):
     """
-    Sculpt plump ovoid cerebellar hemisphere nested cleanly beneath the occipital tentorium
-    with gentle arched folia pleats matching neural-brain-target.png.
+    Sculpt plump ovoid cerebellar hemisphere with organic primary/horizontal lobular fissures
+    and varying folia curvature matching neural-brain-target.png.
     """
     sx, sy, sz = verts_np[:, 0], verts_np[:, 1], verts_np[:, 2]
+    asym = 0.35 if side > 0 else -0.28
 
-    # Full ovoid bean tucked prominently beneath occipital tentorium (matches neural-brain-target.png scale)
     x = sx * 0.35 + side * 0.25
     y = sy * 0.24 - 0.39
     z = sz * 0.39 - 0.51
-
-    # Slight downward-anterior to upward-posterior tilt (~15 deg) matching neural-brain-target.png
     y -= sz * 0.08
 
-    # Flatten dorsal roof slightly against tentorium
     dorsal = smoothstep(0.10, 0.95, sy)
     y -= 0.05 * dorsal
 
-    # Flatten inner medial vermis face & notch anterior hilum cleanly around brainstem/pons
     medial = -sx if side > 0 else sx
     x *= 1.0 - 0.18 * smoothstep(0.15, 0.92, medial)
     hilum = smoothstep(0.25, 0.95, sz) * smoothstep(0.40, 0.95, medial)
     z -= 0.08 * hilum
 
-    # Soft, organically arched horizontal folia grooves (avoiding harsh zebra stripes)
-    folia_coord = sy * 1.0 - sz * 0.22 + 0.05 * np.cos(sx * 3.5)
-    folia = 0.5 + 0.5 * np.cos(folia_coord * math.pi * 16.0)
-    folia_rib = folia ** 0.62
-    notch = -0.0085 * (1.0 - folia_rib) + 0.003 * folia_rib
+    # Organic lobular divisions (primary & horizontal cerebellar fissures)
+    primary_fissure = np.exp(-(((sy - 0.32) - sz * 0.18 + 0.05 * np.sin(sx * 4.2 + asym)) / 0.11) ** 2)
+    horiz_fissure = np.exp(-(((sy + 0.14) - sz * 0.12 - 0.04 * np.cos(sx * 5.0)) / 0.10) ** 2)
+    lobular_cleft = clamp(primary_fissure * 0.90 + horiz_fissure * 0.80, 0.0, 1.0)
 
+    # Varying arched folia curvature & multi-harmonic modulation (reduces mechanical parallelism)
+    folia_warp = 0.085 * np.sin(sx * 4.4 + sz * 3.1 + asym) + 0.045 * np.cos(sy * 6.8 - sx * 5.2)
+    folia_coord = sy * 1.0 - sz * 0.20 + folia_warp
+    folia_base = 0.5 + 0.5 * np.cos(folia_coord * math.pi * 15.5)
+    folia_sub = 0.5 + 0.5 * np.cos((folia_coord * 1.38 + 0.12 * np.sin(sz * 6.0)) * math.pi * 19.0)
+    folia = clamp(0.68 * folia_base + 0.32 * folia_sub, 0.0, 1.0)
+    folia_rib = clamp((folia ** 0.62) * (1.0 - lobular_cleft * 0.72), 0.0, 1.0)
+
+    notch = -0.0105 * (1.0 - folia_rib) + 0.003 * folia_rib
     x += sx * notch
     y += sy * notch * 0.8
     z += sz * notch
 
     pts = np.stack([x, y, z], axis=1)
-    return three_to_blender_np(pts)
+    return three_to_blender_np(pts), folia_rib
 
 
 def build_brainstem_mesh():
     """
-    Build sculpted anatomical Brainstem (Midbrain peduncles -> ventral Pons belly ->
-    striated gracefully-tapered Medulla Oblongata) matching neural-brain-target.png angle & detail.
+    Build sculpted anatomical Brainstem featuring:
+    - Midbrain cerebral peduncles entering thalamic core
+    - Prominent anterior ventral Pons belly (with pontine contour & ponto-medullary sulcus)
+    - Subtly S-curved tapered Medulla Oblongata with pyramidal tract flutes
     """
     rings = 72
     segs = 48
@@ -331,19 +337,22 @@ def build_brainstem_mesh():
     faces = []
 
     for j in range(rings + 1):
-        t = j / rings  # 0 = distal spinal collar, 1 = upper midbrain vault inside thalamus
-        y = -1.00 + t * 0.96
-        z_center = -0.31 + t * 0.24
+        t = j / rings  # 0 = tapered medulla tip, 1 = upper midbrain crura
+        y = -1.04 + t * 1.00
+        # Subtle anatomical S-curvature along sagittal plane
+        z_curve = 0.032 * math.sin(t * math.pi * 1.35 - 0.35)
+        z_center = -0.32 + t * 0.25 + z_curve
 
-        # Cleanly tapered cylindrical termination with smooth chamfered bottom (no sharp spike!)
-        tip_chamfer = 0.88 + 0.12 * math.sin(min(1.0, t / 0.06) * (math.pi * 0.5))
-        medulla = math.exp(-((t - 0.36) / 0.18) ** 2) * 0.030
-        pons = math.exp(-((t - 0.65) / 0.14) ** 2)
-        top_flare = smoothstep(0.76, 1.0, t) * 0.088
-        r_base = (0.068 + t * 0.066 + medulla + pons * 0.078 + top_flare) * tip_chamfer
+        tip_chamfer = 0.86 + 0.14 * math.sin(min(1.0, t / 0.06) * (math.pi * 0.5))
+        # Prominent Pons belly shifted cleanly to t=0.55 so it reads distinctly below temporal border
+        pons = math.exp(-((t - 0.55) / 0.135) ** 2)
+        ponto_medullary = math.exp(-((t - 0.38) / 0.055) ** 2) * 0.022
+        medulla = math.exp(-((t - 0.26) / 0.14) ** 2) * 0.026
+        top_flare = smoothstep(0.76, 1.0, t) * 0.092
+        r_base = max(0.03, (0.062 + t * 0.064 + medulla + pons * 0.088 + top_flare - ponto_medullary) * tip_chamfer)
 
-        z_pons_bulge = pons * 0.115
-        x_scale = 1.10 + smoothstep(0.76, 1.0, t) * 0.32
+        z_pons_bulge = pons * 0.142
+        x_scale = 1.08 + pons * 0.18 + smoothstep(0.76, 1.0, t) * 0.30
 
         for i in range(segs):
             ang = (i / segs) * math.pi * 2.0
@@ -351,19 +360,18 @@ def build_brainstem_mesh():
             sa = math.sin(ang)
 
             anterior_w = max(0.0, sa)
-            median_groove = math.exp(-(ca / 0.18) ** 2) * (0.011 + pons * 0.012) * smoothstep(0.08, 0.88, t)
-            pyramids = (math.sin(ca * math.pi * 4.0) ** 2) * 0.007 * smoothstep(0.06, 0.85, t) * (1.0 - pons * 0.40)
-            pontine_fibers = 0.0045 * math.sin(t * math.pi * 28.0) * pons * anterior_w
+            median_groove = math.exp(-(ca / 0.18) ** 2) * (0.011 + pons * 0.015) * smoothstep(0.06, 0.88, t)
+            pyramids = (math.sin(ca * math.pi * 4.0) ** 2) * 0.007 * smoothstep(0.05, 0.85, t) * (1.0 - pons * 0.45)
+            pontine_fibers = 0.004 * math.sin(t * math.pi * 30.0) * pons * anterior_w
             r_local = max(0.006, r_base - median_groove + pyramids + pontine_fibers)
 
             vx = ca * r_local * x_scale
-            vz = z_center + sa * r_local + z_pons_bulge * (anterior_w ** 1.15)
+            vz = z_center + sa * r_local + z_pons_bulge * (anterior_w ** 1.12)
             vy = y
             verts.append([vx, -vz, vy])
 
-    # Recessed flat/slightly rounded end cap cleanly closed inside column without spike
     bot_center_idx = len(verts)
-    verts.append([0.0, -(-0.31), -1.00])
+    verts.append([0.0, -(-0.32 + 0.032 * math.sin(-0.35)), -1.04])
     top_center_idx = len(verts)
     verts.append([0.0, -(-0.07), -0.04])
 
@@ -389,11 +397,15 @@ def build_brainstem_mesh():
     return mesh
 
 
-def create_mesh_object(name, verts_bl, faces, parent_empty, subdiv_levels=1):
+def create_mesh_object(name, verts_bl, faces, parent_empty, sulc_values=None, subdiv_levels=1):
     mesh = bpy.data.meshes.new(f"{name}Mesh")
     mesh.from_pydata(verts_bl.tolist(), [], faces.tolist())
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
     mesh.update()
+
+    if sulc_values is not None:
+        attr = mesh.attributes.new(name="CorticalSulc", type="FLOAT", domain="POINT")
+        attr.data.foreach_set("value", sulc_values.astype(np.float32).tolist())
 
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
@@ -419,19 +431,19 @@ def build_anatomical_brain():
     brain_root = bpy.data.objects.new("DATRONIX_AnatomicalBrain", None)
     bpy.context.collection.objects.link(brain_root)
 
-    # Order 6 geodesic = 40,962 verts/hemi -> Murray Activation-Inhibition labyrinth -> Subsurf 1 -> ~163,842 quads/hemi
+    # Order 6 geodesic = 40,962 verts/hemi -> Regional Activation-Inhibition labyrinth -> Subsurf 1 -> ~163,842 quads/hemi
     hemi_verts, hemi_faces, hemi_nbr, hemi_deg = build_icosphere_np(6)
     cereb_verts, cereb_faces, _, _ = build_icosphere_np(5)
 
-    left_bl = sculpt_cerebral_hemisphere(hemi_verts, hemi_nbr, hemi_deg, side=-1)
-    right_bl = sculpt_cerebral_hemisphere(hemi_verts, hemi_nbr, hemi_deg, side=1)
-    cereb_l_bl = sculpt_cerebellar_lobe(cereb_verts, side=-1)
-    cereb_r_bl = sculpt_cerebellar_lobe(cereb_verts, side=1)
+    left_bl, left_sulc = sculpt_cerebral_hemisphere(hemi_verts, hemi_nbr, hemi_deg, side=-1)
+    right_bl, right_sulc = sculpt_cerebral_hemisphere(hemi_verts, hemi_nbr, hemi_deg, side=1)
+    cereb_l_bl, cereb_l_sulc = sculpt_cerebellar_lobe(cereb_verts, side=-1)
+    cereb_r_bl, cereb_r_sulc = sculpt_cerebellar_lobe(cereb_verts, side=1)
 
-    create_mesh_object("CerebralHemisphere_Left", left_bl, hemi_faces, brain_root, subdiv_levels=1)
-    create_mesh_object("CerebralHemisphere_Right", right_bl, hemi_faces, brain_root, subdiv_levels=1)
-    create_mesh_object("Cerebellum_Left", cereb_l_bl, cereb_faces, brain_root, subdiv_levels=1)
-    create_mesh_object("Cerebellum_Right", cereb_r_bl, cereb_faces, brain_root, subdiv_levels=1)
+    create_mesh_object("CerebralHemisphere_Left", left_bl, hemi_faces, brain_root, left_sulc, subdiv_levels=1)
+    create_mesh_object("CerebralHemisphere_Right", right_bl, hemi_faces, brain_root, right_sulc, subdiv_levels=1)
+    create_mesh_object("Cerebellum_Left", cereb_l_bl, cereb_faces, brain_root, cereb_l_sulc, subdiv_levels=1)
+    create_mesh_object("Cerebellum_Right", cereb_r_bl, cereb_faces, brain_root, cereb_r_sulc, subdiv_levels=1)
 
     stem_mesh = build_brainstem_mesh()
     stem_obj = bpy.data.objects.new("Brainstem_Pons_Medulla", stem_mesh)
@@ -540,8 +552,56 @@ def render_gate_r1_clay_suite(out_dir_str):
     print("GATE_R1_CLAY_RENDERS_DONE", str(out_dir), flush=True)
 
 
+def render_refined_r2_clay(out_file_str):
+    out_file = Path(out_file_str)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    scene, brain_root, center_bl, stats = build_anatomical_brain()
+
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.studio_light = "Default"
+    scene.display.shading.color_type = "SINGLE"
+    scene.display.shading.single_color = (0.74, 0.67, 0.60)
+    scene.display.shading.show_cavity = True
+    scene.display.shading.cavity_type = "BOTH"
+    scene.display.shading.cavity_ridge_factor = 0.65
+    scene.display.shading.cavity_valley_factor = 0.95
+    scene.display.shading.curvature_ridge_factor = 0.45
+    scene.display.shading.curvature_valley_factor = 0.75
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 960
+    scene.render.resolution_percentage = 100
+    scene.world = bpy.data.worlds.new("ClayWorld")
+
+    cam_data = bpy.data.cameras.new("ClayCam")
+    cam_data.lens = 54.0
+    cam_obj = bpy.data.objects.new("ClayCam", cam_data)
+    bpy.context.collection.objects.link(cam_obj)
+    scene.camera = cam_obj
+
+    cx, cy, cz = float(center_bl[0]), float(center_bl[1]), float(center_bl[2])
+    cam_pos = three_to_blender_vec([4.95, 0.42, 2.05])
+    target = Vector((cx, cy + 0.04, cz - 0.04))
+    cam_obj.location = cam_pos
+    cam_obj.rotation_euler = (target - cam_pos).to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = str(out_file)
+    bpy.ops.render.render(write_still=True)
+
+    renders_dir = Path(__file__).resolve().parent / ".renders"
+    renders_dir.mkdir(parents=True, exist_ok=True)
+    blend_path = renders_dir / "anatomical_brain_r2.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+    stats_path = Path(__file__).resolve().parent / "anatomical_brain_r1_stats.json"
+    stats_path.write_text(json.dumps(stats, indent=2), encoding="utf-8")
+    print("GATE_R2_REFINED_CLAY_DONE", str(out_file), flush=True)
+
+
 if __name__ == "__main__":
-    if "--render-r1" in sys.argv:
+    if "--render-r2-clay" in sys.argv:
+        idx = sys.argv.index("--render-r2-clay")
+        target_file = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else r"d:\Datronix-27\reviews\reference-driven-brain\gate-r2\01-refined-anatomy-clay.png"
+        render_refined_r2_clay(target_file)
+    elif "--render-r1" in sys.argv:
         idx = sys.argv.index("--render-r1")
         target_dir = sys.argv[idx + 1] if idx + 1 < len(sys.argv) else r"d:\Datronix-27\reviews\reference-driven-brain"
         render_gate_r1_clay_suite(target_dir)

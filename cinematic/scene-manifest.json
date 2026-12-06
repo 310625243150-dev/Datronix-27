@@ -1,6 +1,6 @@
 {
-  "version": "2.8.0-r1",
-  "project": "DATRONIX '27 — Reference-Driven Anatomical Brain Sculpt (Gate R1 Ready)",
+  "version": "2.9.0-r2",
+  "project": "DATRONIX '27 — Reference-Driven Cinematic Brain Look Development (Gate R2 Ready)",
   "referenceAnalysis": "cinematic/REFERENCE_ANALYSIS.md",
   "targetReference": "cinematic/references/neural-brain-target.png",
   "gateR1Sculpt": {
@@ -18,9 +18,44 @@
       "Brainstem_Pons_Medulla"
     ],
     "boundingBoxBlender": {
-      "width_X": 1.656,
-      "length_AP_Y": 2.162,
-      "height_Z": 1.7491
+      "width_X": 1.6564,
+      "length_AP_Y": 2.1621,
+      "height_Z": 1.7889
+    }
+  },
+  "gateR2LookDev": {
+    "script": "cinematic/build_gate_r2_lookdev.py",
+    "metricsFile": "reviews/reference-driven-brain/gate-r2/gate_r2_metrics.json",
+    "reviewDirectory": "reviews/reference-driven-brain/gate-r2/",
+    "engine": "CYCLES",
+    "device": "OPTIX (NVIDIA GeForce RTX 5050 Laptop GPU)",
+    "colorManagement": {
+      "viewTransform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "exposure": 0.10,
+      "compositorGlare": ["Bloom (Mix 0.0, Threshold 1.18, Size 7)", "Streaks (4x 45deg starbursts, Threshold 2.45)"]
+    },
+    "variants": {
+      "A": "Sculpted Intelligence (higher matte cortical contrast, restrained fiber emission)",
+      "B": "Hybrid Intelligence (preferred reference-aligned balance of dark core + illuminated gyral fiber web + bokeh)",
+      "C": "Luminous Intelligence (higher radiant emission and ambient atmospheric glow)"
+    },
+    "preferredVariant": "B",
+    "sixLayerCollections": [
+      "Layer1_AnatomicalCore (obsidian-burgundy glass-volume core + CorticalSulc shading + brainstem distal fade)",
+      "Layer2_PrimaryOpticalFibers (BVH-snapped branching NURBS tracts across 46 Poisson synaptic hubs)",
+      "Layer3_SecondaryMicroFibers (hair-thin gyral dendrites & cortical fold tendrils)",
+      "Layer4_SynapticHubs (smooth pinhole ivory cores + Gaussian amber haloes + localized bounce lights)",
+      "Layer5_VolumetricParticles (11,500 cortical sparkles + 2,400 interior grains + 240 ambient dust + 28 Fresnel bokeh orbs)",
+      "Layer6A_CerebellumBrainstemFibers (striated cerebellar folia arcs + pontocerebellar & descending brainstem cords)",
+      "Layer6B_DataStreams (5 braided sweeping cubic-Bezier data bundles + atmospheric backdrop light)"
+    ],
+    "realtimeGateR3Compatibility": {
+      "layer1AnatomicalLOD": "Decimated bilateral cerebrum + cerebellum + brainstem GLB (target ~25k-40k tris) with baked 2048px tangent Normal, Curvature (CorticalSulc), Thickness & AO maps into custom obsidian-burgundy Fresnel/subsurface GLSL shader.",
+      "layer2And4FibersAndHubs": "Export Layer 2 splines as compact tapered ribbon/tube buffers grouped by spatial zone + instanced Layer 4 billboard Gaussian flare quads.",
+      "layer3MicroFibers": "Generate subtle secondary tangent-aligned cortical micro-filament overlay via baked UV flow-line texture + lightweight line-segment batches instead of raw NURBS splines.",
+      "layer5VolumetricsAndBokeh": "Instanced GPU particle buffer + radial Gaussian bokeh sprites with depth fade and viewport pixel-budget cap.",
+      "layer6StreamsAndSubstructure": "Decoupled instanced ribbon paths for cerebellum/brainstem tracts + 5 braided flowing data curves matching Gate R2 composition."
     }
   },
   "coordinateSystem": {

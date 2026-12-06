@@ -1,0 +1,71 @@
+{
+  "gpu": {
+    "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "backend": "OPTIX"
+  },
+  "renders": [
+    {
+      "file": "02-variant-a-sculpted-intelligence.png",
+      "variant": "A",
+      "res": "1280x720",
+      "samples": 128,
+      "seconds": 35.97
+    },
+    {
+      "file": "03-variant-b-hybrid-intelligence.png",
+      "variant": "B",
+      "res": "1280x720",
+      "samples": 128,
+      "seconds": 30.13
+    },
+    {
+      "file": "04-variant-c-luminous-intelligence.png",
+      "variant": "C",
+      "res": "1280x720",
+      "samples": 128,
+      "seconds": 32.8
+    },
+    {
+      "file": "12-emission-disabled-anatomical-volume.png",
+      "variant": "emission_disabled",
+      "res": "1280x720",
+      "samples": 96,
+      "seconds": 26.34
+    },
+    {
+      "file": "06-neural-fibers-closeup.png",
+      "variant": "B",
+      "res": "1280x960",
+      "samples": 128,
+      "seconds": 42.75
+    },
+    {
+      "file": "07-synaptic-hubs-closeup.png",
+      "variant": "B",
+      "res": "1280x960",
+      "samples": 128,
+      "seconds": 46.74
+    },
+    {
+      "file": "08-cerebellum-brainstem-closeup.png",
+      "variant": "B",
+      "res": "1280x960",
+      "samples": 128,
+      "seconds": 38.6
+    },
+    {
+      "file": "09-desktop-composition-1920x1080.png",
+      "variant": "B",
+      "res": "1920x1080",
+      "samples": 128,
+      "seconds": 38.52
+    },
+    {
+      "file": "10-mobile-composition-1080x1920.png",
+      "variant": "B",
+      "res": "1080x1920",
+      "samples": 128,
+      "seconds": 38.11
+    }
+  ]
+}
