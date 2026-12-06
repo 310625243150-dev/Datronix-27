@@ -2,31 +2,18 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * DATRONIX '27 — Clean-Room Procedural Neural Brain Generator (PEND-010 Resolution)
+ * DATRONIX '27 — Clean-Room Procedural Brain V2 Generator
  *
- * Generates an original mathematical bilateral neural brain manifold, synthetic
- * domain-warped gyral/sulcal folding scalar field, curved gyral optical filaments,
- * cerebellar folia contours, deep interior thalamocortical tracts, volumetric
- * data particles, synaptic hubs, braided 14x3 external data ribbons, and a
- * watertight depth-only occluder shell.
- *
- * Zero external anatomical datasets, FreeSurfer files, or restricted surfaces are read.
- * Reproducible via documented deterministic PRNG seed: 27022027.
+ * Original mathematical synthesis (deterministic seed 27022027; zero third-party datasets):
+ *  - Watertight bilateral geodesic cerebral + cerebellar + brainstem base manifolds
+ *  - Domain-warped 3D Voronoi/Worley F2-F1 cellular sulcal crevices & rounded gyral pillows
+ *  - Parametric frontal dome, parietal arch, occipital pole, Sylvian cleft & temporal lobe
+ *  - Continuous RK2 surface-tangent ODE neural spline tracing across R^3 / S^2 (no 60-deg grid zigzags)
+ *  - Sub-cortical association tracts (arcuate/longitudinal/callosal), deep thalamocortical core & 14x3 data ribbons
  */
 
 const OUT_DIR = path.resolve("public/assets/brain");
 const PROCEDURAL_SEED = 27022027;
-
-function createPrng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function seeded(seed) {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
@@ -96,111 +83,224 @@ function buildIcosphere(subdivisions) {
   return { verts, faces };
 }
 
-/**
- * Multi-scale domain-warped cortical gyri & sulci folding scalar field.
- * Produces meandering serpentine ridges across all lobes.
- */
-function evaluateGyralField(x, y, z, side) {
-  const hemiShift = side > 0 ? 0.53 : -0.61;
-  // Gentle multi-scale coordinate domain warp for long, flowing cortical gyral folds (no high-freq zigzags)
-  const qx = x + 0.14 * Math.sin(y * 3.4 + z * 2.8 + hemiShift);
-  const qy = y + 0.14 * Math.cos(z * 3.2 - x * 3.0 - hemiShift);
-  const qz = z + 0.14 * Math.sin(x * 3.1 + y * 3.3 + hemiShift * 0.7);
-
-  const w1 = Math.sin(qx * 5.1 + qz * 2.9 + 1.35 * Math.sin(qy * 3.4 + qz * 2.7));
-  const w2 = Math.cos(qy * 5.4 - qx * 3.0 + 1.25 * Math.cos(qz * 3.5 - qx * 2.6));
-
-  const ridge1 = 1.0 - Math.abs(w1 * 0.62 + w2 * 0.38);
-  const ridge2 = 1.0 - Math.abs(w2 * 0.55 - w1 * 0.45);
-  return clamp(Math.pow(ridge1 * 0.58 + ridge2 * 0.42, 0.76), 0, 1);
+function hash3(ix, iy, iz, offsetSeed) {
+  const n = ix * 15731 + iy * 789221 + iz * 1376312589 + offsetSeed * 31337;
+  return [
+    seeded(n * 0.001 + 1.13),
+    seeded(n * 0.001 + 2.71),
+    seeded(n * 0.001 + 4.39),
+  ];
 }
 
 /**
- * Pure mathematical sculpt of a single cerebral hemisphere (Y-up, +Z anterior/frontal, +X right).
- * Elongated human brain proportions (~1.66 A-P length vs 0.78 height), arched frontal/parietal silhouette,
- * full temporal lobe under Sylvian fissure, and sub-occipital recess cradling the cerebellum.
+ * 3D Domain-Warped Worley / Voronoi (F2 - F1) cellular folding field.
+ * Produces rounded gyral cushions separated by continuous winding sulcal crevices.
+ */
+function worleyF2MinusF1(px, py, pz, scale, seedOffset) {
+  const sx = px * scale;
+  const sy = py * scale;
+  const sz = pz * scale;
+  const ix = Math.floor(sx);
+  const iy = Math.floor(sy);
+  const iz = Math.floor(sz);
+
+  let d1 = 999.0;
+  let d2 = 999.0;
+
+  for (let dz = -1; dz <= 1; dz++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const cx = ix + dx;
+        const cy = iy + dy;
+        const cz = iz + dz;
+        const [rx, ry, rz] = hash3(cx, cy, cz, seedOffset);
+        // Stretch cells subtly into oblong meandering cortical gyri
+        const pxCell = cx + 0.14 + 0.72 * rx;
+        const pyCell = cy + 0.14 + 0.72 * ry;
+        const pzCell = cz + 0.14 + 0.72 * rz;
+        const ddx = pxCell - sx;
+        const ddy = pyCell - sy;
+        const ddz = pzCell - sz;
+        const dist = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
+        if (dist < d1) {
+          d2 = d1;
+          d1 = dist;
+        } else if (dist < d2) {
+          d2 = dist;
+        }
+      }
+    }
+  }
+  return d2 - d1;
+}
+
+/**
+ * Evaluates anatomical cortical sulci & gyri height/curvature at a point (x, y, z).
+ * Combines warped primary sulcal Voronoi boundaries, secondary sulci, and central/parietal fold directional bias.
+ */
+function evaluateCorticalFolds(x, y, z, side) {
+  const asym = side > 0 ? 0.37 : -0.53;
+  // Smooth multi-scale curl warp turns straight boundaries into sinuous serpentine gyri
+  const wx =
+    x +
+    0.16 * Math.sin(y * 3.8 + z * 2.9 + asym) +
+    0.05 * Math.cos(z * 6.1 - y * 4.7 - asym);
+  const wy =
+    y +
+    0.16 * Math.cos(z * 3.6 - x * 3.4 - asym) +
+    0.05 * Math.sin(x * 6.3 + z * 4.5 + asym);
+  const wz =
+    z +
+    0.16 * Math.sin(x * 3.5 + y * 4.1 + asym * 0.7) +
+    0.05 * Math.cos(y * 5.9 - x * 4.8);
+
+  const edgePrimary = worleyF2MinusF1(wx, wy, wz, 2.35, side > 0 ? 17 : 83);
+  const edgeSecondary = worleyF2MinusF1(
+    wx * 1.12 + 0.42,
+    wy * 1.12 - 0.31,
+    wz * 1.12 + 0.19,
+    3.65,
+    side > 0 ? 193 : 271,
+  );
+
+  // Broad, gently convex gyral crowns separated by smooth U-shaped sulcal trenches (no spiky cones)
+  const sulcusCrease1 = Math.pow(1.0 - smoothstep(0.0, 0.31, edgePrimary), 1.5);
+  const sulcusCrease2 = Math.pow(1.0 - smoothstep(0.0, 0.25, edgeSecondary), 1.5);
+
+  // Serpentine ribbon crease for elongated lateral/frontal gyral convolutions
+  const ribbonField =
+    Math.sin(wx * 4.5 + Math.cos(wy * 3.8 + asym)) +
+    0.60 * Math.cos(wz * 4.3 - Math.sin(wx * 3.5 - asym));
+  const ribbonSulcus = Math.pow(
+    1.0 - smoothstep(0.0, 0.42, Math.abs(ribbonField)),
+    1.55,
+  );
+
+  // Subtle oblique central sulcus descending across dorsolateral cortex
+  const centralTargetZ = 0.06 + 0.22 * clamp(y, -0.2, 0.8);
+  const centralSulcus =
+    Math.exp(-Math.pow((z - centralTargetZ) / 0.085, 2)) *
+    smoothstep(-0.02, 0.65, y) *
+    smoothstep(0.10, 0.48, Math.abs(x));
+
+  const combinedDepth = clamp(
+    Math.max(sulcusCrease1 * 0.76, ribbonSulcus * 0.62) +
+      sulcusCrease2 * 0.24 +
+      centralSulcus * 0.32,
+    0,
+    1,
+  );
+  // 1.0 = broad rounded gyral crown, 0.0 = recessed sulcus groove
+  const sulcScalar = clamp(1.0 - combinedDepth, 0, 1);
+  // Gentle anatomical relief (+0.012 crown cushion down to -0.044 smooth sulcal trench)
+  const disp = 0.012 - combinedDepth * 0.056;
+  return { disp, sulc: sulcScalar };
+}
+
+/**
+ * Pure mathematical sculpt of a cerebral hemisphere (Y-up, +Z anterior/frontal, +X right).
+ * Neuroanatomical proportions: wide bilateral crown (~1.72 W : ~1.40 H : ~2.24 L).
  */
 function sculptCerebralPoint(sx, sy, sz, side) {
-  let x = sx * 0.72;
-  let y = sy * 0.78;
-  let z = sz * 1.66;
+  // 1. Balanced cranial ellipsoid: wider parietal-frontal breadth, realistic dorsal arch
+  let x = sx * 0.80;
+  let y = sy * 0.68;
+  let z = sz * 1.14;
 
-  // Flatten medial wall cleanly against the longitudinal interhemispheric fissure
+  // 2. Crisp anatomical longitudinal fissure separating left and right hemispheres
   const medial = side > 0 ? -sx : sx;
-  if (medial > 0) {
-    const flatWeight = smoothstep(0.0, 0.85, medial);
-    x *= 1.0 - 0.84 * flatWeight;
+  if (medial > -0.18) {
+    const flatW = smoothstep(-0.18, 0.72, medial);
+    x *= 1.0 - 0.86 * flatW;
   }
-  const fissureGap = 0.044 + 0.024 * (1.0 - smoothstep(-0.2, 0.75, sy));
-  x += side * fissureGap;
+  const dorsalChamfer = smoothstep(-0.1, 0.85, sy) * smoothstep(0.0, 0.50, Math.abs(sx));
+  x += side * (0.042 + 0.036 * (1.0 - dorsalChamfer));
 
-  // Smooth rounded frontal pole curving gently down into orbital base
-  const frontalT = smoothstep(0.20, 1.0, sz);
-  x *= 1.0 - 0.10 * frontalT;
-  y -= 0.06 * frontalT * frontalT;
-  if (sz > 0.12 && sy < -0.22) {
-    const orb = smoothstep(-0.22, -0.92, sy) * smoothstep(0.12, 0.90, sz);
-    y += 0.14 * orb;
-  }
-
-  // Smooth central-parietal dorsal arch
-  const parietalArch = smoothstep(0.0, 0.95, sy) * Math.exp(-Math.pow((sz + 0.06) / 0.88, 2));
-  y += 0.055 * parietalArch;
-  x *= 1.0 + 0.06 * parietalArch;
-
-  // Rounded occipital lobe tucked cleanly above the cerebellar notch
-  const occT = smoothstep(-0.25, -1.0, sz);
-  x *= 1.0 - 0.16 * occT;
-  y += 0.05 * occT;
-  if (sz < -0.18 && sy < -0.04) {
-    const fossa = smoothstep(-0.18, -0.95, sz) * smoothstep(-0.04, -0.92, sy);
-    y += 0.34 * fossa;
+  // 3. Rounded frontal lobe (convex forehead, gentle taper toward frontal pole, flat orbital base)
+  const frontalMask = smoothstep(0.08, 1.0, sz);
+  x *= 1.0 - 0.18 * Math.pow(frontalMask, 1.45);
+  y -= 0.04 * Math.pow(frontalMask, 1.4);
+  if (sz > 0.12 && sy < -0.10) {
+    const orbW = smoothstep(0.12, 0.90, sz) * smoothstep(-0.10, -0.95, sy);
+    y += 0.21 * orbW;
   }
 
-  // Prominent lateral temporal lobe extending below the Sylvian fissure
-  const lateralMask = smoothstep(0.12, 0.76, Math.abs(sx));
-  const temporalZ = Math.exp(-Math.pow((sz - 0.02) / 0.56, 2));
-  const temporalY = smoothstep(0.08, -0.70, sy);
-  const temporalLobe = lateralMask * temporalZ * temporalY;
-  x += side * 0.22 * temporalLobe;
-  y -= 0.25 * temporalLobe;
-  z += 0.18 * temporalLobe;
+  // 4. Broad parietal dome & lateral fullness (eliminates narrow pear silhouette)
+  const parietalArch =
+    smoothstep(0.0, 0.92, sy) * Math.exp(-Math.pow((sz + 0.08) / 0.82, 2));
+  y += 0.08 * parietalArch;
+  x *= 1.0 + 0.09 * smoothstep(-0.35, 0.45, sy) * Math.exp(-Math.pow((sz + 0.14) / 0.72, 2));
 
-  // Sylvian fissure cleft curving upward & backward
-  const sylvianY = -0.09 + 0.24 * (1.0 - clamp((sz + 0.38) / 0.95, 0, 1));
+  // 5. Rounded Occipital Lobe curving cleanly above sub-occipital cerebellar tentorium
+  const occMask = smoothstep(-0.20, -1.0, sz);
+  x *= 1.0 - 0.26 * Math.pow(occMask, 1.35);
+  y += 0.06 * occMask;
+  if (sz < -0.08 && sy < 0.02) {
+    const tentorium = smoothstep(-0.08, -0.92, sz) * smoothstep(0.02, -0.95, sy);
+    y += 0.36 * tentorium;
+  }
+
+  // 6. Smooth Temporal Lobe curving forward & downward below the Sylvian fissure
+  const latMask = smoothstep(0.16, 0.80, Math.abs(sx));
+  const tempZ = Math.exp(-Math.pow((sz - 0.02) / 0.48, 2));
+  const tempY = smoothstep(0.12, -0.68, sy);
+  const temporal = latMask * tempZ * tempY;
+  x += side * 0.11 * temporal;
+  y -= 0.14 * temporal;
+  z += 0.14 * temporal;
+
+  // 7. Distinct oblique Sylvian (Lateral) Fissure dividing operculum and temporal lobe
+  const sylvianY = -0.10 + 0.24 * smoothstep(0.45, -0.45, sz);
   const sylvianGroove =
-    lateralMask *
-    Math.exp(-Math.pow((sy - sylvianY) / 0.095, 2)) *
-    smoothstep(-0.44, 0.50, sz) *
-    smoothstep(0.65, 0.02, sz);
-  x -= side * 0.08 * sylvianGroove;
+    latMask *
+    Math.exp(-Math.pow((sy - sylvianY) / 0.075, 2)) *
+    smoothstep(-0.48, -0.12, sz) *
+    smoothstep(0.56, 0.16, sz);
+  x -= side * 0.11 * sylvianGroove;
+  y += 0.015 * sylvianGroove;
 
-  // Gyral folding displacement
-  const gyrus = evaluateGyralField(x, y, z, side);
-  const ridgeDisp = (gyrus - 0.48) * 0.052;
-  const rLen = Math.hypot(x - side * 0.4, y, z) || 1;
-  x += ((x - side * 0.4) / rLen) * ridgeDisp;
-  y += (y / rLen) * ridgeDisp;
-  z += (z / rLen) * ridgeDisp;
+  // 8. Apply domain-warped meandering cortical folds & rounded gyral cushions
+  const folds = evaluateCorticalFolds(x, y, z, side);
+  const outX = x - side * 0.38;
+  const outY = y;
+  const outZ = z;
+  const rLen = Math.hypot(outX, outY, outZ) || 1;
+  const wallCalm = 1.0 - smoothstep(-0.05, 0.60, medial) * 0.78;
+  const effDisp = folds.disp * wallCalm;
 
-  const sulc = clamp(gyrus - sylvianGroove * 0.45, 0, 1);
+  x += (outX / rLen) * effDisp;
+  y += (outY / rLen) * effDisp;
+  z += (outZ / rLen) * effDisp;
+
+  const sulc = clamp(folds.sulc - sylvianGroove * 0.55, 0, 1);
   return { pos: [x, y, z], sulc };
 }
 
 /**
- * Pure mathematical cerebellum sculpt tucked symmetrically under the posterior occipital shelf.
+ * Compact, finely-grooved twin cerebellar hemispheres nestled tucked inside
+ * the posterior sub-occipital tentorium.
  */
 function sculptCerebellarPoint(sx, sy, sz, side) {
-  let x = sx * 0.42 + side * 0.31;
-  let y = sy * 0.31 - 0.54;
-  let z = sz * 0.44 - 0.78;
+  let x = sx * 0.27 + side * 0.20;
+  let y = sy * 0.19 - 0.37;
+  let z = sz * 0.26 - 0.50;
 
-  if (sy > 0.15) {
-    y -= 0.05 * (sy - 0.15);
+  if (sy > 0.10) {
+    y -= 0.05 * (sy - 0.10);
+    z -= 0.03 * (sy - 0.10);
   }
-  const folia = 0.5 + 0.5 * Math.sin(y * 38.0 + z * 9.0);
-  x += side * (folia - 0.5) * 0.015;
-  y += (folia - 0.5) * 0.012;
+  const medial = side > 0 ? -sx : sx;
+  if (medial > 0.1) {
+    x *= 1.0 - 0.22 * smoothstep(0.1, 0.9, medial);
+  }
+  // Subtle organic horizontal cerebellar folia (gentle ripple, no deep screw threads)
+  const foliaPhase = sy * 32.0 + sz * 7.5 + 0.45 * Math.sin(sx * 4.2);
+  const folia = 0.5 + 0.5 * Math.sin(foliaPhase);
+  const notch = -0.0055 * (1.0 - folia);
+  x += sx * notch;
+  y += sy * notch * 0.7;
+  z += sz * notch;
+
   return { pos: [x, y, z], sulc: clamp(0.32 + folia * 0.68, 0, 1) };
 }
 
@@ -241,8 +341,6 @@ function buildHemisphereSurface(hemiMesh, cerebMesh, side) {
     positions,
     sulc,
     faces,
-    hemiFaces: new Int32Array(hemiMesh.faces),
-    cerebFaces: new Int32Array(cerebMesh.faces),
     vertexCount: totalV,
     cerebralVertexCount: hemiVerts,
     cerebellarVertexCount: cerebVerts,
@@ -282,24 +380,6 @@ function computeNormals(coords, faces, vertexCount) {
   return normals;
 }
 
-function buildAdjacency(faces, vertexCount, vertexOffset = 0) {
-  const adj = Array.from({ length: vertexCount }, () => []);
-  for (let i = 0; i < faces.length; i += 3) {
-    const v0 = faces[i] - vertexOffset;
-    const v1 = faces[i + 1] - vertexOffset;
-    const v2 = faces[i + 2] - vertexOffset;
-    if (v0 >= 0 && v1 >= 0 && v2 >= 0 && v0 < vertexCount && v1 < vertexCount && v2 < vertexCount) {
-      if (!adj[v0].includes(v1)) adj[v0].push(v1);
-      if (!adj[v0].includes(v2)) adj[v0].push(v2);
-      if (!adj[v1].includes(v0)) adj[v1].push(v0);
-      if (!adj[v1].includes(v2)) adj[v1].push(v2);
-      if (!adj[v2].includes(v0)) adj[v2].push(v0);
-      if (!adj[v2].includes(v1)) adj[v2].push(v1);
-    }
-  }
-  return adj;
-}
-
 function catmullRomPoint(p0, p1, p2, p3, t) {
   const t2 = t * t;
   const t3 = t2 * t;
@@ -325,9 +405,9 @@ function sampleCatmullRomChain(controlPoints, samplesPerSpan) {
   return sampled;
 }
 
-// Build Left & Right hemispheres (each: 10,242 cerebral + 642 cerebellar = 21,768 total vertices)
+// 1. Build clean-room bilateral mesh (order 5 cerebral = 10,242 + order 4 cerebellar = 2,562 per side -> 25,608 total vertices)
 const cerebralGeo = buildIcosphere(5);
-const cerebellarGeo = buildIcosphere(3);
+const cerebellarGeo = buildIcosphere(4);
 
 const left = buildHemisphereSurface(cerebralGeo, cerebellarGeo, -1);
 const right = buildHemisphereSurface(cerebralGeo, cerebellarGeo, 1);
@@ -341,7 +421,7 @@ rawPositions.set(right.positions, left.vertexCount * 3);
 rawSulc.set(left.sulc, 0);
 rawSulc.set(right.sulc, left.vertexCount);
 
-// Normalize extent to 4.2 units (boundingRadius ~2.1) centered at origin
+// Compute centering & normalization parameters cleanly (reused by continuous spline evaluator!)
 let minX = Infinity, maxX = -Infinity;
 let minY = Infinity, maxY = -Infinity;
 let minZ = Infinity, maxZ = -Infinity;
@@ -360,6 +440,14 @@ const cy = (minY + maxY) / 2;
 const cz = (minZ + maxZ) / 2;
 const maxExtent = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
 const normScale = 4.2 / maxExtent;
+
+function toWorld(rawPt) {
+  return [
+    (rawPt[0] - cx) * normScale,
+    (rawPt[1] - cy) * normScale,
+    (rawPt[2] - cz) * normScale,
+  ];
+}
 
 for (let i = 0; i < totalVerts; i++) {
   const idx = i * 3;
@@ -382,13 +470,98 @@ const allNormals = new Float32Array(totalVerts * 3);
 allNormals.set(leftNormals, 0);
 allNormals.set(rightNormals, left.vertexCount * 3);
 
-// Keep cerebral and cerebellar adjacency strictly separate so paths never bridge vertically off the cortex!
-const adjLeftCereb = buildAdjacency(left.hemiFaces, left.cerebralVertexCount, 0);
-const adjRightCereb = buildAdjacency(right.hemiFaces, right.cerebralVertexCount, 0);
-const adjLeftCerebellum = buildAdjacency(left.cerebFaces, left.cerebellarVertexCount, 0);
-const adjRightCerebellum = buildAdjacency(right.cerebFaces, right.cerebellarVertexCount, 0);
+// Continuous analytic normal estimate on S^2 for buttery-smooth surface curve offsetting
+function evalContinuousBrainPoint(sx, sy, sz, side, isCerebellum, liftNorm = 0.024) {
+  const fn = isCerebellum ? sculptCerebellarPoint : sculptCerebralPoint;
+  const center = toWorld(fn(sx, sy, sz, side).pos);
+  const sulc = fn(sx, sy, sz, side).sulc;
+  if (liftNorm === 0) return { pos: center, sulc };
 
-const prng = createPrng(PROCEDURAL_SEED);
+  // Compute radial-blended outward offset so points hover smoothly outside sculpted ridges
+  const dx = center[0] - side * 0.25;
+  const dy = center[1] - (isCerebellum ? -0.75 : 0.0);
+  const dz = center[2] - (isCerebellum ? -0.95 : 0.0);
+  const l = Math.hypot(dx, dy, dz) || 1;
+  return {
+    pos: [center[0] + (dx / l) * liftNorm, center[1] + (dy / l) * liftNorm, center[2] + (dz / l) * liftNorm],
+    sulc,
+  };
+}
+
+/**
+ * Iso-Cortical Gyral Flow Field on S^2 (N × ∇sulc).
+ * Integrates along actual meandering gyral crests and sulcal walls so filaments
+ * trace organic convolutions instead of wrapping like straight sphere cords.
+ */
+function sampleCorticalContourFlow(sx, sy, sz, side, seedPhase, prevDir, isCerebellum) {
+  const fn = isCerebellum ? sculptCerebellarPoint : sculptCerebralPoint;
+  // Construct smooth tangent frame (u, v) at unit sphere direction s
+  const refX = Math.abs(sy) < 0.9 ? 0 : 1;
+  const refY = Math.abs(sy) < 0.9 ? 1 : 0;
+  let ux = refY * sz;
+  let uy = -refX * sz;
+  let uz = refX * sy - refY * sx;
+  const uLen = Math.hypot(ux, uy, uz) || 1;
+  ux /= uLen; uy /= uLen; uz /= uLen;
+  const vx = sy * uz - sz * uy;
+  const vy = sz * ux - sx * uz;
+  const vz = sx * uy - sy * ux;
+
+  const eps = 0.025;
+  const norm = (ax, ay, az) => {
+    const l = Math.hypot(ax, ay, az) || 1;
+    return [ax / l, ay / l, az / l];
+  };
+  const spU = norm(sx + eps * ux, sy + eps * uy, sz + eps * uz);
+  const smU = norm(sx - eps * ux, sy - eps * uy, sz - eps * uz);
+  const spV = norm(sx + eps * vx, sy + eps * vy, sz + eps * vz);
+  const smV = norm(sx - eps * vx, sy - eps * vy, sz - eps * vz);
+
+  const gU = (fn(spU[0], spU[1], spU[2], side).sulc - fn(smU[0], smU[1], smU[2], side).sulc) / (2 * eps);
+  const gV = (fn(spV[0], spV[1], spV[2], side).sulc - fn(smV[0], smV[1], smV[2], side).sulc) / (2 * eps);
+
+  // Tangent perpendicular to ∇sulc along iso-contour: (+gV * u - gU * v)
+  let fx = gV * ux - gU * vx;
+  let fy = gV * uy - gU * vy;
+  let fz = gV * uz - gU * vz;
+
+  // Keep continuous orientation along prevDir so streamlines never fold backward at saddles
+  if (prevDir) {
+    if (fx * prevDir[0] + fy * prevDir[1] + fz * prevDir[2] < 0) {
+      fx = -fx; fy = -fy; fz = -fz;
+    }
+  }
+
+  // Blend gentle organic curl carrier so flat gyral plateaus continue flowing smoothly
+  const cX = Math.cos(sy * 3.4 - sz * 2.7 + seedPhase);
+  const cY = Math.sin(sz * 3.2 + sx * 2.9 - seedPhase * 0.6);
+  const cZ = Math.cos(sx * 3.1 + sy * 2.6 + seedPhase * 0.4);
+  const cDot = cX * sx + cY * sy + cZ * sz;
+  let dx = cX - sx * cDot;
+  let dy = cY - sy * cDot;
+  let dz = cZ - sz * cDot;
+  const dLen = Math.hypot(dx, dy, dz) || 1;
+  dx /= dLen; dy /= dLen; dz /= dLen;
+  if (prevDir && dx * prevDir[0] + dy * prevDir[1] + dz * prevDir[2] < 0) {
+    dx = -dx; dy = -dy; dz = -dz;
+  }
+
+  const fLen = Math.hypot(fx, fy, fz);
+  const foldWeight = clamp(fLen * 0.45, 0.0, 0.85);
+  if (fLen > 1e-4) {
+    fx /= fLen; fy /= fLen; fz /= fLen;
+  } else {
+    fx = dx; fy = dy; fz = dz;
+  }
+
+  let rx = fx * foldWeight + dx * (1.0 - foldWeight * 0.72);
+  let ry = fy * foldWeight + dy * (1.0 - foldWeight * 0.72);
+  let rz = fz * foldWeight + dz * (1.0 - foldWeight * 0.72);
+  const rDot = rx * sx + ry * sy + rz * sz;
+  rx -= sx * rDot; ry -= sy * rDot; rz -= sz * rDot;
+  const rLen = Math.hypot(rx, ry, rz) || 1;
+  return [rx / rLen, ry / rLen, rz / rLen];
+}
 
 const primaryPositions = [];
 const primaryMeta = [];
@@ -397,7 +570,6 @@ const secondaryMeta = [];
 const hubPositions = [];
 const hubNormals = [];
 const hubSeeds = [];
-const hubSeen = new Set();
 
 function pushSegment(posArr, metaArr, a, b, p0, p1, seed, isBridge) {
   posArr.push(
@@ -412,98 +584,52 @@ function pushSegment(posArr, metaArr, a, b, p0, p1, seed, isBridge) {
   );
 }
 
-function getElevatedPoint(vertIdx, lift = 0.022) {
-  const i3 = vertIdx * 3;
-  return [
-    rawPositions[i3] + allNormals[i3] * lift,
-    rawPositions[i3 + 1] + allNormals[i3 + 1] * lift,
-    rawPositions[i3 + 2] + allNormals[i3 + 2] * lift,
-  ];
-}
-
 /**
- * Trace uniformly distributed, winding gyral pathways across the cortical mesh.
- * Combines mild forward momentum (0.42), gyral crest affinity (1.55), and oscillatory
- * curl steering so lines curve gracefully along cortical folds instead of straight chords.
+ * Trace continuous RK2 spherical ODE streamlines hugging anatomical cortical convolutions.
  */
-function traceSerpentineChain(adj, offset, seedOffset, chainCount, nodeHops, isPrimary, isRidge = false) {
-  const vCount = adj.length;
-  // Sort vertices spatially along Z + Y so stratified sampling guarantees balanced spread across ALL lobes
-  const spatialOrder = Array.from({ length: vCount }, (_, idx) => idx).sort((ia, ib) => {
-    const za = rawPositions[(offset + ia) * 3 + 2];
-    const zb = rawPositions[(offset + ib) * 3 + 2];
-    if (Math.abs(za - zb) > 0.08) return za - zb;
-    return rawPositions[(offset + ia) * 3 + 1] - rawPositions[(offset + ib) * 3 + 1];
-  });
+function traceContinuousStreamlines(side, count, stepCount, stepSize, seedOffset, isPrimary, isRidge, isCerebellum = false) {
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y0 = 1 - ((i + 0.5 + (seeded(i * 19 + seedOffset) - 0.5) * 0.35) / count) * 2;
+    const r0 = Math.sqrt(Math.max(0, 1 - clamp(y0, -0.96, 0.96) * clamp(y0, -0.96, 0.96)));
+    const theta0 = i * goldenAngle + seedOffset * 0.17;
+    let sx = Math.cos(theta0) * r0;
+    let sy = clamp(y0, -0.96, 0.96);
+    let sz = Math.sin(theta0) * r0;
 
-  for (let c = 0; c < chainCount; c++) {
-    const binIdx = Math.floor(((c + seeded(c * 29 + seedOffset)) / chainCount) * (vCount - 1));
-    let curr = spatialOrder[clamp(binIdx, 0, vCount - 1)];
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const neighbors = adj[curr];
-      if (!neighbors || neighbors.length === 0) break;
-      const cand = neighbors[Math.floor(seeded(c * 41 + attempt * 7 + seedOffset) * neighbors.length)];
-      if (rawSulc[offset + cand] > rawSulc[offset + curr]) curr = cand;
+    // Keep streamlines mostly on outer/lateral/dorsal convex cortex (only 12% on inner sagittal medial wall)
+    const isMedial = (side > 0 && sx < -0.25) || (side < 0 && sx > 0.25);
+    if (isMedial && i % 7 !== 0) {
+      sx = -sx;
     }
 
-    const visited = new Set([curr]);
-    // Lift cleanly above triangles so spline chord sag never dives inside the colorWrite:false occluder shell
-    const lift = isRidge ? 0.068 : isPrimary ? 0.056 : 0.044;
-    const chainPts = [getElevatedPoint(offset + curr, lift)];
-    const startIdx = offset + curr;
-    let dirX = 0, dirY = 0, dirZ = 0;
-    const curlDir = c % 2 === 0 ? 1 : -1;
+    const seedPhase = seeded(i * 47 + seedOffset) * 12.56;
+    const pts = [];
+    let prevDir = null;
 
-    for (let s = 0; s < nodeHops; s++) {
-      const neighbors = adj[curr];
-      if (!neighbors || neighbors.length === 0) break;
+    // Blend outer gyral ribbon height (+0.012..+0.024) with sub-cortical depth (-0.018)
+    const radialLayer = isRidge ? 0.022 : isPrimary ? 0.012 : -0.020;
+    for (let s = 0; s < stepCount; s++) {
+      const evaluated = evalContinuousBrainPoint(sx, sy, sz, side, isCerebellum, radialLayer);
+      pts.push(evaluated.pos);
 
-      let best = -1;
-      let bestScore = -Infinity;
-      const c3 = (offset + curr) * 3;
-      const turnBias = Math.sin(s * 0.35 + c * 1.1) * 0.14 * curlDir;
+      const t1 = sampleCorticalContourFlow(sx, sy, sz, side, seedPhase, prevDir, isCerebellum);
+      const mx = sx + t1[0] * (stepSize * 0.5);
+      const my = sy + t1[1] * (stepSize * 0.5);
+      const mz = sz + t1[2] * (stepSize * 0.5);
+      const ml = Math.hypot(mx, my, mz) || 1;
+      const t2 = sampleCorticalContourFlow(mx / ml, my / ml, mz / ml, side, seedPhase, t1, isCerebellum);
+      prevDir = t2;
 
-      for (let n = 0; n < neighbors.length; n++) {
-        const cand = neighbors[n];
-        if (visited.has(cand) && neighbors.length > 2) continue;
-
-        const n3 = (offset + cand) * 3;
-        const dx = rawPositions[n3] - rawPositions[c3];
-        const dy = rawPositions[n3 + 1] - rawPositions[c3 + 1];
-        const dz = rawPositions[n3 + 2] - rawPositions[c3 + 2];
-        const len = Math.hypot(dx, dy, dz) || 1;
-        const ndx = dx / len, ndy = dy / len, ndz = dz / len;
-
-        // Smooth organic gyral flow (0.76 forward momentum + gentle curve + gyral ridge bias)
-        const momentum = s > 0 ? ndx * dirX + ndy * dirY + ndz * dirZ : 0;
-        const crossTurn = s > 0 ? (ndy * dirZ - ndz * dirY) * turnBias : 0;
-        const gyralAffinity = rawSulc[offset + cand] * (isRidge ? 1.55 : isPrimary ? 1.15 : 0.68);
-        const jitter = seeded(c * 131 + s * 19 + n + seedOffset) * 0.22;
-        const score = momentum * 0.76 + crossTurn + gyralAffinity + jitter;
-
-        if (score > bestScore) {
-          bestScore = score;
-          best = cand;
-        }
-      }
-
-      if (best === -1) break;
-      const b3 = (offset + best) * 3;
-      const dx = rawPositions[b3] - rawPositions[c3];
-      const dy = rawPositions[b3 + 1] - rawPositions[c3 + 1];
-      const dz = rawPositions[b3 + 2] - rawPositions[c3 + 2];
-      const len = Math.hypot(dx, dy, dz) || 1;
-      dirX = dx / len; dirY = dy / len; dirZ = dz / len;
-
-      visited.add(best);
-      curr = best;
-      chainPts.push(getElevatedPoint(offset + curr, lift));
+      sx += t2[0] * stepSize;
+      sy += t2[1] * stepSize;
+      sz += t2[2] * stepSize;
+      const nl = Math.hypot(sx, sy, sz) || 1;
+      sx /= nl; sy /= nl; sz /= nl;
     }
 
-    if (chainPts.length < 4) continue;
-
-    const sampled = sampleCatmullRomChain(chainPts, isPrimary || isRidge ? 3 : 2);
-    const seed = seeded(c * 43 + seedOffset + 11);
+    const sampled = sampleCatmullRomChain(pts, isPrimary || isRidge ? 2 : 1);
+    const seed = seeded(i * 43 + seedOffset + 11);
     const posTarget = isPrimary || isRidge ? primaryPositions : secondaryPositions;
     const metaTarget = isPrimary || isRidge ? primaryMeta : secondaryMeta;
     const kindFlag = isRidge ? 2 : 0;
@@ -521,65 +647,81 @@ function traceSerpentineChain(adj, offset, seedOffset, chainCount, nodeHops, isP
       );
     }
 
-    if (isPrimary) {
-      const endIdx = offset + curr;
-      for (const hIdx of [startIdx, endIdx]) {
-        if (!hubSeen.has(hIdx) && hubSeen.size < 480) {
-          hubSeen.add(hIdx);
-          const p = getElevatedPoint(hIdx, 0.064);
-          const n3 = hIdx * 3;
-          hubPositions.push(Number(p[0].toFixed(4)), Number(p[1].toFixed(4)), Number(p[2].toFixed(4)));
-          hubNormals.push(Number(allNormals[n3].toFixed(3)), Number(allNormals[n3 + 1].toFixed(3)), Number(allNormals[n3 + 2].toFixed(3)));
-          hubSeeds.push(Number(seeded(hIdx + 501).toFixed(3)));
+    if (isPrimary && !isRidge && hubPositions.length / 3 < 460) {
+      const knot = sampled[Math.floor(sampled.length * 0.5)];
+      const endPt = sampled[sampled.length - 1];
+      for (const hp of [knot, endPt]) {
+        if (hp && hubPositions.length / 3 < 460) {
+          const l = Math.hypot(hp[0], hp[1], hp[2]) || 1;
+          hubPositions.push(Number(hp[0].toFixed(4)), Number(hp[1].toFixed(4)), Number(hp[2].toFixed(4)));
+          hubNormals.push(Number((hp[0] / l).toFixed(3)), Number((hp[1] / l).toFixed(3)), Number((hp[2] / l).toFixed(3)));
+          hubSeeds.push(Number(seeded(hubPositions.length + 501).toFixed(3)));
         }
       }
     }
   }
 }
 
-// Primary cortical winding filaments (balanced 195 chains per cerebral hemisphere)
-traceSerpentineChain(adjLeftCereb, 0, 120, 195, 13, true, false);
-traceSerpentineChain(adjRightCereb, left.vertexCount, 4200, 195, 13, true, false);
+// Trace compact, meandering cortical + cerebellar fold filaments
+traceContinuousStreamlines(-1, 145, 16, 0.062, 120, true, false, false);
+traceContinuousStreamlines(1, 145, 16, 0.062, 4200, true, false, false);
 
-// Secondary fine serpentine meshwork across cortex (340 short curved arcs per hemisphere)
-traceSerpentineChain(adjLeftCereb, 0, 8100, 340, 7, false, false);
-traceSerpentineChain(adjRightCereb, left.vertexCount, 12100, 340, 7, false, false);
+// Gyral ridge accent trunks (kind = 2)
+traceContinuousStreamlines(-1, 52, 18, 0.056, 18100, true, true, false);
+traceContinuousStreamlines(1, 52, 18, 0.056, 22100, true, true, false);
 
-// Gyral Crest Silhouette Trunks (54 prominent ridges per hemisphere, kind = 2)
-traceSerpentineChain(adjLeftCereb, 0, 18100, 54, 14, true, true);
-traceSerpentineChain(adjRightCereb, left.vertexCount, 22100, 54, 14, true, true);
+// Secondary intricate association meshwork & sub-cortical depth lines hugging gyri
+traceContinuousStreamlines(-1, 240, 12, 0.055, 8100, false, false, false);
+traceContinuousStreamlines(1, 240, 12, 0.055, 12100, false, false, false);
 
-// Dedicated Horizontal Folia Curves on Left & Right Cerebellum Lobes (zero downward drift)
-traceSerpentineChain(adjLeftCerebellum, left.cerebralVertexCount, 26100, 26, 8, false, false);
-traceSerpentineChain(adjRightCerebellum, left.vertexCount + right.cerebralVertexCount, 28100, 26, 8, false, false);
-
-// Corpus Callosum Inter-Hemispheric Bridges (kind = 1)
-const leftMedial = [];
-const rightMedial = [];
-for (let i = 0; i < left.cerebralVertexCount; i++) {
-  const x = rawPositions[i * 3], y = rawPositions[i * 3 + 1];
-  if (x > -0.45 && x < 0.05 && y > -0.35 && y < 0.65) leftMedial.push(i);
-}
-for (let i = 0; i < right.cerebralVertexCount; i++) {
-  const idx = left.vertexCount + i;
-  const x = rawPositions[idx * 3], y = rawPositions[idx * 3 + 1];
-  if (x >= -0.05 && x < 0.45 && y > -0.35 && y < 0.65) rightMedial.push(idx);
-}
-
-for (let b = 0; b < 72; b++) {
-  const li = leftMedial[Math.floor(prng() * leftMedial.length)];
-  const lx = rawPositions[li * 3], ly = rawPositions[li * 3 + 1], lz = rawPositions[li * 3 + 2];
-  let bestR = rightMedial[0], bestD = Infinity;
-  for (let r = 0; r < rightMedial.length; r += 3) {
-    const ri = rightMedial[r];
-    const d = Math.hypot(rawPositions[ri * 3 + 1] - ly, rawPositions[ri * 3 + 2] - lz);
-    if (d < bestD) { bestD = d; bestR = ri; }
+// Cerebellar horizontal folia curves (tightly wrapped around left & right cerebellum lobes)
+for (const side of [-1, 1]) {
+  for (let f = 0; f < 28; f++) {
+    const latT = -0.68 + (f / 27) * 1.36;
+    const pts = [];
+    for (let a = 0; a <= 14; a++) {
+      const ang = -Math.PI * 0.85 + (a / 14) * Math.PI * 1.7;
+      const sy = clamp(latT + Math.sin(ang * 2.0 + f) * 0.04, -0.92, 0.92);
+      const r = Math.sqrt(Math.max(0.05, 1 - sy * sy));
+      const sx = Math.sin(ang) * r;
+      const sz = Math.cos(ang) * r;
+      pts.push(evalContinuousBrainPoint(sx, sy, sz, side, true, 0.012).pos);
+    }
+    const sampled = sampleCatmullRomChain(pts, 2);
+    const seed = seeded(f * 37 + (side > 0 ? 900 : 300));
+    const usePrimaryCereb = f % 2 === 0;
+    const posTarget = usePrimaryCereb ? primaryPositions : secondaryPositions;
+    const metaTarget = usePrimaryCereb ? primaryMeta : secondaryMeta;
+    const kindFlag = usePrimaryCereb ? 2 : 0;
+    for (let k = 0; k < sampled.length - 1; k++) {
+      pushSegment(
+        posTarget,
+        metaTarget,
+        sampled[k],
+        sampled[k + 1],
+        k / (sampled.length - 1),
+        (k + 1) / (sampled.length - 1),
+        seed,
+        kindFlag,
+      );
+    }
   }
-  const rx = rawPositions[bestR * 3], ry = rawPositions[bestR * 3 + 1], rz = rawPositions[bestR * 3 + 2];
-  const mx = (lx + rx) / 2;
-  const my = (ly + ry) / 2 + 0.16;
-  const mz = (lz + rz) / 2;
-  const sampled = sampleCatmullRomChain([[lx, ly, lz], [mx, my, mz], [rx, ry, rz]], 6);
+}
+
+// Arched Corpus Callosum Inter-Hemispheric Bridges (kind = 1)
+for (let b = 0; b < 76; b++) {
+  const u = (b / 75) * 1.65 - 0.82; // Anterior to posterior span across corpus callosum
+  const yArch = 0.08 + Math.cos(u * 1.35) * 0.36;
+  const xSpan = 0.14 + seeded(b * 29 + 11) * 0.34;
+  const zPos = u * 0.95;
+  const ctrl = [
+    [-xSpan, yArch - 0.06, zPos],
+    [-xSpan * 0.4, yArch + 0.10, zPos],
+    [0, yArch + 0.16, zPos],
+    [xSpan * 0.4, yArch + 0.10, zPos],
+    [xSpan, yArch - 0.06, zPos],
+  ];
+  const sampled = sampleCatmullRomChain(ctrl, 4);
   const seed = seeded(b * 41 + 777);
   for (let k = 0; k < sampled.length - 1; k++) {
     pushSegment(
@@ -595,10 +737,10 @@ for (let b = 0; b < 72; b++) {
   }
 }
 
-// Layer 2 — Deep Internal Volumetric Core (5,200 volumetric data nodes + 210 curved internal optical tracts)
+// Layer 2 — Rich Deep Volumetric Network Inside the Brain (4,800 interior nodes + 190 curved internal longitudinal/thalamocortical fibres)
 const interiorParticlePos = [];
 const interiorParticleMeta = [];
-const INTERIOR_PARTICLE_COUNT = 5200;
+const INTERIOR_PARTICLE_COUNT = 4800;
 for (let i = 0; i < INTERIOR_PARTICLE_COUNT; i++) {
   const r1 = seeded(i * 19 + 41);
   const r2 = seeded(i * 19 + 73);
@@ -606,44 +748,49 @@ for (let i = 0; i < INTERIOR_PARTICLE_COUNT; i++) {
   const vIdx = Math.floor(r1 * totalVerts);
   const v3 = vIdx * 3;
   const isRight = vIdx >= left.vertexCount;
-  const hemiCenterX = isRight ? 0.44 : -0.44;
+  const hemiCenterX = isRight ? 0.38 : -0.38;
   const hemiCenterY = -0.02;
   const hemiCenterZ = 0.04;
 
-  // Bias density between mid-cavity and sub-cortical zone (0.20..0.95) for rich internal depth
-  const shellBlend = 0.20 + Math.pow(r2, 0.72) * 0.75;
-  const px = hemiCenterX + (rawPositions[v3] - hemiCenterX) * shellBlend + (r3 - 0.5) * 0.09;
-  const py = hemiCenterY + (rawPositions[v3 + 1] - hemiCenterY) * shellBlend + (seeded(i * 29 + 3) - 0.5) * 0.09;
-  const pz = hemiCenterZ + (rawPositions[v3 + 2] - hemiCenterZ) * shellBlend + (seeded(i * 31 + 7) - 0.5) * 0.09;
+  // Stratified shell dispersion across inner white-matter volume (0.22..0.94)
+  const shellBlend = 0.22 + Math.pow(r2, 0.72) * 0.72;
+  const px = hemiCenterX + (rawPositions[v3] - hemiCenterX) * shellBlend + (r3 - 0.5) * 0.08;
+  const py = hemiCenterY + (rawPositions[v3 + 1] - hemiCenterY) * shellBlend + (seeded(i * 29 + 3) - 0.5) * 0.08;
+  const pz = hemiCenterZ + (rawPositions[v3 + 2] - hemiCenterZ) * shellBlend + (seeded(i * 31 + 7) - 0.5) * 0.08;
   interiorParticlePos.push(Number(px.toFixed(4)), Number(py.toFixed(4)), Number(pz.toFixed(4)));
   interiorParticleMeta.push(
     Number((1.0 - shellBlend * 0.42).toFixed(3)),
     Number(seeded(i * 37 + 13).toFixed(3)),
-    Number((0.76 + r3 * 0.98).toFixed(3)),
+    Number((0.76 + r3 * 0.96).toFixed(3)),
   );
 }
 
 const interiorLinePositions = [];
 const interiorLineMeta = [];
-const INTERNAL_TRACT_COUNT = 210;
+const INTERNAL_TRACT_COUNT = 190;
 for (let t = 0; t < INTERNAL_TRACT_COUNT; t++) {
-  const hIdx = Math.floor(seeded(t * 67 + 19) * (hubPositions.length / 3)) * 3;
-  const hx = hubPositions[hIdx] ?? 0.7;
-  const hy = hubPositions[hIdx + 1] ?? 0.2;
-  const hz = hubPositions[hIdx + 2] ?? 0.5;
-  const hemiX = hx >= 0 ? 0.38 : -0.38;
-  const coreOrigin = [
-    hemiX * (0.34 + seeded(t * 23 + 3) * 0.65),
-    -0.14 + (seeded(t * 23 + 9) - 0.5) * 0.54,
-    (seeded(t * 23 + 17) - 0.5) * 0.72,
-  ];
-  const midPt = [
-    (coreOrigin[0] + hx) * 0.5 + (seeded(t * 31 + 5) - 0.5) * 0.36,
-    (coreOrigin[1] + hy) * 0.5 + 0.14 + (seeded(t * 31 + 11) - 0.5) * 0.26,
-    (coreOrigin[2] + hz) * 0.5 + (seeded(t * 31 + 19) - 0.5) * 0.32,
-  ];
-  const targetSurface = [hx * 0.94, hy * 0.94, hz * 0.94];
-  const sampled = sampleCatmullRomChain([coreOrigin, midPt, targetSurface], 8);
+  const side = t % 2 === 0 ? -1 : 1;
+  const hubAIdx = Math.floor(seeded(t * 67 + 19) * (hubPositions.length / 3)) * 3;
+  const hubBIdx = Math.floor(seeded(t * 97 + 43) * (hubPositions.length / 3)) * 3;
+  const ax = hubPositions[hubAIdx] ?? side * 0.6;
+  const ay = hubPositions[hubAIdx + 1] ?? 0.2;
+  const az = hubPositions[hubAIdx + 2] ?? 0.5;
+  const bx = hubPositions[hubBIdx] ?? side * 0.5;
+  const by = hubPositions[hubBIdx + 1] ?? -0.1;
+  const bz = hubPositions[hubBIdx + 2] ?? -0.4;
+
+  // Curve deep association tracts gracefully through the thalamic core
+  const coreX = side * (0.28 + seeded(t * 23 + 3) * 0.35);
+  const coreY = -0.08 + (seeded(t * 23 + 9) - 0.5) * 0.44;
+  const coreZ = (seeded(t * 23 + 17) - 0.5) * 0.58;
+  const sampled = sampleCatmullRomChain(
+    [
+      [ax * 0.88, ay * 0.88, az * 0.88],
+      [coreX, coreY, coreZ],
+      [bx * 0.86, by * 0.86, bz * 0.86],
+    ],
+    9,
+  );
   const seed = seeded(t * 47 + 313);
   for (let k = 0; k < sampled.length - 1; k++) {
     pushSegment(
@@ -761,11 +908,11 @@ for (let i = 0; i < right.faces.length; i++) {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const proceduralPayload = {
-  version: 5,
+  version: 6,
   seed: PROCEDURAL_SEED,
-  license: "MIT / Original DATRONIX '27 Procedural Generation (Zero Third-Party Anatomical Data)",
+  license: "MIT / Original DATRONIX '27 Procedural V2 Generation (Zero Third-Party Anatomical Data)",
   source:
-    "Clean-room mathematical bilateral manifold (geodesic icosphere subdivision + analytic lobe SDF + multi-scale serpentine gyral ridges + synthetic cerebellum + internal thalamocortical tracts + callosal bridges)",
+    "Clean-room Procedural Brain V2 manifold (Voronoi F2-F1 cellular sulci + parametric lobe & Sylvian fissure sculpting + twin folia cerebellum + RK2 spherical curl splines + internal association bundles)",
   vertexCount: totalVerts,
   hubCount: hubPositions.length / 3,
   primarySegments: primaryPositions.length / 6,
@@ -801,7 +948,7 @@ fs.writeFileSync(jsonPath, JSON.stringify(proceduralPayload));
 const shellPath = path.join(OUT_DIR, "neural-brain-procedural-shell-v1.json");
 fs.writeFileSync(shellPath, JSON.stringify({ faces: Array.from(combinedFaces) }));
 
-console.log("Generated refined procedural brain assets:", {
+console.log("Generated Procedural Brain V2 assets:", {
   jsonBytes: fs.statSync(jsonPath).size,
   shellBytes: fs.statSync(shellPath).size,
   vertexCount: proceduralPayload.vertexCount,

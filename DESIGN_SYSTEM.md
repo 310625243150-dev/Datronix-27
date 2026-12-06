@@ -2,7 +2,7 @@
 
 ## 1. Visual Philosophy
 A restrained, luxurious fusion of **Obsidian Black**, **Deep Burgundy** brushed metal/glass surfaces, **Imperial Crimson** atmospheric illumination, and **Metallic / Champagne Gold** fibre-optic light intelligence.
-- **Do:** Clean-room mathematical procedural neural brain manifold (`seed: 27022027`), rich metallic-gold optical filaments (`[0.84, 0.53, 0.10]` linear base) with deep crimson shadow contrast, selective ivory-white synaptic/impulse peaks, crisp controlled bloom (`threshold: 0.90`, `strength: 0.25`, `radius: 0.35`, exposure `0.96`), radial center-damped volumetric interior particles (`colorWrite: false` depth-only occluder), tiered 14×3 data ribbons (`--fluid-ui` combined `vw + dvh` scaling to 4K), 1px metallic gold hairlines, and high editorial contrast.
+- **Do:** Clean-room Procedural Brain V2 manifold (`seed: 27022027`, Voronoi `F2-F1` + serpentine cortical folds, continuous `RK2` `N × ∇sulc` gyral filaments, grazing-edge anti-stacking, dark sulcal separation), rich metallic-gold optical filaments (`[0.84, 0.53, 0.10]` linear base) with deep crimson shadow contrast, selective ivory-white synaptic/impulse peaks, crisp controlled bloom (`threshold: 0.90`, `strength: 0.25`, `radius: 0.35`, exposure `0.96`), radial center-damped volumetric interior particles (inner `0.84`-scaled `colorWrite: false` occluder), tiered 14×3 data ribbons (`--fluid-ui` combined `vw + dvh` scaling to 4K), 1px metallic gold hairlines, and high editorial contrast.
 - **Avoid:** Visible dark biological cortical surfaces, blown-out uniform white wireframes, center volumetric hotspot clusters on mobile, tangled background wires behind typography, mechanical reactor rings, and generic cyan/purple gradients.
 
 ## 2. Official Colour Palette

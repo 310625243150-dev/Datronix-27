@@ -688,18 +688,18 @@ function NeuralBrainRig({
           ? -visibleHalfH * 0.042
           : -visibleHalfH * 0.015
         : 0.0;
-      const targetWidthFraction = aspect < 0.7 ? 0.83 : isPortraitMobile ? 0.72 : 0.44;
+      const targetWidthFraction = aspect < 0.7 ? 0.84 : isPortraitMobile ? 0.74 : 0.44;
       const scaleFromWidth = (visibleHalfW * 2 * targetWidthFraction) / 3.85;
       const maxHeightFraction =
-        size.height < 620 ? 0.275 : size.height < 680 ? 0.31 : isPortraitMobile ? 0.37 : 0.62;
-      const scaleFromHeight = (visibleHalfH * 2 * maxHeightFraction) / 3.1;
+        size.height < 620 ? 0.275 : size.height < 680 ? 0.31 : isPortraitMobile ? 0.38 : 0.62;
+      const scaleFromHeight = (visibleHalfH * 2 * maxHeightFraction) / 2.7;
       brainTargetScale = Math.min(scaleFromWidth, scaleFromHeight);
     } else {
       // Preserved Gate A1 Desktop composition with safe right-edge margin guard for 1024x768 & square displays
       const baseScale = THREE.MathUtils.clamp(
-        visibleHalfW * 0.235,
-        aspect < 1.55 ? 0.78 : 0.92,
-        1.16,
+        visibleHalfW * 0.245,
+        aspect < 1.55 ? 0.80 : 0.96,
+        1.18,
       );
       const maxScaleFit = (visibleHalfW * 0.56) / 1.92;
       brainTargetScale = Math.min(baseScale, maxScaleFit);
@@ -1032,7 +1032,7 @@ function NeuralBrainRig({
         ) : null}
 
         {shellGeo ? (
-          <mesh geometry={shellGeo} material={shellMaterial} renderOrder={-10} />
+          <mesh geometry={shellGeo} material={shellMaterial} scale={0.84} renderOrder={-10} />
         ) : null}
 
         <points geometry={particleGeo} material={particleMaterial} renderOrder={1} />

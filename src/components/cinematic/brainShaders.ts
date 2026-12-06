@@ -77,14 +77,14 @@ export function createCorticalParticleMaterial(): CorticalParticleShader {
         vec3 viewNormal = normalize(normalMatrix * aNormal);
         vec3 viewDir = normalize(-mvPosition.xyz);
 
-        vRim = pow(1.0 - clamp(abs(dot(viewNormal, viewDir)), 0.0, 1.0), 2.3);
+        vRim = clamp(abs(dot(viewNormal, viewDir)), 0.0, 1.0);
 
         float distFromCamera = -mvPosition.z;
         float focalOffset = abs((mvPosition.z + uFocusPlaneZ) / max(uFocusRange, 0.5));
         vDofSoftness = clamp(focalOffset, 0.0, 1.0);
         vDepthAlpha = smoothstep(14.0, 2.2, distFromCamera);
 
-        float sizeBoost = 0.62 + aLayer * 0.45 + aSulc * 0.35 + vRim * 0.48 + vWave * 0.28 + vPointerHeat * 0.45;
+        float sizeBoost = 0.62 + aLayer * 0.45 + aSulc * 0.42 + vWave * 0.28 + vPointerHeat * 0.45;
         gl_Position = projectionMatrix * mvPosition;
         gl_PointSize = clamp((uBaseSize * sizeBoost * uPixelRatio) / max(-mvPosition.z, 1.4), 1.1, 6.8);
       }
@@ -115,14 +115,17 @@ export function createCorticalParticleMaterial(): CorticalParticleShader {
         vec3 metallicGold = mix(vec3(0.86, 0.56, 0.12), vec3(0.98, 0.66, 0.16), uIsMobile);
         vec3 champagne = mix(vec3(1.12, 0.90, 0.50), vec3(1.15, 0.92, 0.52), uIsMobile);
 
-        vec3 baseColor = mix(crimsonRim, metallicGold, smoothstep(0.16, 0.74, vSulc * 0.66 + vKeyLight * 0.34));
-        baseColor = mix(baseColor, champagne, smoothstep(0.66, 1.0, vSulc * vKeyLight + vRim * 0.68));
-        baseColor += metallicGold * (vWave * 0.48 + vRim * 0.26);
-        baseColor += champagne * (vPointerHeat * 0.95);
+        vec3 baseColor = mix(crimsonRim, metallicGold, smoothstep(0.18, 0.72, vSulc * 0.75 + vKeyLight * 0.25));
+        baseColor = mix(baseColor, champagne, smoothstep(0.58, 1.0, vSulc * vKeyLight * 1.18 + vWave * 0.24));
+        baseColor += metallicGold * (vWave * 0.48);
+        baseColor += champagne * (vPointerHeat * 0.92);
 
+        // Damp grazing silhouette stacking (vRim holds front-facing cosine here) & carve dark sulcal grooves
+        float edgeDeStack = mix(0.14, 1.0, smoothstep(0.05, 0.52, vRim));
+        float gyriMask = mix(0.14, 1.0, smoothstep(0.24, 0.84, vSulc));
         float edgeAA = 1.0 - smoothstep(0.36, 0.50, dist);
-        float hdr = (0.64 + vKeyLight * 0.38 + vSulc * 0.34 + vWave * 0.58 + vPointerHeat * 0.92 + vRim * 0.58) * uExposure * (0.45 + 0.55 * uReveal);
-        float alpha = shape * edgeAA * (0.14 + vSulc * 0.26 + vKeyLight * 0.15 + vWave * 0.22 + vPointerHeat * 0.32 + vRim * 0.30) * vDepthAlpha * uReveal;
+        float hdr = (0.52 + vKeyLight * 0.36 + vSulc * 0.42 + vWave * 0.56 + vPointerHeat * 0.88) * uExposure * (0.45 + 0.55 * uReveal);
+        float alpha = shape * edgeAA * (0.08 + vSulc * 0.24 + vKeyLight * 0.14 + vWave * 0.22 + vPointerHeat * 0.30) * edgeDeStack * gyriMask * vDepthAlpha * uReveal;
         alpha *= mix(1.0, 0.68, vDofSoftness);
 
         gl_FragColor = vec4(baseColor * hdr, clamp(alpha, 0.0, 0.88));
@@ -358,6 +361,7 @@ export function createPathwayImpulseMaterial(
       varying float vRegionWave;
       varying float vPointerHeat;
       varying float vFacing;
+      varying float vGrazing;
 
       void main() {
         vProgress = aProgress;
@@ -366,11 +370,15 @@ export function createPathwayImpulseMaterial(
         vRegionWave = pow(0.5 + 0.5 * sin(dot(position, normalize(vec3(0.65, 0.4, 0.64))) * 2.0 - uTime * 1.1), 2.6);
         vPointerHeat = exp(-distance(position, uPointerWorld) * 1.65) * uPointerStrength;
 
-        // Subtle directional illumination across front-right filaments
+        // Subtle directional illumination + view-space grazing angle anti-stacking
         vec3 nApprox = normalize(position + vec3(0.0001));
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vec3 viewN = normalize(normalMatrix * nApprox);
+        vec3 viewD = normalize(-mvPos.xyz);
+        vGrazing = abs(dot(viewN, viewD));
         vFacing = clamp(dot(normalize(mat3(modelMatrix) * nApprox), normalize(vec3(0.45, 0.65, 0.6))) * 0.5 + 0.5, 0.0, 1.0);
 
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPos;
       }
     `,
     fragmentShader: /* glsl */ `
@@ -386,6 +394,7 @@ export function createPathwayImpulseMaterial(
       varying float vRegionWave;
       varying float vPointerHeat;
       varying float vFacing;
+      varying float vGrazing;
 
       void main() {
         // Coordinated 1.8s-3.6s slow, composed impulse cycles per pathway
@@ -411,9 +420,10 @@ export function createPathwayImpulseMaterial(
         }
 
         float trunkBoost = mix(1.0, 1.32, isTrunk);
-        float baseAlpha = (mix(0.16, 0.24, clamp(vBridge, 0.0, 1.0)) + facingContrast * 0.16 + vRegionWave * 0.15 + vPointerHeat * 0.28) * uHierarchyScale * trunkBoost;
-        float alpha = (baseAlpha + impulseHead * 0.86 * uHierarchyScale * trunkBoost) * uReveal;
-        float hdr = (0.78 + facingContrast * 0.36 + vRegionWave * 0.42 + impulseHead * 2.15 + vPointerHeat * 1.05 + isTrunk * 0.18) * uExposure * (0.45 + 0.55 * uReveal);
+        float edgeDamp = mix(0.24, 1.0, smoothstep(0.06, 0.52, vGrazing));
+        float baseAlpha = (mix(0.14, 0.22, clamp(vBridge, 0.0, 1.0)) + facingContrast * 0.16 + vRegionWave * 0.15 + vPointerHeat * 0.26) * uHierarchyScale * trunkBoost * edgeDamp;
+        float alpha = (baseAlpha + impulseHead * 0.78 * uHierarchyScale * trunkBoost * mix(0.45, 1.0, edgeDamp)) * uReveal;
+        float hdr = (0.72 + facingContrast * 0.34 + vRegionWave * 0.40 + impulseHead * 1.75 + vPointerHeat * 0.98 + isTrunk * 0.18) * uExposure * (0.45 + 0.55 * uReveal);
 
         gl_FragColor = vec4(color * hdr, clamp(alpha, 0.0, 0.94));
       }

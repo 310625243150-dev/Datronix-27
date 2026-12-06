@@ -14,7 +14,7 @@ Official web platform for **DATRONIX '27**, the technical symposium hosted by th
 - [Cinematic Pipeline & Scene Manifest](./cinematic/README.md)
 - [Clean-Room Procedural Asset Provenance & Licenses](./cinematic/ASSET_LICENSES.md)
 
-## Quick Start (Phase 1–2.2 Hybrid Neural Intelligence — Procedural `PEND-010` Resolved)
+## Quick Start (Phase 1–2.2 Hybrid Neural Intelligence — Procedural Brain V2 Ready)
 1. Copy `.env.example` to `.env.local` and fill in available configuration (leave registration/payment flags disabled until production setup).
 2. Install dependencies:
    ```bash
