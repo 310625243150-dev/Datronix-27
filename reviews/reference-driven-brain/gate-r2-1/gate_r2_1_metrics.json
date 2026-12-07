@@ -1,0 +1,84 @@
+{
+  "gpu": {
+    "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "backend": "OPTIX"
+  },
+  "counts": {
+    "hubs": 47,
+    "primaryTrunks": 113,
+    "secondaryBranches": 1231,
+    "tertiaryMicrofibers": 2200,
+    "cerebStemSplines": 616,
+    "dataStreams": 22,
+    "microParticles": 20272,
+    "bokehOrbs": 22
+  },
+  "peakVramMiB": 4909,
+  "renders": [
+    {
+      "file": "01-final-hybrid-brain.png",
+      "mode": "hybrid",
+      "res": "1600x900",
+      "samples": 144,
+      "seconds": 48.45
+    },
+    {
+      "file": "04-cortical-volume-closeup.png",
+      "mode": "hybrid",
+      "res": "1280x960",
+      "samples": 128,
+      "seconds": 18.25
+    },
+    {
+      "file": "05-neural-fiber-closeup.png",
+      "mode": "hybrid",
+      "res": "1280x960",
+      "samples": 128,
+      "seconds": 18.49
+    },
+    {
+      "file": "06-synaptic-hub-closeup.png",
+      "mode": "hybrid",
+      "res": "1280x960",
+      "samples": 128,
+      "seconds": 18.21
+    },
+    {
+      "file": "07-cerebellum-brainstem-closeup.png",
+      "mode": "hybrid",
+      "res": "1280x960",
+      "samples": 128,
+      "seconds": 11.5
+    },
+    {
+      "file": "08-desktop-composition-1920x1080.png",
+      "mode": "hybrid",
+      "res": "1920x1080",
+      "samples": 128,
+      "seconds": 10.49
+    },
+    {
+      "file": "09-mobile-composition-1080x1920.png",
+      "mode": "hybrid",
+      "res": "1080x1920",
+      "samples": 128,
+      "seconds": 6.84
+    },
+    {
+      "file": "10-emission-disabled-volume.png",
+      "mode": "emission_disabled",
+      "res": "1280x720",
+      "samples": 96,
+      "seconds": 31.92
+    }
+  ],
+  "animation": {
+    "file": "gate-r2-1-preview-5s.mp4",
+    "frames": 120,
+    "fps": 24,
+    "durationSec": 5.0,
+    "res": "640x360",
+    "samples": 16,
+    "renderSeconds": 855.92
+  }
+}

@@ -1,11 +1,11 @@
 # DATRONIX '27 — Anatomical & Procedural Asset Licensing Audit
 
-## 1. Current Anatomical Sculpt, Gate R2 Look-Dev & Production Assets (`Gate R2 Ready` / `PEND-010 RESOLVED`)
+## 1. Current Anatomical Sculpt, Gate R2/R2.1 Look-Dev & Production Assets (`Gate R2.1 Ready` / `PEND-010 RESOLVED`)
 - **Gate R1/R2 Master Blender Anatomical Sculpt (`cinematic/build_anatomical_brain.py`):**
   - Clean-room 5-part watertight mesh builder (`CerebralHemisphere_Left`, `Cerebellum_Left`, `Cerebellum_Right`, `CerebralHemisphere_Right`, `Brainstem_Pons_Medulla`) generated deterministically inside Blender 5.3.0 (`seed: 27022027`; `628,522` evaluated vertices, `628,512` evaluated polygons, `boundingBoxBlender`: `1.6564 x 2.1621 x 1.7889`; exports `CorticalSulc` point attribute; stats recorded in [anatomical_brain_r1_stats.json](./anatomical_brain_r1_stats.json)).
   - **Generation Methodology:** Zero third-party anatomical scans, MRI templates, FreeSurfer data, or ShareAlike meshes. Uses geodesic sphere subdivision + mathematical frontal/parietal/occipital/temporal lobe sculpting, meandering Sylvian fissure, zero-bias Murray Activation-Inhibition Turing cortical folding, asymmetric horizontal/primary cerebellar fissures with warped folia, and curved pons/medulla brainstem modeling.
-- **Gate R2 Six-Layer Cycles Look-Dev Builder (`cinematic/build_gate_r2_lookdev.py`):**
-  - 100% original Python procedural Cycles look-dev, shader node-graph, NURBS optical fiber growth (`BVHTree`), instanced bokeh/sparkle volume, and AgX compositor assembly (`MIT / Original DATRONIX '27 Project Authorship`). Uses zero external HDRIs, stock textures, or external 3D models.
+- **Gate R2 & R2.1 Six-Layer Cycles Look-Dev Builders (`cinematic/build_gate_r2_lookdev.py`, `cinematic/build_gate_r2_1_lookdev.py`):**
+  - 100% original Python procedural Cycles look-dev, discrete cortical scalar-gradient contour routing (`N x grad CorticalSulc`), mesh-geodesic A* pathways, feather-tapered NURBS fiber hierarchy, HSV/RGB procedural ember dust & bokeh, AgX compositor assembly, and animated neural impulse preview (`MIT / Original DATRONIX '27 Project Authorship`). Uses zero external HDRIs, stock textures, or external 3D models.
   - **External Dataset Rejection Record:** Verified **FreeSurfer (`fsaverage`)** (MGH non-commercial) and **BodyParts3D (DBCLS)** (**CC-BY-SA 2.1 Japan** copyleft ShareAlike + attribution) are incompatible with clean unrestricted commercial/symposium licensing, confirming original clean-room synthesis as the compliant choice.
   - **Master Sculpt & Look-Dev License:** MIT / Original DATRONIX '27 Project Authorship.
 - **Current WebGL Procedural Assets (Preserved at Checkpoint `22aa172` pending Gate R3):**

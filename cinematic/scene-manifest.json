@@ -1,6 +1,6 @@
 {
-  "version": "2.9.0-r2",
-  "project": "DATRONIX '27 — Reference-Driven Cinematic Brain Look Development (Gate R2 Ready)",
+  "version": "2.9.1-r2-1",
+  "project": "DATRONIX '27 — Reference-Driven Cinematic Brain Final Refinement (Gate R2.1 Ready)",
   "referenceAnalysis": "cinematic/REFERENCE_ANALYSIS.md",
   "targetReference": "cinematic/references/neural-brain-target.png",
   "gateR1Sculpt": {
@@ -27,35 +27,40 @@
     "script": "cinematic/build_gate_r2_lookdev.py",
     "metricsFile": "reviews/reference-driven-brain/gate-r2/gate_r2_metrics.json",
     "reviewDirectory": "reviews/reference-driven-brain/gate-r2/",
+    "preferredVariant": "B"
+  },
+  "gateR2_1Refinement": {
+    "script": "cinematic/build_gate_r2_1_lookdev.py",
+    "metricsFile": "reviews/reference-driven-brain/gate-r2-1/gate_r2_1_metrics.json",
+    "reviewDirectory": "reviews/reference-driven-brain/gate-r2-1/",
+    "previewAnimation": "reviews/reference-driven-brain/gate-r2-1/gate-r2-1-preview-5s.mp4",
     "engine": "CYCLES",
     "device": "OPTIX (NVIDIA GeForce RTX 5050 Laptop GPU)",
+    "peakVramMiB": 4909,
     "colorManagement": {
       "viewTransform": "AgX",
       "look": "AgX - Medium High Contrast",
-      "exposure": 0.10,
-      "compositorGlare": ["Bloom (Mix 0.0, Threshold 1.18, Size 7)", "Streaks (4x 45deg starbursts, Threshold 2.45)"]
+      "exposure": -0.18,
+      "compositorGlare": [
+        "Bloom (Threshold 0.76, Size 0.72, Strength 0.66, Warm Amber Tint)",
+        "Streaks (6-spoke, Angle 22deg, Threshold 4.2, Strength 0.48, Fade 0.86)"
+      ]
     },
-    "variants": {
-      "A": "Sculpted Intelligence (higher matte cortical contrast, restrained fiber emission)",
-      "B": "Hybrid Intelligence (preferred reference-aligned balance of dark core + illuminated gyral fiber web + bokeh)",
-      "C": "Luminous Intelligence (higher radiant emission and ambient atmospheric glow)"
+    "refinedArchitecture": {
+      "corticalVolume": "Deep obsidian (#0D0809) sulcal basins + Deep Burgundy (#241015) glass-volume absorption (density 1.25) + controlled amber Fresnel ridge catchlight + double-tapered brainstem top/tip dissolve.",
+      "primaryFibers": "113 A* mesh-geodesic cortical-ridge trunks across 47 stratified hubs + curved internal white-matter arches (zero valley chords, animated traveling impulses).",
+      "secondaryBranches": "1,231 tangent-continuous (N x grad CorticalSulc) bifurcating filaments with transparent feather-tip alpha fade (zero chopped ends).",
+      "tertiaryMicrofibers": "2,200 hair-thin cortical silk filaments aligned to gyral contour gradients.",
+      "synapticHubs": "47 stratified hubs (Hero / Mid / Minor) across Prefrontal, Orbital, Parietal, Temporal, Occipital, Cerebellar, and Pontine zones with pinhole Royal Ivory cores, exponential amber haloes, and localized fold bounce lights.",
+      "volumetricParticles": "20,272 clustered multi-depth gold/amber/champagne micro-embers hugging primary fibers, hub convergence basins, gyral crowns, internal tracts, and brainstem dissipation + 22 soft Fresnel bokeh orbs.",
+      "cerebellumAndBrainstem": "616 folia-flow cerebellar arcs, pontocerebellar/peduncle bridges, and anterolateral helical brainstem tracts dissolving smoothly downward into golden dust.",
+      "dataCurrents": "22 non-uniform silky braided orbital data currents with decoupled traveling energy packets preserving clean left desktop typography negative space."
     },
-    "preferredVariant": "B",
-    "sixLayerCollections": [
-      "Layer1_AnatomicalCore (obsidian-burgundy glass-volume core + CorticalSulc shading + brainstem distal fade)",
-      "Layer2_PrimaryOpticalFibers (BVH-snapped branching NURBS tracts across 46 Poisson synaptic hubs)",
-      "Layer3_SecondaryMicroFibers (hair-thin gyral dendrites & cortical fold tendrils)",
-      "Layer4_SynapticHubs (smooth pinhole ivory cores + Gaussian amber haloes + localized bounce lights)",
-      "Layer5_VolumetricParticles (11,500 cortical sparkles + 2,400 interior grains + 240 ambient dust + 28 Fresnel bokeh orbs)",
-      "Layer6A_CerebellumBrainstemFibers (striated cerebellar folia arcs + pontocerebellar & descending brainstem cords)",
-      "Layer6B_DataStreams (5 braided sweeping cubic-Bezier data bundles + atmospheric backdrop light)"
-    ],
-    "realtimeGateR3Compatibility": {
-      "layer1AnatomicalLOD": "Decimated bilateral cerebrum + cerebellum + brainstem GLB (target ~25k-40k tris) with baked 2048px tangent Normal, Curvature (CorticalSulc), Thickness & AO maps into custom obsidian-burgundy Fresnel/subsurface GLSL shader.",
-      "layer2And4FibersAndHubs": "Export Layer 2 splines as compact tapered ribbon/tube buffers grouped by spatial zone + instanced Layer 4 billboard Gaussian flare quads.",
-      "layer3MicroFibers": "Generate subtle secondary tangent-aligned cortical micro-filament overlay via baked UV flow-line texture + lightweight line-segment batches instead of raw NURBS splines.",
-      "layer5VolumetricsAndBokeh": "Instanced GPU particle buffer + radial Gaussian bokeh sprites with depth fade and viewport pixel-budget cap.",
-      "layer6StreamsAndSubstructure": "Decoupled instanced ribbon paths for cerebellum/brainstem tracts + 5 braided flowing data curves matching Gate R2 composition."
+    "realtimeGateR3Blueprint": {
+      "anatomicalLOD": "Decimate 628k-quad Blender sculpt into ~28k tris (Desktop High) / ~15k tris (Mobile Low) normalized GLB meshes with baked 2048px/1024px tangent Normal, Curvature (CorticalSulc), Thickness, and AO maps driving custom obsidian-burgundy Fresnel/subsurface GLSL.",
+      "batchedFibers": "Merge Primary + Secondary + Cerebellar/Brainstem splines into static tapered tube/ribbon BufferGeometry batches with custom UV-progress traveling-impulse GLSL shaders; represent Tertiary cortical weave via baked tangent flow texture overlays.",
+      "instancedHubsAndParticles": "Render 47 Synaptic Hubs via a single InstancedMesh billboard draw call with exponential halo + staggered firing phase; drive 8k-16k GPU ember Points in vertex shaders.",
+      "postAndAdaptiveBudgets": "Preserve ACES Filmic / calibrated tone-mapping, selective threshold bloom (~0.88), hysteresis FPS adaptation, and 5M High / 2.5M Balanced / 1.15M Mobile framebuffer pixel budgets."
     }
   },
   "coordinateSystem": {
