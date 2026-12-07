@@ -20,9 +20,6 @@ const NeuralBrainScene = dynamic(
   () => import("@/components/cinematic/NeuralBrainScene"),
   {
     ssr: false,
-    loading: () => (
-      <NeuralBrainFallback label="Loading Anatomical Neural Brain" />
-    ),
   },
 );
 
@@ -31,6 +28,8 @@ export function CinematicHeroGateway() {
   const pointerRef = useRef({ x: 0, y: 0, active: false });
 
   const [tier, setTier] = useState<RenderQualityTier>("fallback");
+  const [sceneReady, setSceneReady] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
   const [isMobileLayout, setIsMobileLayout] = useState(false);
   const [isLandscapeMobile, setIsLandscapeMobile] = useState(false);
   const [fallbackLabel, setFallbackLabel] = useState<string | undefined>(undefined);
@@ -42,25 +41,40 @@ export function CinematicHeroGateway() {
     const syncCapabilities = () => {
       const params = new URLSearchParams(window.location.search);
       const forcedFallback = params.get("fallback");
+      const forcedTier = params.get("quality");
       const reduced =
         forcedFallback === "reduced-motion" || getPrefersReducedMotion();
       const webgl =
-        forcedFallback === "webgl" ? false : isWebGLAvailable();
+        forcedFallback === "webgl" || forcedFallback === "context-lost"
+          ? false
+          : isWebGLAvailable();
 
       const w = window.innerWidth;
       const h = window.innerHeight;
       setIsMobileLayout(w < 1024);
       setIsLandscapeMobile(w < 1024 && h < 540 && w > h);
 
-      if (!webgl) {
+      if (forcedFallback === "context-lost") {
+        setContextLost(true);
+        setFallbackLabel("Static Hybrid Neural Intelligence Artwork (WebGL Context Lost)");
+      } else if (!webgl) {
         setFallbackLabel("Static Hybrid Neural Intelligence Artwork (WebGL Fallback)");
       } else if (reduced) {
         setFallbackLabel("Static Hybrid Neural Intelligence Artwork (Reduced Motion)");
       } else {
+        setContextLost(false);
         setFallbackLabel(undefined);
       }
 
-      setTier(detectInitialQualityTier(webgl, reduced));
+      if (
+        webgl &&
+        !reduced &&
+        (forcedTier === "high" || forcedTier === "balanced" || forcedTier === "mobile")
+      ) {
+        setTier(forcedTier);
+      } else {
+        setTier(detectInitialQualityTier(webgl, reduced));
+      }
     };
 
     const debugEnabled =
@@ -137,7 +151,7 @@ export function CinematicHeroGateway() {
       >
         {/* Continuous Full-Viewport 3D Neural Environment (Desktop, Landscape, & Mobile unified) */}
         <div aria-hidden="true" className="absolute inset-0">
-          {tier !== "fallback" ? (
+          {tier !== "fallback" && !contextLost ? (
             <NeuralBrainScene
               tier={tier}
               isMobileLayout={isMobileLayout}
@@ -146,10 +160,26 @@ export function CinematicHeroGateway() {
               pointerRef={pointerRef}
               onTierDowngrade={setTier}
               onTelemetry={setTelemetry}
+              onSceneReady={() => setSceneReady(true)}
+              onContextLost={() => {
+                setContextLost(true);
+                setSceneReady(false);
+              }}
+              onContextRestored={() => {
+                setContextLost(false);
+              }}
             />
-          ) : (
+          ) : null}
+
+          <div
+            className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+              tier !== "fallback" && !contextLost && sceneReady
+                ? "opacity-0"
+                : "opacity-100"
+            }`}
+          >
             <NeuralBrainFallback label={fallbackLabel} />
-          )}
+          </div>
         </div>
 
         {/* Seamless atmospheric legibility fade */}

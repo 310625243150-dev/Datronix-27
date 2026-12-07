@@ -1,17 +1,19 @@
 # DATRONIX '27 — Anatomical & Procedural Asset Licensing Audit
 
-## 1. Current Anatomical Sculpt, Gate R2/R2.1 Look-Dev & Production Assets (`Gate R2.1 Ready` / `PEND-010 RESOLVED`)
+## 1. Current Anatomical Sculpt, Gate R2/R2.1 Look-Dev & Gate R3 WebGL Assets (`Gate R3 Live` / `PEND-010 RESOLVED`)
 - **Gate R1/R2 Master Blender Anatomical Sculpt (`cinematic/build_anatomical_brain.py`):**
   - Clean-room 5-part watertight mesh builder (`CerebralHemisphere_Left`, `Cerebellum_Left`, `Cerebellum_Right`, `CerebralHemisphere_Right`, `Brainstem_Pons_Medulla`) generated deterministically inside Blender 5.3.0 (`seed: 27022027`; `628,522` evaluated vertices, `628,512` evaluated polygons, `boundingBoxBlender`: `1.6564 x 2.1621 x 1.7889`; exports `CorticalSulc` point attribute; stats recorded in [anatomical_brain_r1_stats.json](./anatomical_brain_r1_stats.json)).
   - **Generation Methodology:** Zero third-party anatomical scans, MRI templates, FreeSurfer data, or ShareAlike meshes. Uses geodesic sphere subdivision + mathematical frontal/parietal/occipital/temporal lobe sculpting, meandering Sylvian fissure, zero-bias Murray Activation-Inhibition Turing cortical folding, asymmetric horizontal/primary cerebellar fissures with warped folia, and curved pons/medulla brainstem modeling.
-- **Gate R2 & R2.1 Six-Layer Cycles Look-Dev Builders (`cinematic/build_gate_r2_lookdev.py`, `cinematic/build_gate_r2_1_lookdev.py`):**
-  - 100% original Python procedural Cycles look-dev, discrete cortical scalar-gradient contour routing (`N x grad CorticalSulc`), mesh-geodesic A* pathways, feather-tapered NURBS fiber hierarchy, HSV/RGB procedural ember dust & bokeh, AgX compositor assembly, and animated neural impulse preview (`MIT / Original DATRONIX '27 Project Authorship`). Uses zero external HDRIs, stock textures, or external 3D models.
+- **Gate R2 & R2.1 Six-Layer Cycles Look-Dev & Gate R3 Export Pipeline (`build_gate_r2_lookdev.py`, `build_gate_r2_1_lookdev.py`, `export_gate_r3_webgl.py`):**
+  - 100% original Python procedural Cycles look-dev, discrete cortical scalar-gradient contour routing (`N x grad CorticalSulc`), mesh-geodesic A* pathways, feather-tapered NURBS fiber hierarchy, HSV/RGB procedural ember dust & bokeh, AgX compositor assembly, and equatorial-seam UV Cycles baking (`MIT / Original DATRONIX '27 Project Authorship`). Uses zero external HDRIs, stock textures, or external 3D models.
   - **External Dataset Rejection Record:** Verified **FreeSurfer (`fsaverage`)** (MGH non-commercial) and **BodyParts3D (DBCLS)** (**CC-BY-SA 2.1 Japan** copyleft ShareAlike + attribution) are incompatible with clean unrestricted commercial/symposium licensing, confirming original clean-room synthesis as the compliant choice.
   - **Master Sculpt & Look-Dev License:** MIT / Original DATRONIX '27 Project Authorship.
-- **Current WebGL Procedural Assets (Preserved at Checkpoint `22aa172` pending Gate R3):**
-  - [public/assets/brain/neural-brain-procedural-v1.json](../public/assets/brain/neural-brain-procedural-v1.json) (`3,079,313` bytes; `version: 6`)
-  - [public/assets/brain/neural-brain-procedural-shell-v1.json](../public/assets/brain/neural-brain-procedural-shell-v1.json) (`854,997` bytes; `51,200` triangles)
-  - Generator script: [scripts/build-brain-assets.mjs](../scripts/build-brain-assets.mjs) (deterministic seed: `27022027`)
+- **Active Gate R3 Production WebGL Assets (`public/assets/brain/`):**
+  - Draco GLB LODs (`export_gate_r3_webgl.py`): `brain-high.glb` (`28,000` tris, `251,596` B), `brain-balanced.glb` (`21,000` tris, `196,040` B), `brain-mobile.glb` (`15,000` tris, `147,300` B).
+  - Baked OptiX Surface Maps: `brain-normal.webp` (`2048px`, `585,134` B), `brain-curvature.webp` (`1024px`, `196,766` B), `brain-ao.webp` (`1024px`, `170,600` B), `brain-thickness.webp` (`1024px`, `122,380` B).
+  - Zero-Copy Neural Buffers: `neural-network-r3.bin` (`1,934,560` B) & `neural-network-r3.meta.json`.
+  - Gate R2.1 Responsive Fallback Posters: `hero-poster-desktop.webp` (`271,200` B) & `hero-poster-mobile.webp` (`183,852` B).
+  - Self-Hosted Draco WASM Decoder: `public/draco/` (Apache-2.0 / Google Draco open-source runtime redistributed locally with zero CDN calls). Legacy `neural-brain-procedural-v1.json` & `-shell-v1.json` wireframe files have been removed from active serving.
 - **Deployable Asset License:** MIT / Original DATRONIX '27 Project Authorship — suitable for public web deployment, paid symposium registrations, and corporate sponsor visibility without third-party academic or ShareAlike encumbrances.
 
 ## 2. Historical FreeSurfer Removal & Git Repository History Audit

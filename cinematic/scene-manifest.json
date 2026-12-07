@@ -1,6 +1,6 @@
 {
-  "version": "2.9.1-r2-1",
-  "project": "DATRONIX '27 — Reference-Driven Cinematic Brain Final Refinement (Gate R2.1 Ready)",
+  "version": "3.0.0-r3",
+  "project": "DATRONIX '27 — Reference-Driven Hybrid Neural Intelligence (Gate R3 Integrated)",
   "referenceAnalysis": "cinematic/REFERENCE_ANALYSIS.md",
   "targetReference": "cinematic/references/neural-brain-target.png",
   "gateR1Sculpt": {
@@ -80,26 +80,44 @@
     "royalIvory": { "hex": "#FFF5ED", "linearRgb": [1.0, 0.9131, 0.8469] }
   },
   "brainAsset": {
-    "sourceJson": "public/assets/brain/neural-brain-procedural-v1.json",
-    "assetVersion": 6,
-    "occlusionShellJson": "public/assets/brain/neural-brain-procedural-shell-v1.json",
-    "occlusionMode": "depth-only-colorWrite-false-inner-0.84",
-    "provenance": "100% Clean-Room Mathematical Procedural Manifold V2 (scripts/build-brain-assets.mjs); zero FreeSurfer or third-party anatomical surfaces",
+    "exportScript": "cinematic/export_gate_r3_webgl.py",
+    "exportSummary": "cinematic/gate_r3_export_summary.json",
+    "lods": {
+      "high": { "glb": "public/assets/brain/brain-high.glb", "triangles": 28000, "bytes": 251596 },
+      "balanced": { "glb": "public/assets/brain/brain-balanced.glb", "triangles": 21000, "bytes": 196040 },
+      "mobile": { "glb": "public/assets/brain/brain-mobile.glb", "triangles": 15000, "bytes": 147300 }
+    },
+    "bakedMaps": {
+      "normal": { "path": "public/assets/brain/brain-normal.webp", "resolution": 2048, "bytes": 585134 },
+      "curvature": { "path": "public/assets/brain/brain-curvature.webp", "resolution": 1024, "bytes": 196766 },
+      "ao": { "path": "public/assets/brain/brain-ao.webp", "resolution": 1024, "bytes": 170600 },
+      "thickness": { "path": "public/assets/brain/brain-thickness.webp", "resolution": 1024, "bytes": 122380 }
+    },
+    "networkBuffers": {
+      "bin": "public/assets/brain/neural-network-r3.bin",
+      "meta": "public/assets/brain/neural-network-r3.meta.json",
+      "totalBytes": 1934560
+    },
+    "fallbackPosters": {
+      "desktop": { "path": "public/assets/brain/hero-poster-desktop.webp", "bytes": 271200 },
+      "mobile": { "path": "public/assets/brain/hero-poster-mobile.webp", "bytes": 183852 }
+    },
+    "dracoDecoder": "public/draco/",
+    "provenance": "100% Clean-Room Reference-Driven Anatomical Sculpt (Gate R1/R2.1) optimized for Three.js WebGL; zero FreeSurfer or third-party assets",
     "license": "MIT / Original DATRONIX '27 Authorship",
     "particleSeed": 27022027,
-    "boundingRadius": 2.1,
     "geometryStats": {
-      "primaryFilaments": 14236,
-      "secondaryFilaments": 6064,
-      "interiorCoreFilaments": 3420,
-      "volumetricCoreParticles": 4800,
-      "corticalSurfaceVertices": 25608,
-      "faceTriangles": 51200,
-      "synapticHubs": 460,
-      "ribbonCount": 14,
-      "ribbonStrandCount": 42,
-      "ribbonParticlesPerStrand": 56,
-      "totalRibbonParticles": 2352
+      "primarySegments": 2373,
+      "branchSegments": 11079,
+      "cerebStemSegments": 5596,
+      "tertiarySegments": 13200,
+      "streamSegments": 638,
+      "streamPackets": 660,
+      "synapticHubs": 47,
+      "clusteredParticlesTotal": 20272,
+      "activeHighParticles": 16000,
+      "activeBalancedParticles": 10500,
+      "activeMobileParticles": 6500
     }
   },
   "adaptivePixelBudgets": {

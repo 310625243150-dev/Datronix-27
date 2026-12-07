@@ -1,0 +1,602 @@
+{
+  "viewports": {
+    "1280x800": {
+      "overflow": false,
+      "perf": {
+        "fps": 163,
+        "avgFrameMs": 6.43,
+        "p50FrameMs": 6.1,
+        "p95FrameMs": 7.4,
+        "particleCount": 18669,
+        "pathwayCount": 29586,
+        "tier": "high",
+        "dpr": 1,
+        "framebufferWidth": 1280,
+        "framebufferHeight": 800,
+        "drawCalls": 27,
+        "triangles": 67484,
+        "lines": 9900,
+        "points": 18622,
+        "warmupMs": 24.4,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 157.0,
+        "maxP95FrameMs": 7.74,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 1280,
+        "canvasH": 800,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 531.453125,
+          "y": 37.8125,
+          "width": 64.6875,
+          "height": 25.03125,
+          "top": 37.8125,
+          "right": 596.140625,
+          "bottom": 62.84375,
+          "left": 531.453125
+        },
+        "navRect": {
+          "x": 64,
+          "y": 20,
+          "width": 1152,
+          "height": 55.671875,
+          "top": 20,
+          "right": 1216,
+          "bottom": 75.671875,
+          "left": 64
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    "1440x900": {
+      "overflow": false,
+      "perf": {
+        "fps": 165,
+        "avgFrameMs": 6.33,
+        "p50FrameMs": 6.1,
+        "p95FrameMs": 7.6,
+        "particleCount": 18669,
+        "pathwayCount": 29586,
+        "tier": "high",
+        "dpr": 1,
+        "framebufferWidth": 1440,
+        "framebufferHeight": 900,
+        "drawCalls": 27,
+        "triangles": 67484,
+        "lines": 9900,
+        "points": 18622,
+        "warmupMs": 6.5,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 159.0,
+        "maxP95FrameMs": 7.6,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 1440,
+        "canvasH": 900,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 614.234375,
+          "y": 38.25,
+          "width": 67.09375,
+          "height": 26.5625,
+          "top": 38.25,
+          "right": 681.328125,
+          "bottom": 64.8125,
+          "left": 614.234375
+        },
+        "navRect": {
+          "x": 72,
+          "y": 20,
+          "width": 1296,
+          "height": 58.078125,
+          "top": 20,
+          "right": 1368,
+          "bottom": 78.078125,
+          "left": 72
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    "1920x1080": {
+      "overflow": false,
+      "perf": {
+        "fps": 165,
+        "avgFrameMs": 6.38,
+        "p50FrameMs": 6,
+        "p95FrameMs": 7.5,
+        "particleCount": 18669,
+        "pathwayCount": 29586,
+        "tier": "high",
+        "dpr": 1,
+        "framebufferWidth": 1920,
+        "framebufferHeight": 1080,
+        "drawCalls": 27,
+        "triangles": 67484,
+        "lines": 9900,
+        "points": 18622,
+        "warmupMs": 5.5,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 158.0,
+        "maxP95FrameMs": 7.6,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 1920,
+        "canvasH": 1080,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 831.796875,
+          "y": 39.578125,
+          "width": 84.953125,
+          "height": 34.21875,
+          "top": 39.578125,
+          "right": 916.75,
+          "bottom": 73.796875,
+          "left": 831.796875
+        },
+        "navRect": {
+          "x": 96,
+          "y": 20,
+          "width": 1728,
+          "height": 70.390625,
+          "top": 20,
+          "right": 1824,
+          "bottom": 90.390625,
+          "left": 96
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    "2560x1440": {
+      "overflow": false,
+      "perf": {
+        "fps": 165,
+        "avgFrameMs": 6.48,
+        "p50FrameMs": 6.1,
+        "p95FrameMs": 7.5,
+        "particleCount": 18669,
+        "pathwayCount": 29586,
+        "tier": "high",
+        "dpr": 1,
+        "framebufferWidth": 2560,
+        "framebufferHeight": 1440,
+        "drawCalls": 27,
+        "triangles": 67484,
+        "lines": 9900,
+        "points": 18622,
+        "warmupMs": 8.1,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 156.4,
+        "maxP95FrameMs": 8.2,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 2560,
+        "canvasH": 1440,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 1110.75,
+          "y": 43.984375,
+          "width": 113.265625,
+          "height": 44.9375,
+          "top": 43.984375,
+          "right": 1224.015625,
+          "bottom": 88.921875,
+          "left": 1110.75
+        },
+        "navRect": {
+          "x": 128,
+          "y": 20,
+          "width": 2304,
+          "height": 93.21875,
+          "top": 20,
+          "right": 2432,
+          "bottom": 113.21875,
+          "left": 128
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    "3440x1440": {
+      "overflow": false,
+      "perf": {
+        "fps": 164,
+        "avgFrameMs": 6.34,
+        "p50FrameMs": 6.1,
+        "p95FrameMs": 7.4,
+        "particleCount": 18669,
+        "pathwayCount": 29586,
+        "tier": "high",
+        "dpr": 1,
+        "framebufferWidth": 3440,
+        "framebufferHeight": 1440,
+        "drawCalls": 27,
+        "triangles": 67484,
+        "lines": 9900,
+        "points": 18622,
+        "warmupMs": 10.5,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 158.8,
+        "maxP95FrameMs": 7.4,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 3440,
+        "canvasH": 1440,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 1519.625,
+          "y": 47.96875,
+          "width": 134.765625,
+          "height": 54.3125,
+          "top": 47.96875,
+          "right": 1654.390625,
+          "bottom": 102.28125,
+          "left": 1519.625
+        },
+        "navRect": {
+          "x": 172,
+          "y": 20,
+          "width": 3096,
+          "height": 110.53125,
+          "top": 20,
+          "right": 3268,
+          "bottom": 130.53125,
+          "left": 172
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    "3840x2160": {
+      "overflow": false,
+      "perf": {
+        "fps": 163,
+        "avgFrameMs": 6.5,
+        "p50FrameMs": 6,
+        "p95FrameMs": 7.5,
+        "particleCount": 18669,
+        "pathwayCount": 29586,
+        "tier": "high",
+        "dpr": 0.78,
+        "framebufferWidth": 2995,
+        "framebufferHeight": 1685,
+        "drawCalls": 27,
+        "triangles": 67484,
+        "lines": 9900,
+        "points": 18622,
+        "warmupMs": 11.3,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 155.8,
+        "maxP95FrameMs": 8.03,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 2995,
+        "canvasH": 1684,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 1692.21875,
+          "y": 51.234375,
+          "width": 156.390625,
+          "height": 62,
+          "top": 51.234375,
+          "right": 1848.609375,
+          "bottom": 113.234375,
+          "left": 1692.21875
+        },
+        "navRect": {
+          "x": 192,
+          "y": 20,
+          "width": 3456,
+          "height": 125.265625,
+          "top": 20,
+          "right": 3648,
+          "bottom": 145.265625,
+          "left": 192
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    "768x1024": {
+      "overflow": false,
+      "perf": {
+        "fps": 165,
+        "avgFrameMs": 6.31,
+        "p50FrameMs": 6.1,
+        "p95FrameMs": 7.2,
+        "particleCount": 18669,
+        "pathwayCount": 29586,
+        "tier": "high",
+        "dpr": 1.6,
+        "framebufferWidth": 1229,
+        "framebufferHeight": 1638,
+        "drawCalls": 27,
+        "triangles": 67484,
+        "lines": 9900,
+        "points": 18622,
+        "warmupMs": 6.9,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 159.4,
+        "maxP95FrameMs": 7.21,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 1228,
+        "canvasH": 1638,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "navRect": {
+          "x": 30.71875,
+          "y": 12,
+          "width": 706.546875,
+          "height": 52,
+          "top": 12,
+          "right": 737.265625,
+          "bottom": 64,
+          "left": 30.71875
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    },
+    "390x844": {
+      "overflow": false,
+      "perf": {
+        "fps": 162,
+        "avgFrameMs": 6.4,
+        "p50FrameMs": 6,
+        "p95FrameMs": 7.7,
+        "particleCount": 7921,
+        "pathwayCount": 15079,
+        "tier": "mobile",
+        "dpr": 1.85,
+        "framebufferWidth": 722,
+        "framebufferHeight": 1561,
+        "drawCalls": 13,
+        "triangles": 38656,
+        "lines": 3300,
+        "points": 7874,
+        "warmupMs": 4.8,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+        "avgFps": 157.0,
+        "maxP95FrameMs": 7.7,
+        "samples": 5
+      },
+      "hero": {
+        "hasCanvas": true,
+        "canvasW": 721,
+        "canvasH": 1561,
+        "fallbackOpacity": "0",
+        "ctaRect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "navRect": {
+          "x": 15.59375,
+          "y": 12,
+          "width": 358.796875,
+          "height": 52,
+          "top": 12,
+          "right": 374.390625,
+          "bottom": 64,
+          "left": 15.59375
+        }
+      },
+      "errors": [],
+      "failedRequests": []
+    }
+  },
+  "benchmarks": {
+    "rtx5050_vulkan_desktop_1080p": {
+      "fps": 165,
+      "avgFrameMs": 6.46,
+      "p50FrameMs": 6,
+      "p95FrameMs": 7.8,
+      "particleCount": 18669,
+      "pathwayCount": 29586,
+      "tier": "high",
+      "dpr": 1,
+      "framebufferWidth": 1920,
+      "framebufferHeight": 1080,
+      "drawCalls": 27,
+      "triangles": 67484,
+      "lines": 9900,
+      "points": 18622,
+      "warmupMs": 4.4,
+      "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+      "avgFps": 156.8,
+      "maxP95FrameMs": 8.36,
+      "samples": 6
+    },
+    "rtx5050_vulkan_desktop_4k": {
+      "fps": 165,
+      "avgFrameMs": 6.29,
+      "p50FrameMs": 6.1,
+      "p95FrameMs": 7.5,
+      "particleCount": 18669,
+      "pathwayCount": 29586,
+      "tier": "high",
+      "dpr": 0.78,
+      "framebufferWidth": 2995,
+      "framebufferHeight": 1685,
+      "drawCalls": 27,
+      "triangles": 67484,
+      "lines": 9900,
+      "points": 18622,
+      "warmupMs": 4.9,
+      "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+      "avgFps": 160.0,
+      "maxP95FrameMs": 7.5,
+      "samples": 6
+    },
+    "rtx5050_vulkan_mobile_390x844": {
+      "fps": 164,
+      "avgFrameMs": 6.38,
+      "p50FrameMs": 6,
+      "p95FrameMs": 7.8,
+      "particleCount": 7921,
+      "pathwayCount": 15079,
+      "tier": "mobile",
+      "dpr": 1.85,
+      "framebufferWidth": 722,
+      "framebufferHeight": 1561,
+      "drawCalls": 13,
+      "triangles": 38656,
+      "lines": 3300,
+      "points": 7874,
+      "warmupMs": 6,
+      "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)",
+      "avgFps": 157.7,
+      "maxP95FrameMs": 7.9,
+      "samples": 6
+    },
+    "d3d11_desktop_1080p": {
+      "fps": 34,
+      "avgFrameMs": 31.96,
+      "p50FrameMs": 28.1,
+      "p95FrameMs": 36.6,
+      "particleCount": 18669,
+      "pathwayCount": 29586,
+      "tier": "high",
+      "dpr": 1,
+      "framebufferWidth": 1920,
+      "framebufferHeight": 1080,
+      "drawCalls": 27,
+      "triangles": 67484,
+      "lines": 9900,
+      "points": 18622,
+      "warmupMs": 6.8,
+      "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avgFps": 33.0,
+      "maxP95FrameMs": 51.19,
+      "samples": 6
+    },
+    "d3d11_balanced_1080p": {
+      "fps": 43,
+      "avgFrameMs": 24.45,
+      "p50FrameMs": 23.8,
+      "p95FrameMs": 35.2,
+      "particleCount": 12416,
+      "pathwayCount": 19425,
+      "tier": "balanced",
+      "dpr": 1,
+      "framebufferWidth": 1920,
+      "framebufferHeight": 1080,
+      "drawCalls": 13,
+      "triangles": 49388,
+      "lines": 5280,
+      "points": 12369,
+      "warmupMs": 10.3,
+      "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avgFps": 41.2,
+      "maxP95FrameMs": 38.2,
+      "samples": 6
+    },
+    "d3d11_mobile_390x844": {
+      "fps": 81,
+      "avgFrameMs": 13.0,
+      "p50FrameMs": 12.2,
+      "p95FrameMs": 17.3,
+      "particleCount": 7921,
+      "pathwayCount": 15079,
+      "tier": "mobile",
+      "dpr": 1.85,
+      "framebufferWidth": 722,
+      "framebufferHeight": 1561,
+      "drawCalls": 13,
+      "triangles": 38656,
+      "lines": 3300,
+      "points": 7874,
+      "warmupMs": 16.6,
+      "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avgFps": 77.2,
+      "maxP95FrameMs": 17.3,
+      "samples": 6
+    }
+  },
+  "fallbacks": {
+    "keyboardFocus": "A:Home",
+    "sections": {
+      "the-awakening": true,
+      "the-core": true,
+      "about-datronix": true,
+      "office-bearers": true,
+      "the-arena": true,
+      "the-trifecta": true,
+      "the-command-centre": true,
+      "the-timeline": true,
+      "the-network": true
+    },
+    "carouselHasPauseControl": true,
+    "reduced-motion": {
+      "fallbackRendered": true,
+      "canvasMounted": false,
+      "posterLoaded": true
+    },
+    "webgl": {
+      "fallbackRendered": true,
+      "canvasMounted": false,
+      "posterLoaded": true
+    },
+    "context-lost": {
+      "fallbackRendered": true,
+      "canvasMounted": false,
+      "posterLoaded": true
+    }
+  },
+  "routes": {
+    "/": {
+      "status": 200,
+      "url": "http://localhost:3000/"
+    },
+    "/events": {
+      "status": 200,
+      "url": "http://localhost:3000/events"
+    },
+    "/trifecta": {
+      "status": 200,
+      "url": "http://localhost:3000/trifecta"
+    },
+    "/dashboard": {
+      "status": 200,
+      "url": "http://localhost:3000/dashboard"
+    },
+    "/registration": {
+      "status": 200,
+      "url": "http://localhost:3000/registration"
+    }
+  },
+  "consoleErrors": [],
+  "failedRequests": []
+}

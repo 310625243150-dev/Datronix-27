@@ -3,21 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import {
+  createAnatomicalVolumeMaterial,
   createAtmosphericDustMaterial,
-  createCorticalParticleMaterial,
-  createCorticalShellMaterial,
+  createClusteredParticleMaterial,
   createCrimsonAuraMaterial,
   createDeepAtmosphereMaterial,
   createFlowingCurrentParticleMaterial,
-  createFlowingCurrentThreadMaterial,
-  createPathwayImpulseMaterial,
-  createSynapticHubMaterial,
-  createVolumetricCoreParticleMaterial,
+  createInstancedSynapticHubMaterial,
+  createOpticalRibbonMaterial,
+  createTertiaryMicrofiberMaterial,
+  type AnatomicalVolumeTextures,
 } from "@/components/cinematic/brainShaders";
 import {
   computeAdaptiveDpr,
@@ -26,38 +28,42 @@ import {
 } from "@/lib/quality-tiers";
 import sceneManifest from "../../../cinematic/scene-manifest.json";
 
-interface BrainV3Payload {
-  vertexCount: number;
-  hubCount: number;
-  primarySegments: number;
-  secondarySegments: number;
-  interiorLineSegments?: number;
-  interiorParticleCount?: number;
-  ribbonCount?: number;
-  ribbonStrandCount?: number;
-  ribbonPointsPerStrand?: number;
-  currentParticleCount: number;
-  positions: number[];
-  normals: number[];
-  sulc: number[];
-  hubPositions: number[];
-  hubNormals: number[];
-  hubSeeds: number[];
-  primaryPositions: number[];
-  primaryMeta: number[];
-  secondaryPositions: number[];
-  secondaryMeta: number[];
-  interiorLinePositions?: number[];
-  interiorLineMeta?: number[];
-  interiorParticlePos?: number[];
-  interiorParticleMeta?: number[];
-  currentParticlePos: number[];
-  currentParticleTan: number[];
-  currentParticleMeta: number[];
+interface SectionSlice {
+  byteOffset: number;
+  byteLength: number;
+  count: number;
+  stride: number;
 }
 
-interface BrainShellPayload {
-  faces: number[];
+interface NetworkMeta {
+  version: string;
+  heroCameraAlign: {
+    threeCameraPos: number[];
+    targetYawRad: number;
+    targetPitchRad: number;
+  };
+  sections: {
+    primarySegments: SectionSlice;
+    branchSegments: SectionSlice;
+    cerebStemSegments: SectionSlice;
+    tertiarySegments: SectionSlice;
+    streamSegments: SectionSlice;
+    streamPackets: SectionSlice;
+    hubs: SectionSlice;
+    particles: SectionSlice;
+  };
+}
+
+interface ParsedNetworkPayload {
+  meta: NetworkMeta;
+  primarySegments: Float32Array;
+  branchSegments: Float32Array;
+  cerebStemSegments: Float32Array;
+  tertiarySegments: Float32Array;
+  streamSegments: Float32Array;
+  streamPackets: Float32Array;
+  hubs: Float32Array;
+  particles: Float32Array;
 }
 
 export interface NeuralBrainTelemetry {
@@ -87,6 +93,9 @@ interface NeuralBrainSceneProps {
   pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
   onTierDowngrade?: (nextTier: RenderQualityTier) => void;
   onTelemetry?: (telemetry: NeuralBrainTelemetry) => void;
+  onSceneReady?: () => void;
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
 }
 
 function seeded(seed: number): number {
@@ -94,108 +103,136 @@ function seeded(seed: number): number {
   return x - Math.floor(x);
 }
 
-function SelectiveBloomRig() {
-  const { gl, scene, camera, size } = useThree();
-  const composerRef = useRef<EffectComposer | null>(null);
-  const bloomPassRef = useRef<UnrealBloomPass | null>(null);
+/**
+ * Expand packed 12-float spline segment buffer into billboard ribbon strip BufferGeometry:
+ *   [ax, ay, az, bx, by, bz, rA, rB, uA, uB, seed, kind]
+ */
+function buildBillboardRibbonGeometry(
+  sources: Array<{ data: Float32Array; ratio: number }>,
+): { geo: THREE.BufferGeometry; segmentCount: number } {
+  let totalSegs = 0;
+  const counts = sources.map(({ data, ratio }) => {
+    const avail = Math.floor(data.length / 12);
+    const take = Math.max(0, Math.min(avail, Math.floor(avail * ratio)));
+    totalSegs += take;
+    return take;
+  });
 
-  useEffect(() => {
-    gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = sceneManifest.lighting.exposure;
-
-    const composer = new EffectComposer(gl);
-    const renderPass = new RenderPass(scene, camera);
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(size.width, size.height),
-      sceneManifest.lighting.bloom.strength,
-      sceneManifest.lighting.bloom.radius,
-      sceneManifest.lighting.bloom.threshold,
-    );
-    const outputPass = new OutputPass();
-
-    composer.addPass(renderPass);
-    composer.addPass(bloomPass);
-    composer.addPass(outputPass);
-
-    composerRef.current = composer;
-    bloomPassRef.current = bloomPass;
-
-    return () => {
-      composer.dispose();
-      composerRef.current = null;
-      bloomPassRef.current = null;
-    };
-  }, [camera, gl, scene, size.height, size.width]);
-
-  useEffect(() => {
-    if (composerRef.current) {
-      composerRef.current.setSize(size.width, size.height);
-    }
-    if (bloomPassRef.current) {
-      bloomPassRef.current.setSize(size.width, size.height);
-    }
-  }, [size.width, size.height]);
-
-  useFrame(() => {
-    composerRef.current?.render();
-  }, 1);
-
-  return null;
-}
-
-function DirectRenderRig() {
-  const { gl, scene, camera } = useThree();
-  useFrame(() => {
-    gl.render(scene, camera);
-  }, 1);
-  return null;
-}
-
-function buildLineBuffer(
-  srcPositions: number[],
-  srcMeta: number[],
-  totalSegments: number,
-  ratio: number,
-): { geo: THREE.BufferGeometry; count: number } {
-  if (ratio <= 0 || totalSegments <= 0) {
-    const emptyGeo = new THREE.BufferGeometry();
-    emptyGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3));
-    emptyGeo.setAttribute("aProgress", new THREE.BufferAttribute(new Float32Array(0), 1));
-    emptyGeo.setAttribute("aSeed", new THREE.BufferAttribute(new Float32Array(0), 1));
-    emptyGeo.setAttribute("aIsBridge", new THREE.BufferAttribute(new Float32Array(0), 1));
-    return { geo: emptyGeo, count: 0 };
+  if (totalSegs === 0) {
+    const empty = new THREE.BufferGeometry();
+    empty.setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3));
+    return { geo: empty, segmentCount: 0 };
   }
 
-  const segCount = Math.max(1, Math.floor(totalSegments * ratio));
-  const posArr = new Float32Array(segCount * 6);
-  const progArr = new Float32Array(segCount * 2);
-  const seedArr = new Float32Array(segCount * 2);
-  const bridgeArr = new Float32Array(segCount * 2);
+  const vCount = totalSegs * 4;
+  const pos = new Float32Array(vCount * 3);
+  const otherPos = new Float32Array(vCount * 3);
+  const side = new Float32Array(vCount);
+  const radius = new Float32Array(vCount);
+  const progress = new Float32Array(vCount);
+  const seed = new Float32Array(vCount);
+  const kind = new Float32Array(vCount);
+  const indices = new Uint32Array(totalSegs * 6);
 
-  for (let s = 0; s < segCount; s++) {
-    const p6 = s * 6;
-    for (let k = 0; k < 6; k++) {
-      posArr[p6 + k] = srcPositions[p6 + k] ?? 0;
+  let segOut = 0;
+  for (let g = 0; g < sources.length; g++) {
+    const src = sources[g]!.data;
+    const take = counts[g]!;
+    for (let s = 0; s < take; s++) {
+      const b = s * 12;
+      const ax = src[b]!;
+      const ay = src[b + 1]!;
+      const az = src[b + 2]!;
+      const bx = src[b + 3]!;
+      const by = src[b + 4]!;
+      const bz = src[b + 5]!;
+      const rA = src[b + 6]!;
+      const rB = src[b + 7]!;
+      const uA = src[b + 8]!;
+      const uB = src[b + 9]!;
+      const sd = src[b + 10]!;
+      const kd = src[b + 11]!;
+
+      const v0 = segOut * 4;
+      const p0 = v0 * 3;
+      // v0: A-, v1: A+, v2: B+, v3: B-
+      pos[p0] = ax; pos[p0 + 1] = ay; pos[p0 + 2] = az;
+      pos[p0 + 3] = ax; pos[p0 + 4] = ay; pos[p0 + 5] = az;
+      pos[p0 + 6] = bx; pos[p0 + 7] = by; pos[p0 + 8] = bz;
+      pos[p0 + 9] = bx; pos[p0 + 10] = by; pos[p0 + 11] = bz;
+
+      otherPos[p0] = bx; otherPos[p0 + 1] = by; otherPos[p0 + 2] = bz;
+      otherPos[p0 + 3] = bx; otherPos[p0 + 4] = by; otherPos[p0 + 5] = bz;
+      otherPos[p0 + 6] = ax; otherPos[p0 + 7] = ay; otherPos[p0 + 8] = az;
+      otherPos[p0 + 9] = ax; otherPos[p0 + 10] = ay; otherPos[p0 + 11] = az;
+
+      side[v0] = -1; side[v0 + 1] = 1; side[v0 + 2] = 1; side[v0 + 3] = -1;
+      radius[v0] = rA; radius[v0 + 1] = rA; radius[v0 + 2] = rB; radius[v0 + 3] = rB;
+      progress[v0] = uA; progress[v0 + 1] = uA; progress[v0 + 2] = uB; progress[v0 + 3] = uB;
+      seed[v0] = sd; seed[v0 + 1] = sd; seed[v0 + 2] = sd; seed[v0 + 3] = sd;
+      kind[v0] = kd; kind[v0 + 1] = kd; kind[v0 + 2] = kd; kind[v0 + 3] = kd;
+
+      const i0 = segOut * 6;
+      indices[i0] = v0;
+      indices[i0 + 1] = v0 + 1;
+      indices[i0 + 2] = v0 + 2;
+      indices[i0 + 3] = v0;
+      indices[i0 + 4] = v0 + 2;
+      indices[i0 + 5] = v0 + 3;
+
+      segOut += 1;
     }
-    const m4 = s * 4;
-    const d2 = s * 2;
-    progArr[d2] = srcMeta[m4] ?? 0;
-    progArr[d2 + 1] = srcMeta[m4 + 1] ?? 1;
-    const seed = srcMeta[m4 + 2] ?? 0.5;
-    const bridge = srcMeta[m4 + 3] ?? 0;
-    seedArr[d2] = seed;
-    seedArr[d2 + 1] = seed;
-    bridgeArr[d2] = bridge;
-    bridgeArr[d2 + 1] = bridge;
   }
 
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
-  geo.setAttribute("aProgress", new THREE.BufferAttribute(progArr, 1));
-  geo.setAttribute("aSeed", new THREE.BufferAttribute(seedArr, 1));
-  geo.setAttribute("aIsBridge", new THREE.BufferAttribute(bridgeArr, 1));
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aOtherPos", new THREE.BufferAttribute(otherPos, 3));
+  geo.setAttribute("aSide", new THREE.BufferAttribute(side, 1));
+  geo.setAttribute("aRadius", new THREE.BufferAttribute(radius, 1));
+  geo.setAttribute("aProgress", new THREE.BufferAttribute(progress, 1));
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  geo.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
+  geo.setIndex(new THREE.BufferAttribute(indices, 1));
+  geo.computeBoundingSphere();
 
-  return { geo, count: segCount };
+  return { geo, segmentCount: totalSegs };
+}
+
+function buildTertiaryLineGeometry(
+  data: Float32Array,
+  ratio: number,
+): { geo: THREE.BufferGeometry; segmentCount: number } {
+  const avail = Math.floor(data.length / 9);
+  const segCount = Math.max(0, Math.min(avail, Math.floor(avail * ratio)));
+  if (segCount === 0) {
+    const empty = new THREE.BufferGeometry();
+    empty.setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3));
+    return { geo: empty, segmentCount: 0 };
+  }
+
+  const pos = new Float32Array(segCount * 6);
+  const prog = new Float32Array(segCount * 2);
+  const seed = new Float32Array(segCount * 2);
+
+  for (let s = 0; s < segCount; s++) {
+    const b = s * 9;
+    const p6 = s * 6;
+    pos[p6] = data[b]!; pos[p6 + 1] = data[b + 1]!; pos[p6 + 2] = data[b + 2]!;
+    pos[p6 + 3] = data[b + 3]!; pos[p6 + 4] = data[b + 4]!; pos[p6 + 5] = data[b + 5]!;
+    const d2 = s * 2;
+    prog[d2] = data[b + 6]!;
+    prog[d2 + 1] = data[b + 7]!;
+    const sd = data[b + 8]!;
+    seed[d2] = sd;
+    seed[d2 + 1] = sd;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aProgress", new THREE.BufferAttribute(prog, 1));
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  geo.computeBoundingSphere();
+  return { geo, segmentCount: segCount };
 }
 
 function buildDustField(
@@ -232,36 +269,93 @@ function buildDustField(
   return geo;
 }
 
+function SelectiveBloomRig() {
+  const { gl, scene, camera, size } = useThree();
+  const composerRef = useRef<EffectComposer | null>(null);
+  const bloomPassRef = useRef<UnrealBloomPass | null>(null);
+
+  useEffect(() => {
+    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = sceneManifest.lighting.exposure;
+
+    const composer = new EffectComposer(gl);
+    const renderPass = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(size.width, size.height),
+      0.24,
+      0.34,
+      0.90,
+    );
+    const outputPass = new OutputPass();
+
+    composer.addPass(renderPass);
+    composer.addPass(bloomPass);
+    composer.addPass(outputPass);
+
+    composerRef.current = composer;
+    bloomPassRef.current = bloomPass;
+
+    return () => {
+      composer.dispose();
+      composerRef.current = null;
+      bloomPassRef.current = null;
+    };
+  }, [camera, gl, scene, size.height, size.width]);
+
+  useEffect(() => {
+    composerRef.current?.setSize(size.width, size.height);
+    bloomPassRef.current?.setSize(size.width, size.height);
+  }, [size.width, size.height]);
+
+  useFrame(() => {
+    composerRef.current?.render();
+  }, 1);
+
+  return null;
+}
+
+function DirectRenderRig() {
+  const { gl, scene, camera } = useThree();
+  useFrame(() => {
+    gl.render(scene, camera);
+  }, 1);
+  return null;
+}
+
 interface NeuralBrainRigProps {
-  asset: BrainV3Payload;
-  shell: BrainShellPayload | null;
+  anatomicalGeo: THREE.BufferGeometry;
+  textures: AnatomicalVolumeTextures;
+  network: ParsedNetworkPayload;
   tier: RenderQualityTier;
   isMobileLayout: boolean;
   isLandscapeMobile: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
   onTierDowngrade?: (nextTier: RenderQualityTier) => void;
   onTelemetry?: (telemetry: NeuralBrainTelemetry) => void;
+  onSceneReady?: () => void;
 }
 
 function NeuralBrainRig({
-  asset,
-  shell,
+  anatomicalGeo,
+  textures,
+  network,
   tier,
   isMobileLayout,
   isLandscapeMobile,
   pointerRef,
   onTierDowngrade,
   onTelemetry,
+  onSceneReady,
 }: NeuralBrainRigProps) {
   const { gl, scene, camera, size } = useThree();
   const profile = QUALITY_PROFILES[tier];
-  const isPortraitRender = isMobileLayout && !isLandscapeMobile;
   const brainGroupRef = useRef<THREE.Group>(null);
   const currentsGroupRef = useRef<THREE.Group>(null);
   const auraMeshRef = useRef<THREE.Mesh>(null);
   const pointerWorldVec = useMemo(() => new THREE.Vector3(0, 0, 1.5), []);
   const smoothPointerRef = useRef({ x: 0, y: 0 });
   const warmupMsRef = useRef(0);
+  const firstFrameSentRef = useRef(false);
   const rendererLabelRef = useRef("WebGL");
   const perfRef = useRef({
     frames: 0,
@@ -272,22 +366,37 @@ function NeuralBrainRig({
     lastEmitMs: 0,
   });
 
-  // 6-Layer Coordinated Hybrid Neural Intelligence Materials
+  // Materials
   const atmosphereMaterial = useMemo(() => createDeepAtmosphereMaterial(), []);
-  const distantDustMaterial = useMemo(() => createAtmosphericDustMaterial(0.0, 0.9), []);
-  const foregroundBokehMaterial = useMemo(() => createAtmosphericDustMaterial(0.75, 0.65), []);
-  const volumetricCoreMaterial = useMemo(() => createVolumetricCoreParticleMaterial(), []);
-  const particleMaterial = useMemo(() => createCorticalParticleMaterial(), []);
-  const hubMaterial = useMemo(() => createSynapticHubMaterial(), []);
-  const primaryPathwayMat = useMemo(() => createPathwayImpulseMaterial(1.0), []);
-  const secondaryPathwayMat = useMemo(() => createPathwayImpulseMaterial(0.55), []);
-  const interiorPathwayMat = useMemo(() => createPathwayImpulseMaterial(0.68), []);
-  const currentMaterial = useMemo(() => createFlowingCurrentParticleMaterial(), []);
-  const currentThreadMaterial = useMemo(() => createFlowingCurrentThreadMaterial(), []);
-  const shellMaterial = useMemo(() => createCorticalShellMaterial(), []);
   const auraMaterial = useMemo(() => createCrimsonAuraMaterial(), []);
+  const distantDustMaterial = useMemo(() => createAtmosphericDustMaterial(0.0, 0.85), []);
+  const foregroundBokehMaterial = useMemo(() => createAtmosphericDustMaterial(0.78, 0.58), []);
+  const anatomicalMaterial = useMemo(() => createAnatomicalVolumeMaterial(textures), [textures]);
 
-  // Precompile shaders asynchronously once geometry mounts, detect GPU renderer, and disable autoReset for full-pass telemetry
+  const primaryRibbonMat = useMemo(
+    () => createOpticalRibbonMaterial({ alphaScale: 1.42, widthScale: 4.9, viewBiasZ: 0.026 }),
+    [],
+  );
+  const branchRibbonMat = useMemo(
+    () => createOpticalRibbonMaterial({ alphaScale: 1.24, widthScale: 3.7, viewBiasZ: 0.021 }),
+    [],
+  );
+  const tertiaryLineMat = useMemo(() => createTertiaryMicrofiberMaterial(), []);
+  const hubMaterial = useMemo(() => createInstancedSynapticHubMaterial(), []);
+  const surfaceParticleMat = useMemo(() => createClusteredParticleMaterial(false), []);
+  const interiorParticleMat = useMemo(() => createClusteredParticleMaterial(true), []);
+  const streamRibbonMat = useMemo(
+    () =>
+      createOpticalRibbonMaterial({
+        alphaScale: 1.12,
+        widthScale: 5.4,
+        viewBiasZ: 0.0,
+        isDataStream: true,
+      }),
+    [],
+  );
+  const streamPacketMat = useMemo(() => createFlowingCurrentParticleMaterial(), []);
+
   useEffect(() => {
     gl.info.autoReset = false;
     const start = performance.now();
@@ -306,7 +415,7 @@ function NeuralBrainRig({
         }
       }
     } catch {
-      // Ignore WebGL debug extension errors cleanly
+      // Ignore WebGL debug extension restriction cleanly
     }
     warmupMsRef.current = Number((performance.now() - start).toFixed(2));
     return () => {
@@ -314,326 +423,215 @@ function NeuralBrainRig({
     };
   }, [camera, gl, scene]);
 
-  // Layer 4 Supporting Cortical Sparks
-  const { particleGeo, activeParticleCount } = useMemo(() => {
-    const stride = profile.particleStride;
-    const indices: number[] = [];
-    for (let i = 0; i < asset.vertexCount; i += stride) {
-      indices.push(i);
-    }
+  // Optical Fiber Ribbon Buffers
+  const primaryRibbon = useMemo(
+    () => buildBillboardRibbonGeometry([{ data: network.primarySegments, ratio: profile.primaryPathwayRatio }]),
+    [network.primarySegments, profile.primaryPathwayRatio],
+  );
+  const secondaryAndSubRibbon = useMemo(
+    () =>
+      buildBillboardRibbonGeometry([
+        { data: network.branchSegments, ratio: profile.secondaryPathwayRatio },
+        { data: network.cerebStemSegments, ratio: profile.cerebStemRatio },
+      ]),
+    [network.branchSegments, network.cerebStemSegments, profile.cerebStemRatio, profile.secondaryPathwayRatio],
+  );
+  const tertiaryLines = useMemo(
+    () => buildTertiaryLineGeometry(network.tertiarySegments, profile.tertiaryRatio),
+    [network.tertiarySegments, profile.tertiaryRatio],
+  );
 
-    const total = indices.length;
-    const positions = new Float32Array(total * 3);
-    const normals = new Float32Array(total * 3);
-    const sulc = new Float32Array(total);
-    const seeds = new Float32Array(total);
-    const layers = new Float32Array(total);
-
-    for (let ptr = 0; ptr < total; ptr++) {
-      const i = indices[ptr] ?? 0;
-      const s3 = i * 3;
-      const d3 = ptr * 3;
-      positions[d3] = asset.positions[s3] ?? 0;
-      positions[d3 + 1] = asset.positions[s3 + 1] ?? 0;
-      positions[d3 + 2] = asset.positions[s3 + 2] ?? 0;
-      normals[d3] = asset.normals[s3] ?? 0;
-      normals[d3 + 1] = asset.normals[s3 + 1] ?? 1;
-      normals[d3 + 2] = asset.normals[s3 + 2] ?? 0;
-      sulc[ptr] = asset.sulc[i] ?? 0.5;
-      seeds[ptr] = seeded(i + 17);
-      layers[ptr] = seeded(i * 3 + 7);
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute("aNormal", new THREE.BufferAttribute(normals, 3));
-    geo.setAttribute("aSulc", new THREE.BufferAttribute(sulc, 1));
-    geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
-    geo.setAttribute("aLayer", new THREE.BufferAttribute(layers, 1));
-    return { particleGeo: geo, activeParticleCount: total };
-  }, [asset, profile.particleStride]);
-
-  // Layer 4 Champagne-Gold Synaptic Hubs
+  // Layer 3: 47 Instanced Synaptic Hubs (1 draw call)
   const { hubGeo, activeHubCount } = useMemo(() => {
-    const count = Math.max(1, Math.floor(asset.hubCount * profile.hubRatio));
-    const step = asset.hubCount / count;
-    const pos = new Float32Array(count * 3);
-    const norm = new Float32Array(count * 3);
-    const seeds = new Float32Array(count);
-
-    for (let h = 0; h < count; h++) {
-      const src = Math.min(asset.hubCount - 1, Math.floor(h * step));
-      const s3 = src * 3;
-      const d3 = h * 3;
-      pos[d3] = asset.hubPositions[s3] ?? 0;
-      pos[d3 + 1] = asset.hubPositions[s3 + 1] ?? 0;
-      pos[d3 + 2] = asset.hubPositions[s3 + 2] ?? 0;
-      norm[d3] = asset.hubNormals[s3] ?? 0;
-      norm[d3 + 1] = asset.hubNormals[s3 + 1] ?? 1;
-      norm[d3 + 2] = asset.hubNormals[s3 + 2] ?? 0;
-      seeds[h] = asset.hubSeeds[src] ?? 0.5;
+    const total = Math.floor(network.hubs.length / 8);
+    const count = Math.max(1, Math.min(total, Math.floor(total * profile.hubRatio)));
+    const quad = new THREE.PlaneGeometry(2, 2);
+    const inst = new THREE.InstancedBufferGeometry();
+    if (quad.index) {
+      inst.setIndex(quad.index);
     }
+    const posAttr = quad.attributes.position;
+    const uvAttr = quad.attributes.uv;
+    if (posAttr) inst.setAttribute("position", posAttr);
+    if (uvAttr) inst.setAttribute("uv", uvAttr);
+    inst.instanceCount = count;
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute("aNormal", new THREE.BufferAttribute(norm, 3));
-    geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
-    return { hubGeo: geo, activeHubCount: count };
-  }, [asset, profile.hubRatio]);
-
-  // Layer 4 Primary & Secondary Curved Filaments
-  const primaryPaths = useMemo(
-    () =>
-      buildLineBuffer(
-        asset.primaryPositions,
-        asset.primaryMeta,
-        asset.primarySegments,
-        profile.primaryPathwayRatio,
-      ),
-    [asset.primaryMeta, asset.primaryPositions, asset.primarySegments, profile.primaryPathwayRatio],
-  );
-
-  const secondaryPaths = useMemo(
-    () =>
-      buildLineBuffer(
-        asset.secondaryPositions,
-        asset.secondaryMeta,
-        asset.secondarySegments,
-        profile.secondaryPathwayRatio,
-      ),
-    [asset.secondaryMeta, asset.secondaryPositions, asset.secondarySegments, profile.secondaryPathwayRatio],
-  );
-
-  // Layer 2 Volumetric Interior Data Core Particles
-  const { interiorGeo, activeInteriorCount } = useMemo(() => {
-    const srcPos = asset.interiorParticlePos ?? [];
-    const srcMeta = asset.interiorParticleMeta ?? [];
-    const totalSrc = asset.interiorParticleCount ?? Math.floor(srcPos.length / 3);
-    const count = Math.max(0, Math.floor(totalSrc * profile.interiorParticleRatio));
-    if (count === 0) {
-      const empty = new THREE.BufferGeometry();
-      empty.setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3));
-      empty.setAttribute("aDepthWeight", new THREE.BufferAttribute(new Float32Array(0), 1));
-      empty.setAttribute("aSeed", new THREE.BufferAttribute(new Float32Array(0), 1));
-      empty.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(0), 1));
-      return { interiorGeo: empty, activeInteriorCount: 0 };
-    }
-
-    const step = totalSrc / count;
-    const pos = new Float32Array(count * 3);
-    const depthWeight = new Float32Array(count);
-    const seed = new Float32Array(count);
-    const sz = new Float32Array(count);
-
+    const aHubPos = new Float32Array(count * 3);
+    const aTier = new Float32Array(count);
+    const aSeed = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      const src = Math.min(totalSrc - 1, Math.floor(i * step));
-      const s3 = src * 3;
-      const d3 = i * 3;
-      pos[d3] = srcPos[s3] ?? 0;
-      pos[d3 + 1] = srcPos[s3 + 1] ?? 0;
-      pos[d3 + 2] = srcPos[s3 + 2] ?? 0;
-      depthWeight[i] = srcMeta[s3] ?? 0.5;
-      seed[i] = srcMeta[s3 + 1] ?? 0.5;
-      sz[i] = srcMeta[s3 + 2] ?? 1.0;
+      const b = i * 8;
+      aHubPos[i * 3] = network.hubs[b]!;
+      aHubPos[i * 3 + 1] = network.hubs[b + 1]!;
+      aHubPos[i * 3 + 2] = network.hubs[b + 2]!;
+      aTier[i] = network.hubs[b + 6]!;
+      aSeed[i] = network.hubs[b + 7]!;
     }
+    inst.setAttribute("aHubPos", new THREE.InstancedBufferAttribute(aHubPos, 3));
+    inst.setAttribute("aTier", new THREE.InstancedBufferAttribute(aTier, 1));
+    inst.setAttribute("aSeed", new THREE.InstancedBufferAttribute(aSeed, 1));
+    quad.dispose();
+    return { hubGeo: inst, activeHubCount: count };
+  }, [network.hubs, profile.hubRatio]);
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute("aDepthWeight", new THREE.BufferAttribute(depthWeight, 1));
-    geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-    geo.setAttribute("aSize", new THREE.BufferAttribute(sz, 1));
-    return { interiorGeo: geo, activeInteriorCount: count };
-  }, [asset, profile.interiorParticleRatio]);
+  // Layer 4 & 5: Split Clustered Particles cleanly into Surface/Stem Embers vs Deep Core Interior
+  const { surfaceParticleGeo, interiorParticleGeo, activeSurfaceParticles, activeInteriorParticles } = useMemo(() => {
+    const avail = Math.floor(network.particles.length / 6);
+    const takeTotal = Math.min(avail, profile.particleCount + profile.interiorParticleCount);
+    const surfList: number[] = [];
+    const surfSize: number[] = [];
+    const surfSeed: number[] = [];
+    const surfStem: number[] = [];
 
-  // Layer 1 & 4 Interior Thalamic/Core Optical Filaments (rendered before depth-only shell)
-  const interiorPaths = useMemo(
-    () =>
-      buildLineBuffer(
-        asset.interiorLinePositions ?? [],
-        asset.interiorLineMeta ?? [],
-        asset.interiorLineSegments ?? 0,
-        profile.interiorParticleRatio,
-      ),
-    [asset.interiorLineMeta, asset.interiorLinePositions, asset.interiorLineSegments, profile.interiorParticleRatio],
-  );
+    const intList: number[] = [];
+    const intSize: number[] = [];
+    const intSeed: number[] = [];
+    const intStem: number[] = [];
 
-  // Layer 3 & 5 Multi-Strand Flowing Data Ribbons
-  const { currentGeo, activeCurrentCount } = useMemo(() => {
-    const count = Math.max(
-      1,
-      Math.floor(asset.currentParticleCount * profile.currentParticleRatio),
-    );
-    const step = asset.currentParticleCount / count;
-    const pos = new Float32Array(count * 3);
-    const tan = new Float32Array(count * 3);
-    const prog = new Float32Array(count);
-    const speed = new Float32Array(count);
-    const seed = new Float32Array(count);
-    const size = new Float32Array(count);
-
-    for (let i = 0; i < count; i++) {
-      const src = Math.min(asset.currentParticleCount - 1, Math.floor(i * step));
-      const s3 = src * 3;
-      const d3 = i * 3;
-      pos[d3] = asset.currentParticlePos[s3] ?? 0;
-      pos[d3 + 1] = asset.currentParticlePos[s3 + 1] ?? 0;
-      pos[d3 + 2] = asset.currentParticlePos[s3 + 2] ?? 0;
-      tan[d3] = asset.currentParticleTan[s3] ?? 0;
-      tan[d3 + 1] = asset.currentParticleTan[s3 + 1] ?? 1;
-      tan[d3 + 2] = asset.currentParticleTan[s3 + 2] ?? 0;
-
-      const m4 = src * 4;
-      prog[i] = asset.currentParticleMeta[m4] ?? 0;
-      speed[i] = asset.currentParticleMeta[m4 + 1] ?? 0.25;
-      seed[i] = asset.currentParticleMeta[m4 + 2] ?? 0.5;
-      size[i] = asset.currentParticleMeta[m4 + 3] ?? 1.0;
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute("aTangent", new THREE.BufferAttribute(tan, 3));
-    geo.setAttribute("aProgress", new THREE.BufferAttribute(prog, 1));
-    geo.setAttribute("aSpeed", new THREE.BufferAttribute(speed, 1));
-    geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-    geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-
-    return { currentGeo: geo, activeCurrentCount: count };
-  }, [asset, profile.currentParticleRatio]);
-
-  // Multi-strand flowing data ribbon splines built from ribbon strand samples
-  const currentThreadGeo = useMemo(() => {
-    const ptsPerStream = asset.ribbonPointsPerStrand ?? 56;
-    const totalStreams = Math.floor(asset.currentParticleCount / ptsPerStream);
-    const activeStreams = Math.max(1, Math.floor(totalStreams * profile.currentParticleRatio));
-    const segsPerStream = ptsPerStream - 1;
-    const totalSegs = activeStreams * segsPerStream;
-
-    const pos = new Float32Array(totalSegs * 6);
-    const prog = new Float32Array(totalSegs * 2);
-    const seed = new Float32Array(totalSegs * 2);
-    const weight = new Float32Array(totalSegs * 2);
-
-    let outSeg = 0;
-    for (let s = 0; s < activeStreams; s++) {
-      const streamStart = s * ptsPerStream;
-      const streamSeed = seeded(s * 97 + 5);
-      const strandInRibbon = s % 3; // 0, 1 (center core), 2
-      const strandWeight = strandInRibbon === 1 ? 1.15 : 0.72;
-      for (let p = 0; p < segsPerStream; p++) {
-        const aIdx = (streamStart + p) * 3;
-        const bIdx = (streamStart + p + 1) * 3;
-        const p6 = outSeg * 6;
-        pos[p6] = asset.currentParticlePos[aIdx] ?? 0;
-        pos[p6 + 1] = asset.currentParticlePos[aIdx + 1] ?? 0;
-        pos[p6 + 2] = asset.currentParticlePos[aIdx + 2] ?? 0;
-        pos[p6 + 3] = asset.currentParticlePos[bIdx] ?? 0;
-        pos[p6 + 4] = asset.currentParticlePos[bIdx + 1] ?? 0;
-        pos[p6 + 5] = asset.currentParticlePos[bIdx + 2] ?? 0;
-
-        const d2 = outSeg * 2;
-        prog[d2] = p / segsPerStream;
-        prog[d2 + 1] = (p + 1) / segsPerStream;
-        seed[d2] = streamSeed;
-        seed[d2 + 1] = streamSeed;
-        weight[d2] = strandWeight;
-        weight[d2 + 1] = strandWeight;
-        outSeg += 1;
+    for (let i = 0; i < takeTotal; i++) {
+      const b = i * 6;
+      const x = network.particles[b]!;
+      const y = network.particles[b + 1]!;
+      const z = network.particles[b + 2]!;
+      const sz = network.particles[b + 3]!;
+      const sd = network.particles[b + 4]!;
+      const st = network.particles[b + 5]!;
+      // Approximate interior core particles (inside 0.72 ellipsoid radius & above stem)
+      const rEll = Math.sqrt((x / 0.70) ** 2 + (y / 0.62) ** 2 + (z / 1.04) ** 2);
+      if (st < 0.5 && rEll < 0.74 && intSize.length < profile.interiorParticleCount) {
+        intList.push(x, y, z);
+        intSize.push(sz);
+        intSeed.push(sd);
+        intStem.push(0);
+      } else if (surfSize.length < profile.particleCount) {
+        surfList.push(x, y, z);
+        surfSize.push(sz);
+        surfSeed.push(sd);
+        surfStem.push(st);
       }
     }
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute("aProgress", new THREE.BufferAttribute(prog, 1));
-    geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-    geo.setAttribute("aWeight", new THREE.BufferAttribute(weight, 1));
-    return geo;
-  }, [asset, profile.currentParticleRatio]);
+    const mkGeo = (p: number[], s: number[], sd: number[], st: number[]) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(p), 3));
+      g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(s), 1));
+      g.setAttribute("aSeed", new THREE.BufferAttribute(new Float32Array(sd), 1));
+      g.setAttribute("aIsStem", new THREE.BufferAttribute(new Float32Array(st), 1));
+      return g;
+    };
 
-  // Invisible Depth-Only Cortical Occluder (colorWrite: false, zero biological tissue)
-  const shellGeo = useMemo(() => {
-    if (!shell || !profile.enableCorticalShell) return null;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute(
-      "position",
-      new THREE.BufferAttribute(new Float32Array(asset.positions), 3),
-    );
-    geo.setIndex(shell.faces);
-    return geo;
-  }, [asset.positions, profile.enableCorticalShell, shell]);
+    return {
+      surfaceParticleGeo: mkGeo(surfList, surfSize, surfSeed, surfStem),
+      interiorParticleGeo: mkGeo(intList, intSize, intSeed, intStem),
+      activeSurfaceParticles: surfSize.length,
+      activeInteriorParticles: intSize.length,
+    };
+  }, [network.particles, profile.interiorParticleCount, profile.particleCount]);
 
-  // Layer 2 Distant Screen-Wide Data Particles
-  const distantDustGeo = useMemo(
-    () => buildDustField(profile.dustCount, -7.5, -0.5, 0.04, 0.14, 100),
-    [profile.dustCount],
+  // Layer 6: Sweeping Background Orbital Data Streams + Traveling Energy Packets
+  const streamRibbon = useMemo(
+    () => buildBillboardRibbonGeometry([{ data: network.streamSegments, ratio: profile.currentParticleRatio }]),
+    [network.streamSegments, profile.currentParticleRatio],
   );
+  const { streamPacketGeo, activeStreamPackets } = useMemo(() => {
+    const avail = Math.floor(network.streamPackets.length / 10);
+    const take = Math.max(0, Math.min(avail, Math.floor(avail * profile.currentParticleRatio)));
+    const pos = new Float32Array(take * 3);
+    const tan = new Float32Array(take * 3);
+    const prog = new Float32Array(take);
+    const spd = new Float32Array(take);
+    const sd = new Float32Array(take);
+    const sz = new Float32Array(take);
+    for (let i = 0; i < take; i++) {
+      const b = i * 10;
+      pos[i * 3] = network.streamPackets[b]!;
+      pos[i * 3 + 1] = network.streamPackets[b + 1]!;
+      pos[i * 3 + 2] = network.streamPackets[b + 2]!;
+      tan[i * 3] = network.streamPackets[b + 3]!;
+      tan[i * 3 + 1] = network.streamPackets[b + 4]!;
+      tan[i * 3 + 2] = network.streamPackets[b + 5]!;
+      prog[i] = network.streamPackets[b + 6]!;
+      spd[i] = network.streamPackets[b + 7]!;
+      sd[i] = network.streamPackets[b + 8]!;
+      sz[i] = network.streamPackets[b + 9]!;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aTangent", new THREE.BufferAttribute(tan, 3));
+    g.setAttribute("aProgress", new THREE.BufferAttribute(prog, 1));
+    g.setAttribute("aSpeed", new THREE.BufferAttribute(spd, 1));
+    g.setAttribute("aSeed", new THREE.BufferAttribute(sd, 1));
+    g.setAttribute("aSize", new THREE.BufferAttribute(sz, 1));
+    return { streamPacketGeo: g, activeStreamPackets: take };
+  }, [network.streamPackets, profile.currentParticleRatio]);
 
-  // Layer 5 Foreground Depth Bokeh Particles
-  const foregroundDustCount = tier === "high" ? 95 : tier === "balanced" ? 55 : 28;
-  const foregroundDustGeo = useMemo(
-    () => buildDustField(foregroundDustCount, 2.2, 4.3, 0.25, 0.45, 9100),
-    [foregroundDustCount],
-  );
+  // Distant Embers & Foreground Depth Bokeh
+  const distantDustGeo = useMemo(() => buildDustField(profile.dustCount, -7.2, -0.8, 0.04, 0.14, 100), [profile.dustCount]);
+  const foregroundDustCount = tier === "high" ? 42 : tier === "balanced" ? 28 : 16;
+  const foregroundDustGeo = useMemo(() => buildDustField(foregroundDustCount, 2.2, 4.1, 0.24, 0.42, 9100), [foregroundDustCount]);
 
   useEffect(() => {
     return () => {
-      particleGeo.dispose();
-      interiorGeo.dispose();
-      interiorPaths.geo.dispose();
+      primaryRibbon.geo.dispose();
+      secondaryAndSubRibbon.geo.dispose();
+      tertiaryLines.geo.dispose();
       hubGeo.dispose();
-      primaryPaths.geo.dispose();
-      secondaryPaths.geo.dispose();
-      currentGeo.dispose();
-      currentThreadGeo.dispose();
-      shellGeo?.dispose();
+      surfaceParticleGeo.dispose();
+      interiorParticleGeo.dispose();
+      streamRibbon.geo.dispose();
+      streamPacketGeo.dispose();
       distantDustGeo.dispose();
       foregroundDustGeo.dispose();
       atmosphereMaterial.dispose();
+      auraMaterial.dispose();
       distantDustMaterial.dispose();
       foregroundBokehMaterial.dispose();
-      volumetricCoreMaterial.dispose();
-      particleMaterial.dispose();
+      anatomicalMaterial.dispose();
+      primaryRibbonMat.dispose();
+      branchRibbonMat.dispose();
+      tertiaryLineMat.dispose();
       hubMaterial.dispose();
-      primaryPathwayMat.dispose();
-      secondaryPathwayMat.dispose();
-      interiorPathwayMat.dispose();
-      currentMaterial.dispose();
-      currentThreadMaterial.dispose();
-      shellMaterial.dispose();
-      auraMaterial.dispose();
+      surfaceParticleMat.dispose();
+      interiorParticleMat.dispose();
+      streamRibbonMat.dispose();
+      streamPacketMat.dispose();
     };
   }, [
+    anatomicalMaterial,
     atmosphereMaterial,
     auraMaterial,
-    currentGeo,
-    currentMaterial,
-    currentThreadGeo,
-    currentThreadMaterial,
+    branchRibbonMat,
     distantDustGeo,
     distantDustMaterial,
     foregroundBokehMaterial,
     foregroundDustGeo,
     hubGeo,
     hubMaterial,
-    interiorGeo,
-    interiorPathwayMat,
-    interiorPaths.geo,
-    particleGeo,
-    particleMaterial,
-    primaryPathwayMat,
-    primaryPaths.geo,
-    secondaryPathwayMat,
-    secondaryPaths.geo,
-    shellGeo,
-    shellMaterial,
-    volumetricCoreMaterial,
+    interiorParticleGeo,
+    interiorParticleMat,
+    primaryRibbon.geo,
+    primaryRibbonMat,
+    secondaryAndSubRibbon.geo,
+    streamPacketGeo,
+    streamPacketMat,
+    streamRibbon.geo,
+    streamRibbonMat,
+    surfaceParticleGeo,
+    surfaceParticleMat,
+    tertiaryLineMat,
+    tertiaryLines.geo,
   ]);
 
-  // Reset draw-call counters before scene render (priority 0) & post-processing (priority 1)
   useFrame(() => {
     gl.info.reset();
   }, -1);
 
   useFrame((state, delta) => {
+    if (!firstFrameSentRef.current) {
+      firstFrameSentRef.current = true;
+      onSceneReady?.();
+    }
+
     const dt = Math.min(delta, 0.1);
     const t = state.clock.elapsedTime;
     const dpr = gl.getPixelRatio();
@@ -649,22 +647,11 @@ function NeuralBrainRig({
       }
     }
 
-    // Smooth pointer coordinates for multi-layer parallax
     const ptr = pointerRef.current;
     const targetPtrX = ptr.active && !isMobileLayout ? ptr.x : 0;
     const targetPtrY = ptr.active && !isMobileLayout ? ptr.y : 0;
-    smoothPointerRef.current.x = THREE.MathUtils.damp(
-      smoothPointerRef.current.x,
-      targetPtrX,
-      3.2,
-      dt,
-    );
-    smoothPointerRef.current.y = THREE.MathUtils.damp(
-      smoothPointerRef.current.y,
-      targetPtrY,
-      3.2,
-      dt,
-    );
+    smoothPointerRef.current.x = THREE.MathUtils.damp(smoothPointerRef.current.x, targetPtrX, 3.2, dt);
+    smoothPointerRef.current.y = THREE.MathUtils.damp(smoothPointerRef.current.y, targetPtrY, 3.2, dt);
 
     const isPortraitMobile = isMobileLayout && !isLandscapeMobile && aspect < 1.0;
     const camTargetZ = isPortraitMobile ? 6.95 : isLandscapeMobile ? 6.8 : 6.45;
@@ -672,52 +659,42 @@ function NeuralBrainRig({
     const visibleHalfH = Math.tan(fovRad / 2) * camTargetZ;
     const visibleHalfW = visibleHalfH * aspect;
 
+    // Gate R2.1 Anatomical Extents in Three.js units (~2.16 long, ~1.79 high)
     let brainTargetX = 0;
-    let brainTargetY = 0.02;
-    let brainTargetScale = 1.0;
+    let brainTargetY = 0.08;
+    let brainTargetScale = 1.85;
     if (isLandscapeMobile) {
-      // Dedicated right-side framing for compact landscape phones
-      brainTargetX = Math.min(2.85, Math.max(1.45, visibleHalfW * 0.43));
-      brainTargetY = -0.02;
-      brainTargetScale = Math.min(0.95, Math.max(0.68, (visibleHalfH * 2 * 0.64) / 2.85));
+      brainTargetX = Math.min(2.8, Math.max(1.4, visibleHalfW * 0.44));
+      brainTargetY = 0.06;
+      brainTargetScale = Math.min(1.65, Math.max(1.08, (visibleHalfH * 2 * 0.72) / 1.79));
     } else if (isMobileLayout) {
-      // Gate A1.2 Portrait Immersive Poster framing: perspective-compensated ~82-84% width + centered hemispheres
-      brainTargetX = isPortraitMobile ? 0.11 : 0;
+      brainTargetX = isPortraitMobile ? 0.05 : 0;
       brainTargetY = isPortraitMobile
         ? size.height < 620
-          ? -visibleHalfH * 0.042
-          : -visibleHalfH * 0.015
-        : 0.0;
-      const targetWidthFraction = aspect < 0.7 ? 0.84 : isPortraitMobile ? 0.74 : 0.44;
-      const scaleFromWidth = (visibleHalfW * 2 * targetWidthFraction) / 3.85;
+          ? 0.0
+          : 0.14
+        : 0.08;
+      const targetWidthFraction = aspect < 0.7 ? 0.90 : isPortraitMobile ? 0.76 : 0.45;
+      const scaleFromWidth = (visibleHalfW * 2 * targetWidthFraction) / 2.16;
       const maxHeightFraction =
-        size.height < 620 ? 0.275 : size.height < 680 ? 0.31 : isPortraitMobile ? 0.38 : 0.62;
-      const scaleFromHeight = (visibleHalfH * 2 * maxHeightFraction) / 2.7;
+        size.height < 620 ? 0.30 : size.height < 680 ? 0.33 : isPortraitMobile ? 0.41 : 0.62;
+      const scaleFromHeight = (visibleHalfH * 2 * maxHeightFraction) / 1.79;
       brainTargetScale = Math.min(scaleFromWidth, scaleFromHeight);
     } else {
-      // Preserved Gate A1 Desktop composition with safe right-edge margin guard for 1024x768 & square displays
-      const baseScale = THREE.MathUtils.clamp(
-        visibleHalfW * 0.245,
-        aspect < 1.55 ? 0.80 : 0.96,
-        1.18,
-      );
-      const maxScaleFit = (visibleHalfW * 0.56) / 1.92;
-      brainTargetScale = Math.min(baseScale, maxScaleFit);
-      const maxSafeCenterX = visibleHalfW - 1.92 * brainTargetScale - 0.16;
-      brainTargetX = Math.min(
-        3.15,
-        Math.min(maxSafeCenterX, Math.max(1.36, visibleHalfW * 0.42)),
-      );
-      brainTargetY = 0.02;
+      // Gate R2.1 Desktop Composition (right side framing, quiet left typography zone)
+      const scaleFromH = (visibleHalfH * 2 * 0.74) / 1.79;
+      const maxScaleW = (visibleHalfW * 0.56) / 1.12;
+      brainTargetScale = THREE.MathUtils.clamp(Math.min(scaleFromH, maxScaleW), 1.38, 2.08);
+      const maxSafeCenterX = visibleHalfW - 1.10 * brainTargetScale - 0.16;
+      brainTargetX = Math.min(3.15, Math.min(maxSafeCenterX, Math.max(1.36, visibleHalfW * 0.42)));
+      brainTargetY = 0.22;
     }
 
     const mobileFlag = isMobileLayout ? 1.0 : 0.0;
     const portraitMaskFlag = isPortraitMobile ? 1.0 : 0.0;
-    const mobileReveal = isMobileLayout
-      ? THREE.MathUtils.clamp((t - 0.35) / 0.95, 0.38, 1.0)
-      : 1.0;
+    const mobileReveal = isMobileLayout ? THREE.MathUtils.clamp((t - 0.15) / 0.75, 0.65, 1.0) : 1.0;
 
-    // Update Layer 6 Deep Atmosphere
+    // Layer 6 Deep Atmosphere
     atmosphereMaterial.uniforms.uTime.value = t;
     atmosphereMaterial.uniforms.uAspect.value = aspect;
     atmosphereMaterial.uniforms.uIsMobile.value = mobileFlag;
@@ -726,178 +703,119 @@ function NeuralBrainRig({
       0.5 + brainTargetX / (visibleHalfW * 2),
       0.5 + brainTargetY / (visibleHalfH * 2),
     );
-    atmosphereMaterial.uniforms.uPointerNdc.value.set(
-      smoothPointerRef.current.x,
-      smoothPointerRef.current.y,
-    );
+    atmosphereMaterial.uniforms.uPointerNdc.value.set(smoothPointerRef.current.x, smoothPointerRef.current.y);
 
-    // Update Distant Data Dust & Foreground Bokeh Parallax
     const spreadX = isPortraitMobile ? Math.max(0.75, aspect / 0.9) : Math.max(1.0, aspect / 1.45);
     distantDustMaterial.uniforms.uTime.value = t;
     distantDustMaterial.uniforms.uPixelRatio.value = dpr;
     distantDustMaterial.uniforms.uIsPortraitMask.value = portraitMaskFlag;
-    distantDustMaterial.uniforms.uParallax.value.set(
-      -smoothPointerRef.current.x * 0.9,
-      -smoothPointerRef.current.y * 0.55,
-    );
+    distantDustMaterial.uniforms.uParallax.value.set(-smoothPointerRef.current.x * 0.85, -smoothPointerRef.current.y * 0.50);
     distantDustMaterial.uniforms.uSpreadX.value = spreadX;
 
     foregroundBokehMaterial.uniforms.uTime.value = t;
     foregroundBokehMaterial.uniforms.uPixelRatio.value = dpr;
     foregroundBokehMaterial.uniforms.uIsPortraitMask.value = portraitMaskFlag;
-    foregroundBokehMaterial.uniforms.uParallax.value.set(
-      -smoothPointerRef.current.x * 1.4,
-      -smoothPointerRef.current.y * 0.85,
-    );
+    foregroundBokehMaterial.uniforms.uParallax.value.set(-smoothPointerRef.current.x * 1.35, -smoothPointerRef.current.y * 0.80);
     foregroundBokehMaterial.uniforms.uSpreadX.value = spreadX;
 
-    // Final calibrated luminance & emission parity (rich metallic gold desktop + subtle interior depth + soft mobile)
-    const particleExposure = profile.enableBloom ? 1.12 : isMobileLayout ? 1.48 : 1.28;
-    const pathwayExposure = profile.enableBloom ? 1.08 : isMobileLayout ? 1.45 : 1.24;
+    const exposure = profile.enableBloom ? 1.08 : isMobileLayout ? 1.34 : 1.22;
 
-    volumetricCoreMaterial.uniforms.uTime.value = t;
-    volumetricCoreMaterial.uniforms.uPixelRatio.value = dpr;
-    volumetricCoreMaterial.uniforms.uExposure.value = particleExposure;
-    volumetricCoreMaterial.uniforms.uReveal.value = mobileReveal;
-    volumetricCoreMaterial.uniforms.uIsMobile.value = mobileFlag;
+    anatomicalMaterial.uniforms.uTime.value = t;
+    anatomicalMaterial.uniforms.uIsMobile.value = mobileFlag;
+    anatomicalMaterial.uniforms.uReveal.value = mobileReveal;
 
-    particleMaterial.uniforms.uTime.value = t;
-    particleMaterial.uniforms.uPixelRatio.value = dpr;
-    particleMaterial.uniforms.uBaseSize.value = isMobileLayout ? 6.8 : 4.2;
-    particleMaterial.uniforms.uExposure.value = particleExposure;
-    particleMaterial.uniforms.uIsMobile.value = mobileFlag;
-    particleMaterial.uniforms.uReveal.value = mobileReveal;
+    primaryRibbonMat.uniforms.uTime.value = t;
+    primaryRibbonMat.uniforms.uExposure.value = exposure;
+    primaryRibbonMat.uniforms.uIsMobile.value = mobileFlag;
+    primaryRibbonMat.uniforms.uReveal.value = mobileReveal;
+
+    branchRibbonMat.uniforms.uTime.value = t;
+    branchRibbonMat.uniforms.uExposure.value = exposure * 0.95;
+    branchRibbonMat.uniforms.uIsMobile.value = mobileFlag;
+    branchRibbonMat.uniforms.uReveal.value = mobileReveal;
+
+    tertiaryLineMat.uniforms.uTime.value = t;
+    tertiaryLineMat.uniforms.uExposure.value = exposure;
+    tertiaryLineMat.uniforms.uIsMobile.value = mobileFlag;
+    tertiaryLineMat.uniforms.uReveal.value = mobileReveal;
 
     hubMaterial.uniforms.uTime.value = t;
-    hubMaterial.uniforms.uPixelRatio.value = dpr;
-    hubMaterial.uniforms.uBaseSize.value = isMobileLayout ? 22.5 : 16.5;
-    hubMaterial.uniforms.uExposure.value = particleExposure;
+    hubMaterial.uniforms.uExposure.value = exposure * 1.06;
     hubMaterial.uniforms.uIsMobile.value = mobileFlag;
     hubMaterial.uniforms.uReveal.value = mobileReveal;
 
+    surfaceParticleMat.uniforms.uTime.value = t;
+    surfaceParticleMat.uniforms.uPixelRatio.value = dpr;
+    surfaceParticleMat.uniforms.uExposure.value = exposure;
+    surfaceParticleMat.uniforms.uIsMobile.value = mobileFlag;
+    surfaceParticleMat.uniforms.uReveal.value = mobileReveal;
+
+    interiorParticleMat.uniforms.uTime.value = t;
+    interiorParticleMat.uniforms.uPixelRatio.value = dpr;
+    interiorParticleMat.uniforms.uExposure.value = exposure;
+    interiorParticleMat.uniforms.uIsMobile.value = mobileFlag;
+    interiorParticleMat.uniforms.uReveal.value = mobileReveal;
+
+    streamRibbonMat.uniforms.uTime.value = t;
+    streamRibbonMat.uniforms.uExposure.value = exposure * 0.96;
+    streamRibbonMat.uniforms.uIsMobile.value = mobileFlag;
+    streamRibbonMat.uniforms.uIsPortraitMask.value = portraitMaskFlag;
+    streamRibbonMat.uniforms.uReveal.value = mobileReveal;
+
+    streamPacketMat.uniforms.uTime.value = t;
+    streamPacketMat.uniforms.uPixelRatio.value = dpr;
+    streamPacketMat.uniforms.uExposure.value = exposure * 1.05;
+    streamPacketMat.uniforms.uIsMobile.value = mobileFlag;
+    streamPacketMat.uniforms.uIsPortraitMask.value = portraitMaskFlag;
+
     auraMaterial.uniforms.uIsMobile.value = mobileFlag;
 
-    primaryPathwayMat.uniforms.uTime.value = t;
-    primaryPathwayMat.uniforms.uExposure.value = pathwayExposure;
-    primaryPathwayMat.uniforms.uReveal.value = mobileReveal;
-    primaryPathwayMat.uniforms.uIsMobile.value = mobileFlag;
-
-    secondaryPathwayMat.uniforms.uTime.value = t;
-    secondaryPathwayMat.uniforms.uExposure.value = pathwayExposure;
-    secondaryPathwayMat.uniforms.uReveal.value = mobileReveal;
-    secondaryPathwayMat.uniforms.uIsMobile.value = mobileFlag;
-
-    interiorPathwayMat.uniforms.uTime.value = t;
-    interiorPathwayMat.uniforms.uExposure.value = pathwayExposure * 1.06;
-    interiorPathwayMat.uniforms.uReveal.value = mobileReveal;
-    interiorPathwayMat.uniforms.uIsMobile.value = mobileFlag;
-
-    currentMaterial.uniforms.uTime.value = t;
-    currentMaterial.uniforms.uPixelRatio.value = dpr;
-    currentMaterial.uniforms.uExposure.value = pathwayExposure;
-    currentMaterial.uniforms.uIsMobile.value = mobileFlag;
-    currentMaterial.uniforms.uIsPortraitMask.value = portraitMaskFlag;
-
-    currentThreadMaterial.uniforms.uTime.value = t;
-    currentThreadMaterial.uniforms.uExposure.value = pathwayExposure;
-    currentThreadMaterial.uniforms.uIsMobile.value = mobileFlag;
-    currentThreadMaterial.uniforms.uIsPortraitMask.value = portraitMaskFlag;
-
-    pointerWorldVec.set(
-      smoothPointerRef.current.x * 1.45,
-      smoothPointerRef.current.y * 1.25,
-      1.35,
-    );
-    particleMaterial.uniforms.uPointerWorld.value.lerp(pointerWorldVec, 0.12);
-    hubMaterial.uniforms.uPointerWorld.value.copy(particleMaterial.uniforms.uPointerWorld.value);
-    primaryPathwayMat.uniforms.uPointerWorld.value.copy(particleMaterial.uniforms.uPointerWorld.value);
-    secondaryPathwayMat.uniforms.uPointerWorld.value.copy(particleMaterial.uniforms.uPointerWorld.value);
-    interiorPathwayMat.uniforms.uPointerWorld.value.copy(particleMaterial.uniforms.uPointerWorld.value);
-
+    pointerWorldVec.set(smoothPointerRef.current.x * 1.5, smoothPointerRef.current.y * 1.2, 1.45);
     const targetStrength = ptr.active && !isMobileLayout ? 1.0 : 0.0;
-    const dampedStrength = THREE.MathUtils.damp(
-      particleMaterial.uniforms.uPointerStrength.value,
-      targetStrength,
-      4.5,
-      dt,
-    );
-    particleMaterial.uniforms.uPointerStrength.value = dampedStrength;
-    hubMaterial.uniforms.uPointerStrength.value = dampedStrength;
-    primaryPathwayMat.uniforms.uPointerStrength.value = dampedStrength;
-    secondaryPathwayMat.uniforms.uPointerStrength.value = dampedStrength;
-    interiorPathwayMat.uniforms.uPointerStrength.value = dampedStrength;
+    const dampedStrength = THREE.MathUtils.damp(hubMaterial.uniforms.uPointerStrength.value, targetStrength, 4.5, dt);
+
+    for (const mat of [anatomicalMaterial, primaryRibbonMat, branchRibbonMat, hubMaterial, surfaceParticleMat, interiorParticleMat]) {
+      mat.uniforms.uPointerWorld.value.lerp(pointerWorldVec, 0.14);
+      mat.uniforms.uPointerStrength.value = dampedStrength;
+    }
+
+    const baseYaw = (network.meta.heroCameraAlign.targetYawRad ?? -1.177) + Math.sin(t * 0.24) * 0.072;
+    const basePitch = -0.045 + Math.cos(t * 0.20) * 0.020;
+    const ptrYaw = isMobileLayout ? 0 : smoothPointerRef.current.x * 0.095;
+    const ptrPitch = isMobileLayout ? 0 : -smoothPointerRef.current.y * 0.055;
 
     if (brainGroupRef.current) {
-      brainGroupRef.current.position.x = THREE.MathUtils.damp(
-        brainGroupRef.current.position.x,
-        brainTargetX,
-        5,
-        dt,
-      );
+      brainGroupRef.current.position.x = THREE.MathUtils.damp(brainGroupRef.current.position.x, brainTargetX, 5, dt);
       brainGroupRef.current.position.y = THREE.MathUtils.damp(
         brainGroupRef.current.position.y,
-        brainTargetY + Math.sin(t * 0.42) * 0.024,
+        brainTargetY + Math.sin(t * 0.42) * 0.022,
         5,
         dt,
       );
       brainGroupRef.current.scale.setScalar(
         THREE.MathUtils.damp(brainGroupRef.current.scale.x, brainTargetScale, 5, dt),
       );
-
-      const baseYaw = -0.86 + Math.sin(t * 0.13) * 0.10;
-      const basePitch = 0.14 + Math.cos(t * 0.11) * 0.025;
-      const pointerYaw = isMobileLayout ? 0 : smoothPointerRef.current.x * 0.10;
-      const pointerPitch = isMobileLayout ? 0 : -smoothPointerRef.current.y * 0.06;
-
-      brainGroupRef.current.rotation.y = THREE.MathUtils.damp(
-        brainGroupRef.current.rotation.y,
-        baseYaw + pointerYaw,
-        3.0,
-        dt,
-      );
-      brainGroupRef.current.rotation.x = THREE.MathUtils.damp(
-        brainGroupRef.current.rotation.x,
-        basePitch + pointerPitch,
-        3.0,
-        dt,
-      );
+      brainGroupRef.current.rotation.y = THREE.MathUtils.damp(brainGroupRef.current.rotation.y, baseYaw + ptrYaw, 3.2, dt);
+      brainGroupRef.current.rotation.x = THREE.MathUtils.damp(brainGroupRef.current.rotation.x, basePitch + ptrPitch, 3.2, dt);
     }
 
-    // Center multi-strand ribbons cleanly across landscape/desktop or diagonally through portrait poster
     if (currentsGroupRef.current) {
-      currentsGroupRef.current.position.x = THREE.MathUtils.damp(
-        currentsGroupRef.current.position.x,
-        isPortraitMobile ? 0 : brainTargetX * 0.52,
-        4,
-        dt,
-      );
-      currentsGroupRef.current.position.y = THREE.MathUtils.damp(
-        currentsGroupRef.current.position.y,
-        brainTargetY,
-        4,
-        dt,
-      );
-      currentsGroupRef.current.rotation.z = THREE.MathUtils.damp(
-        currentsGroupRef.current.rotation.z,
-        isPortraitMobile ? 0.36 : 0,
-        4,
-        dt,
-      );
-      currentsGroupRef.current.scale.set(
-        isPortraitMobile ? 0.58 : isLandscapeMobile ? 0.95 : Math.max(1.0, aspect / 1.55),
-        isPortraitMobile ? 1.32 : isLandscapeMobile ? 0.88 : 1.05,
-        1.0,
-      );
+      currentsGroupRef.current.position.x = THREE.MathUtils.damp(currentsGroupRef.current.position.x, brainTargetX, 4.5, dt);
+      currentsGroupRef.current.position.y = THREE.MathUtils.damp(currentsGroupRef.current.position.y, brainTargetY, 4.5, dt);
+      currentsGroupRef.current.rotation.y = THREE.MathUtils.damp(currentsGroupRef.current.rotation.y, baseYaw + ptrYaw * 0.65, 3.0, dt);
+      currentsGroupRef.current.rotation.x = THREE.MathUtils.damp(currentsGroupRef.current.rotation.x, basePitch + ptrPitch * 0.5, 3.0, dt);
+      const streamS = brainTargetScale * (isPortraitMobile ? 1.05 : 1.14);
+      currentsGroupRef.current.scale.set(streamS, brainTargetScale * 1.04, streamS * (aspect > 1.85 ? 1.28 : 1.12));
     }
 
     if (auraMeshRef.current) {
       auraMeshRef.current.position.x = brainTargetX;
       auraMeshRef.current.position.y = brainTargetY;
-      auraMeshRef.current.scale.setScalar(isMobileLayout ? 5.6 * brainTargetScale : 6.8 * brainTargetScale);
+      auraMeshRef.current.scale.setScalar(isMobileLayout ? 3.2 * brainTargetScale : 3.7 * brainTargetScale);
       auraMeshRef.current.quaternion.copy(camera.quaternion);
     }
 
-    const camTargetX = isMobileLayout ? 0 : smoothPointerRef.current.x * 0.13;
+    const camTargetX = isMobileLayout ? 0 : smoothPointerRef.current.x * 0.12;
     const camTargetY = isMobileLayout ? 0 : smoothPointerRef.current.y * 0.08;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, camTargetX, 3.2, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, camTargetY, 3.2, dt);
@@ -905,7 +823,6 @@ function NeuralBrainRig({
     camera.lookAt(0, 0, 0);
   });
 
-  // Post-render telemetry pass (priority 2): runs AFTER scene auto-render (0) and SelectiveBloomRig (1)
   useFrame((state) => {
     const perf = perfRef.current;
     const nowMs = performance.now();
@@ -913,23 +830,10 @@ function NeuralBrainRig({
       return;
     }
 
-    const totalNodes =
-      activeParticleCount +
-      activeInteriorCount +
-      activeHubCount +
-      activeCurrentCount +
-      profile.dustCount +
-      foregroundDustCount;
-    const totalPathways = primaryPaths.count + secondaryPaths.count + interiorPaths.count;
-
     const avgMs = perf.accumMs / perf.frames;
     const sorted = [...perf.frameSamples].sort((a, b) => a - b);
-    const p50 =
-      sorted.length > 0 ? (sorted[Math.floor(sorted.length * 0.5)] ?? avgMs) : avgMs;
-    const p95 =
-      sorted.length > 0
-        ? (sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? avgMs)
-        : avgMs;
+    const p50 = sorted.length > 0 ? (sorted[Math.floor(sorted.length * 0.5)] ?? avgMs) : avgMs;
+    const p95 = sorted.length > 0 ? (sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? avgMs) : avgMs;
     const fps = Math.round(1000 / Math.max(avgMs, 1));
     const dpr = gl.getPixelRatio();
 
@@ -938,8 +842,8 @@ function NeuralBrainRig({
       avgFrameMs: Number(avgMs.toFixed(2)),
       p50FrameMs: Number(p50.toFixed(2)),
       p95FrameMs: Number(p95.toFixed(2)),
-      particleCount: totalNodes,
-      pathwayCount: totalPathways,
+      particleCount: activeSurfaceParticles + activeInteriorParticles + activeHubCount + activeStreamPackets + profile.dustCount + foregroundDustCount,
+      pathwayCount: primaryRibbon.segmentCount + secondaryAndSubRibbon.segmentCount + tertiaryLines.segmentCount + streamRibbon.segmentCount,
       tier,
       dpr: Number(dpr.toFixed(2)),
       framebufferWidth: Math.round(size.width * dpr),
@@ -953,12 +857,11 @@ function NeuralBrainRig({
     };
 
     if (typeof window !== "undefined") {
-      (window as Window & { __DATRONIX_PERF__?: NeuralBrainTelemetry }).__DATRONIX_PERF__ =
-        payload;
+      (window as Window & { __DATRONIX_PERF__?: NeuralBrainTelemetry }).__DATRONIX_PERF__ = payload;
     }
     onTelemetry?.(payload);
 
-    // Hysteresis adaptation: require 3 consecutive slow windows after warmup + cooldown
+    // Hysteresis quality downgrade if sustained low frame rate
     const t = state.clock.elapsedTime;
     const cooldownPassed = nowMs - perf.lastTransitionAt > 4000;
     if (t > 4.0 && cooldownPassed && tier === "high" && avgMs > 38) {
@@ -987,66 +890,65 @@ function NeuralBrainRig({
   return (
     <>
       <color attach="background" args={["#0D0809"]} />
-      <fog attach="fog" args={["#0D0809", 9.0, 21.0]} />
+      <fog attach="fog" args={["#0D0809", 9.5, 22.0]} />
 
-      {/* Layer 1: Full-Screen Evolving Deep Crimson & Obsidian Atmosphere */}
+      {/* Layer 6: Deep Crimson-Burgundy Atmospheric Backdrop */}
       <mesh renderOrder={-50} frustumCulled={false}>
         <planeGeometry args={[2, 2]} />
         <primitive object={atmosphereMaterial} attach="material" />
       </mesh>
 
-      {/* Brain Atmospheric Crimson Halo */}
-      <mesh
-        ref={auraMeshRef}
-        position={[isMobileLayout ? 0 : 1.8, isMobileLayout ? -0.05 : 0.02, -1.7]}
-        renderOrder={-20}
-      >
+      <mesh ref={auraMeshRef} position={[isMobileLayout ? 0 : 1.8, 0.08, -1.7]} renderOrder={-25}>
         <planeGeometry args={[1, 1]} />
         <primitive object={auraMaterial} attach="material" />
       </mesh>
 
-      {/* Layer 2: Distant Screen-Wide Data Particles */}
+      {/* Layer 6: Distant Ambient Embers */}
       {profile.dustCount > 0 ? (
-        <points geometry={distantDustGeo} material={distantDustMaterial} renderOrder={-5} />
+        <points geometry={distantDustGeo} material={distantDustMaterial} renderOrder={-20} />
       ) : null}
 
-      {/* Layer 3: Wide Flowing Fibre-Optic Currents Across Peripheral Viewport */}
-      <group ref={currentsGroupRef}>
-        <lineSegments geometry={currentThreadGeo} material={currentThreadMaterial} renderOrder={2} />
-        <points geometry={currentGeo} material={currentMaterial} renderOrder={3} />
+      {/* Layer 6: Orbital Background Data Ribbons & Traveling Energy Packets */}
+      <group ref={currentsGroupRef} position={[isMobileLayout ? 0.06 : 1.8, 0.08, 0]}>
+        <mesh geometry={streamRibbon.geo} material={streamRibbonMat} renderOrder={5} />
+        {activeStreamPackets > 0 ? (
+          <points geometry={streamPacketGeo} material={streamPacketMat} renderOrder={5} />
+        ) : null}
       </group>
 
-      {/* Layer 4 & 1-3: Central Light-Constructed Hybrid Neural Intelligence */}
+      {/* Layers 1–5: Gate R2.1 Hybrid Neural Intelligence Core */}
       <group
         ref={brainGroupRef}
-        position={[isLandscapeMobile ? 1.7 : isPortraitRender ? 0.11 : 1.8, isMobileLayout ? -0.04 : 0.02, 0]}
-        rotation={[0.14, -0.86, 0]}
-        scale={isPortraitRender ? 0.52 : isLandscapeMobile ? 0.78 : 1.0}
+        position={[isLandscapeMobile ? 1.7 : isMobileLayout ? 0.06 : 1.8, 0.08, 0]}
+        rotation={[network.meta.heroCameraAlign.targetPitchRad ?? 0.065, network.meta.heroCameraAlign.targetYawRad ?? -1.177, 0]}
+        scale={isMobileLayout ? 1.05 : 1.85}
       >
-        {/* Render Volumetric Core BEFORE Depth-Only Shell so internal particles & optical tracts glow through */}
-        {activeInteriorCount > 0 ? (
-          <points geometry={interiorGeo} material={volumetricCoreMaterial} renderOrder={-15} />
-        ) : null}
-        {interiorPaths.count > 0 ? (
-          <lineSegments geometry={interiorPaths.geo} material={interiorPathwayMat} renderOrder={-14} />
+        {/* Render Interior Corona Radiata Dust BEFORE Layer 1 Translucent Obsidian-Burgundy Volume */}
+        {activeInteriorParticles > 0 ? (
+          <points geometry={interiorParticleGeo} material={interiorParticleMat} renderOrder={-14} />
         ) : null}
 
-        {shellGeo ? (
-          <mesh geometry={shellGeo} material={shellMaterial} scale={0.84} renderOrder={-10} />
+        {/* Layer 1: Decimated Anatomical Sculpt + Baked 4-Map Surface Atlas */}
+        <mesh geometry={anatomicalGeo} material={anatomicalMaterial} renderOrder={-12} />
+
+        {/* Layer 2: Hair-Thin Cortical Tertiary Silk Weave */}
+        {tertiaryLines.segmentCount > 0 ? (
+          <lineSegments geometry={tertiaryLines.geo} material={tertiaryLineMat} renderOrder={1} />
         ) : null}
 
-        <points geometry={particleGeo} material={particleMaterial} renderOrder={1} />
-        <lineSegments geometry={primaryPaths.geo} material={primaryPathwayMat} renderOrder={2} />
-        <lineSegments geometry={secondaryPaths.geo} material={secondaryPathwayMat} renderOrder={2} />
-        <points geometry={hubGeo} material={hubMaterial} renderOrder={4} />
+        {/* Layer 2 & 5: Primary Geodesic Optical Pathways + Secondary Branches + Cerebellar/Brainstem Tracts */}
+        <mesh geometry={primaryRibbon.geo} material={primaryRibbonMat} renderOrder={2} />
+        <mesh geometry={secondaryAndSubRibbon.geo} material={branchRibbonMat} renderOrder={2} />
+
+        {/* Layer 4: Clustered Gold/Amber/Champagne Cortical & Stem Embers */}
+        <points geometry={surfaceParticleGeo} material={surfaceParticleMat} renderOrder={3} />
+
+        {/* Layer 3: 47 Instanced Tiered Synaptic Hubs */}
+        <mesh geometry={hubGeo} material={hubMaterial} frustumCulled={false} renderOrder={4} />
       </group>
 
-      {/* Layer 5: Foreground Depth Bokeh Particles */}
-      <points
-        geometry={foregroundDustGeo}
-        material={foregroundBokehMaterial}
-        renderOrder={6}
-      />
+      {/* Layer 6: Foreground Bokeh */}
+      <points geometry={foregroundDustGeo} material={foregroundBokehMaterial} renderOrder={6} />
 
       {profile.enableBloom ? <SelectiveBloomRig /> : <DirectRenderRig />}
     </>
@@ -1061,52 +963,91 @@ export default function NeuralBrainScene({
   pointerRef,
   onTierDowngrade,
   onTelemetry,
+  onSceneReady,
+  onContextLost,
+  onContextRestored,
 }: NeuralBrainSceneProps) {
-  const [asset, setAsset] = useState<BrainV3Payload | null>(null);
-  const [shell, setShell] = useState<BrainShellPayload | null>(null);
+  const [anatomicalGeo, setAnatomicalGeo] = useState<THREE.BufferGeometry | null>(null);
+  const [textures, setTextures] = useState<AnatomicalVolumeTextures | null>(null);
+  const [network, setNetwork] = useState<ParsedNetworkPayload | null>(null);
   const [adaptiveDpr, setAdaptiveDpr] = useState<number>(1);
 
   useEffect(() => {
     const updateBudgetDpr = () => {
-      const next = computeAdaptiveDpr(
-        tier,
-        window.innerWidth,
-        window.innerHeight,
-        window.devicePixelRatio || 1,
-      );
-      setAdaptiveDpr(next);
+      setAdaptiveDpr(computeAdaptiveDpr(tier, window.innerWidth, window.innerHeight, window.devicePixelRatio || 1));
     };
     updateBudgetDpr();
     window.addEventListener("resize", updateBudgetDpr);
     return () => window.removeEventListener("resize", updateBudgetDpr);
   }, [tier]);
 
+  // Load Shared 4-Map Baked Atlas + Packed Neural Network Binary Once
   useEffect(() => {
     let cancelled = false;
+    const texLoader = new THREE.TextureLoader();
 
-    async function loadBrainAssets() {
-      const [mainRes, shellRes] = await Promise.all([
-        fetch("/assets/brain/neural-brain-procedural-v1.json"),
-        fetch("/assets/brain/neural-brain-procedural-shell-v1.json"),
+    const loadTex = (url: string) =>
+      new Promise<THREE.Texture>((resolve, reject) => {
+        texLoader.load(
+          url,
+          (t) => {
+            t.flipY = false;
+            t.colorSpace = THREE.NoColorSpace;
+            t.wrapS = THREE.ClampToEdgeWrapping;
+            t.wrapT = THREE.ClampToEdgeWrapping;
+            t.minFilter = THREE.LinearMipmapLinearFilter;
+            t.magFilter = THREE.LinearFilter;
+            t.needsUpdate = true;
+            resolve(t);
+          },
+          undefined,
+          reject,
+        );
+      });
+
+    async function loadSharedAssets() {
+      const [normalMap, curvatureMap, aoMap, thicknessMap, metaRes, binRes] = await Promise.all([
+        loadTex("/assets/brain/brain-normal.webp"),
+        loadTex("/assets/brain/brain-curvature.webp"),
+        loadTex("/assets/brain/brain-ao.webp"),
+        loadTex("/assets/brain/brain-thickness.webp"),
+        fetch("/assets/brain/neural-network-r3.meta.json"),
+        fetch("/assets/brain/neural-network-r3.bin"),
       ]);
 
-      if (!mainRes.ok) {
-        throw new Error(`Failed to fetch procedural neural brain asset: ${mainRes.status}`);
+      if (!metaRes.ok || !binRes.ok) {
+        throw new Error(`Failed loading Gate R3 neural buffers (${metaRes.status}/${binRes.status})`);
       }
 
-      const mainJson = (await mainRes.json()) as BrainV3Payload;
-      const shellJson = shellRes.ok
-        ? ((await shellRes.json()) as BrainShellPayload)
-        : null;
+      const meta = (await metaRes.json()) as NetworkMeta;
+      const buf = await binRes.arrayBuffer();
+
+      const sliceF32 = (s: SectionSlice) => new Float32Array(buf, s.byteOffset, s.byteLength / 4);
+      const parsed: ParsedNetworkPayload = {
+        meta,
+        primarySegments: sliceF32(meta.sections.primarySegments),
+        branchSegments: sliceF32(meta.sections.branchSegments),
+        cerebStemSegments: sliceF32(meta.sections.cerebStemSegments),
+        tertiarySegments: sliceF32(meta.sections.tertiarySegments),
+        streamSegments: sliceF32(meta.sections.streamSegments),
+        streamPackets: sliceF32(meta.sections.streamPackets),
+        hubs: sliceF32(meta.sections.hubs),
+        particles: sliceF32(meta.sections.particles),
+      };
 
       if (!cancelled) {
-        setAsset(mainJson);
-        setShell(shellJson);
+        setTextures({ normalMap, curvatureMap, aoMap, thicknessMap });
+        setNetwork(parsed);
+      } else {
+        normalMap.dispose();
+        curvatureMap.dispose();
+        aoMap.dispose();
+        thicknessMap.dispose();
       }
     }
 
-    loadBrainAssets().catch((err) => {
-      console.error("Neural brain v3 asset load error:", err);
+    loadSharedAssets().catch((err) => {
+      console.error("Gate R3 asset load error:", err);
     });
 
     return () => {
@@ -1114,7 +1055,54 @@ export default function NeuralBrainScene({
     };
   }, []);
 
-  if (!asset) {
+  // Load LOD-matched Draco GLB Geometry
+  useEffect(() => {
+    if (tier === "fallback") return;
+    let cancelled = false;
+    const glbUrl = QUALITY_PROFILES[tier].glbUrl;
+    const draco = new DRACOLoader();
+    draco.setDecoderPath("/draco/");
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(draco);
+
+    loader.load(
+      glbUrl,
+      (gltf) => {
+        let foundGeo: THREE.BufferGeometry | null = null;
+        gltf.scene.traverse((child) => {
+          if (!foundGeo && child instanceof THREE.Mesh && child.geometry) {
+            foundGeo = child.geometry.clone();
+          }
+        });
+        if (foundGeo) {
+          const geo = foundGeo as THREE.BufferGeometry;
+          if (!geo.attributes.tangent) {
+            geo.computeTangents();
+          }
+          if (!cancelled) {
+            setAnatomicalGeo((prev) => {
+              prev?.dispose();
+              return geo;
+            });
+          } else {
+            geo.dispose();
+          }
+        }
+        draco.dispose();
+      },
+      undefined,
+      (err) => {
+        console.error("Gate R3 GLB load error:", err);
+        draco.dispose();
+      },
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tier]);
+
+  if (!anatomicalGeo || !textures || !network) {
     return null;
   }
 
@@ -1128,6 +1116,18 @@ export default function NeuralBrainScene({
         far: 34,
       }}
       frameloop={isActive ? "always" : "demand"}
+      onCreated={({ gl }) => {
+        const el = gl.domElement;
+        const handleLost = (e: Event) => {
+          e.preventDefault();
+          onContextLost?.();
+        };
+        const handleRestored = () => {
+          onContextRestored?.();
+        };
+        el.addEventListener("webglcontextlost", handleLost);
+        el.addEventListener("webglcontextrestored", handleRestored);
+      }}
       gl={{
         antialias: true,
         powerPreference: "high-performance",
@@ -1138,14 +1138,16 @@ export default function NeuralBrainScene({
       className="h-full w-full"
     >
       <NeuralBrainRig
-        asset={asset}
-        shell={shell}
+        anatomicalGeo={anatomicalGeo}
+        textures={textures}
+        network={network}
         tier={tier}
         isMobileLayout={isMobileLayout}
         isLandscapeMobile={isLandscapeMobile}
         pointerRef={pointerRef}
         onTierDowngrade={onTierDowngrade}
         onTelemetry={onTelemetry}
+        onSceneReady={onSceneReady}
       />
     </Canvas>
   );

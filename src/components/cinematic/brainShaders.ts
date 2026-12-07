@@ -1,208 +1,617 @@
 import * as THREE from "three";
 
-export type CorticalParticleShader = THREE.ShaderMaterial & {
+export interface AnatomicalVolumeTextures {
+  normalMap: THREE.Texture;
+  curvatureMap: THREE.Texture;
+  aoMap: THREE.Texture;
+  thicknessMap: THREE.Texture;
+}
+
+export type AnatomicalVolumeShader = THREE.ShaderMaterial & {
+  uniforms: {
+    uTime: THREE.IUniform<number>;
+    uNormalMap: THREE.IUniform<THREE.Texture>;
+    uCurvatureMap: THREE.IUniform<THREE.Texture>;
+    uAoMap: THREE.IUniform<THREE.Texture>;
+    uThicknessMap: THREE.IUniform<THREE.Texture>;
+    uPointerWorld: THREE.IUniform<THREE.Vector3>;
+    uPointerStrength: THREE.IUniform<number>;
+    uIsMobile: THREE.IUniform<number>;
+    uReveal: THREE.IUniform<number>;
+  };
+};
+
+/**
+ * Layer 1 — Anatomical Volume Shader
+ * Obsidian (#0D0809) sulcal basins + Deep Burgundy (#241015) glass core,
+ * driven by baked 2048px tangent normal + CorticalSulc curvature + AO + thickness.
+ * Uses double-ended brainstem alpha fade so no truncated cylindrical lid shows inside temporal lobe.
+ */
+export function createAnatomicalVolumeMaterial(
+  textures: AnatomicalVolumeTextures,
+): AnatomicalVolumeShader {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: true,
+    depthTest: true,
+    polygonOffset: true,
+    polygonOffsetFactor: 3,
+    polygonOffsetUnits: 3,
+    side: THREE.FrontSide,
+    uniforms: {
+      uTime: { value: 0 },
+      uNormalMap: { value: textures.normalMap },
+      uCurvatureMap: { value: textures.curvatureMap },
+      uAoMap: { value: textures.aoMap },
+      uThicknessMap: { value: textures.thicknessMap },
+      uPointerWorld: { value: new THREE.Vector3(0, 0, 1.5) },
+      uPointerStrength: { value: 0 },
+      uIsMobile: { value: 0.0 },
+      uReveal: { value: 1.0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec4 color;
+      attribute vec4 tangent;
+
+      uniform float uTime;
+
+      varying vec2 vUv;
+      varying vec3 vViewPos;
+      varying vec3 vWorldPos;
+      varying vec3 vNormalView;
+      varying vec3 vTangentView;
+      varying vec3 vBitangentView;
+      varying vec4 vPartColor;
+
+      void main() {
+        vUv = uv;
+        vPartColor = color;
+
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPos.xyz;
+        vec4 mvPos = viewMatrix * worldPos;
+        vViewPos = -mvPos.xyz;
+
+        vec3 nView = normalize(normalMatrix * normal);
+        vec3 tView = normalize(normalMatrix * tangent.xyz);
+        // Gram-Schmidt orthogonalize interpolated tangent
+        tView = normalize(tView - nView * dot(nView, tView));
+        vec3 bView = cross(nView, tView) * tangent.w;
+
+        vNormalView = nView;
+        vTangentView = tView;
+        vBitangentView = bView;
+
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform sampler2D uNormalMap;
+      uniform sampler2D uCurvatureMap;
+      uniform sampler2D uAoMap;
+      uniform sampler2D uThicknessMap;
+      uniform vec3 uPointerWorld;
+      uniform float uPointerStrength;
+      uniform float uIsMobile;
+      uniform float uReveal;
+
+      varying vec2 vUv;
+      varying vec3 vViewPos;
+      varying vec3 vWorldPos;
+      varying vec3 vNormalView;
+      varying vec3 vTangentView;
+      varying vec3 vBitangentView;
+      varying vec4 vPartColor;
+
+      void main() {
+        vec3 mapN = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
+        mapN.xy *= 0.65;
+        vec3 N = normalize(vTangentView * mapN.x + vBitangentView * mapN.y + vNormalView * mapN.z);
+        vec3 V = normalize(vViewPos);
+
+        float curv = clamp(texture2D(uCurvatureMap, vUv).r, 0.0, 1.0);
+        float ao = mix(0.18, 1.0, texture2D(uAoMap, vUv).r);
+        float thick = texture2D(uThicknessMap, vUv).r;
+
+        float isStem = step(0.5, vPartColor.g);
+        float stemZ = vPartColor.a;
+
+        // Fresnel grazing factor
+        float ndv = clamp(dot(N, V), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndv, 3.3);
+
+        // Directional amber rim key & deep crimson fill
+        vec3 keyDir = normalize(vec3(0.45, 0.70, 0.55));
+        vec3 backCrimsonDir = normalize(vec3(-0.72, 0.15, -0.68));
+        float keyDiff = clamp(dot(N, keyDir), 0.0, 1.0);
+        float backDiff = clamp(dot(N, backCrimsonDir), 0.0, 1.0);
+
+        // Restrained satin sheen strictly on gyral crowns (keeps deep Sylvian/sulcal basins pure obsidian)
+        vec3 H = normalize(keyDir + V);
+        float spec = pow(clamp(dot(N, H), 0.0, 1.0), 26.0) * mix(0.01, 0.035, curv) * pow(ao, 1.4);
+
+        // Deep obsidian (#0D0809) -> Deep Burgundy (#241015) volume matching Cycles Gate R2.1 master!
+        vec3 obsidian = vec3(0.0014, 0.0005, 0.0008);
+        vec3 deepBurgundy = vec3(0.0085, 0.0016, 0.0032);
+        vec3 warmRidge = vec3(0.024, 0.0052, 0.0028);
+        vec3 amberCatch = vec3(1.0, 0.38, 0.035);
+        vec3 imperialCrimson = vec3(0.095, 0.005, 0.015);
+
+        float ridgeMask = pow(curv, 2.5) * ao;
+        vec3 baseCol = mix(obsidian, deepBurgundy, smoothstep(0.24, 0.68, curv) * ao);
+        baseCol = mix(baseCol, warmRidge, ridgeMask * (0.40 + 0.60 * thick));
+
+        // Subtle warm pulse wave traversing cortical gyri
+        float brainPulse = pow(0.5 + 0.5 * sin(dot(vWorldPos, normalize(vec3(0.55, 0.35, 0.65))) * 1.4 - uTime * 1.05), 3.0);
+
+        vec3 col = baseCol * (0.38 + keyDiff * 0.62) * mix(0.32, 1.0, ao);
+        col += imperialCrimson * backDiff * (0.22 + 0.32 * thick) * ao * mix(1.0, 1.35, uIsMobile);
+        col += amberCatch * fresnel * (0.04 + ridgeMask * 0.28 + brainPulse * 0.08) * mix(1.0, 1.32, uIsMobile);
+        col += vec3(0.95, 0.52, 0.14) * spec;
+
+        // Pointer warmth interaction
+        float ptrHeat = exp(-distance(vWorldPos, uPointerWorld) * 1.3) * uPointerStrength;
+        col += vec3(0.14, 0.05, 0.01) * ptrHeat * ridgeMask;
+
+        // Translucent dark crimson-obsidian glass volume alpha (lets internal tracts & embers shine through!)
+        float alpha = mix(0.42, 0.84, clamp(fresnel * 0.95 + (1.0 - curv) * 0.22, 0.0, 1.0));
+        if (isStem > 0.5) {
+          float bottomFade = smoothstep(0.04, 0.40, stemZ);
+          float topFade = 1.0 - smoothstep(0.76, 0.96, stemZ);
+          alpha *= bottomFade * topFade * 0.78;
+          col += vec3(0.10, 0.022, 0.008) * fresnel * bottomFade * 0.65;
+        }
+
+        gl_FragColor = vec4(col * uReveal, clamp(alpha * uReveal, 0.0, 0.92));
+      }
+    `,
+  }) as AnatomicalVolumeShader;
+}
+
+export type OpticalRibbonShader = THREE.ShaderMaterial & {
+  uniforms: {
+    uTime: THREE.IUniform<number>;
+    uPointerWorld: THREE.IUniform<THREE.Vector3>;
+    uPointerStrength: THREE.IUniform<number>;
+    uExposure: THREE.IUniform<number>;
+    uAlphaScale: THREE.IUniform<number>;
+    uWidthScale: THREE.IUniform<number>;
+    uViewBiasZ: THREE.IUniform<number>;
+    uIsMobile: THREE.IUniform<number>;
+    uIsPortraitMask: THREE.IUniform<number>;
+    uIsDataStream: THREE.IUniform<number>;
+    uReveal: THREE.IUniform<number>;
+  };
+};
+
+/**
+ * Layer 2 & 5 & 6 — Camera-Facing Billboard Optical Ribbon Shader
+ * Extrudes tapered glowing tubes in screen-tangent space cleanly across 4K/D3D11/Mobile
+ * with zero 1px WebGL line aliasing, double/open-tip feather fading, and animated impulses.
+ */
+export function createOpticalRibbonMaterial(options: {
+  alphaScale: number;
+  widthScale: number;
+  viewBiasZ?: number;
+  isDataStream?: boolean;
+}): OpticalRibbonShader {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: !options.isDataStream,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uTime: { value: 0 },
+      uPointerWorld: { value: new THREE.Vector3(0, 0, 1.5) },
+      uPointerStrength: { value: 0 },
+      uExposure: { value: 1.0 },
+      uAlphaScale: { value: options.alphaScale },
+      uWidthScale: { value: options.widthScale },
+      uViewBiasZ: { value: options.viewBiasZ ?? 0.022 },
+      uIsMobile: { value: 0.0 },
+      uIsPortraitMask: { value: 0.0 },
+      uIsDataStream: { value: options.isDataStream ? 1.0 : 0.0 },
+      uReveal: { value: 1.0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec3 aOtherPos;
+      attribute float aSide;
+      attribute float aRadius;
+      attribute float aProgress;
+      attribute float aSeed;
+      attribute float aKind;
+
+      uniform float uTime;
+      uniform vec3 uPointerWorld;
+      uniform float uPointerStrength;
+      uniform float uWidthScale;
+      uniform float uViewBiasZ;
+      uniform float uIsMobile;
+      uniform float uIsPortraitMask;
+      uniform float uIsDataStream;
+
+      varying float vSide;
+      varying float vProgress;
+      varying float vSeed;
+      varying float vKind;
+      varying float vPointerHeat;
+      varying float vWave;
+      varying float vTextMask;
+
+      void main() {
+        vSide = aSide;
+        vProgress = aProgress;
+        vSeed = aSeed;
+        vKind = aKind;
+
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vec4 worldOther = modelMatrix * vec4(aOtherPos, 1.0);
+        vec4 mvPos = viewMatrix * worldPos;
+        vec4 mvOther = viewMatrix * worldOther;
+
+        // Slight camera-facing bias eliminates decimated triangle self-occlusion on front cortex
+        mvPos.z += uViewBiasZ;
+        mvOther.z += uViewBiasZ;
+
+        vec2 dir2 = mvOther.xy - mvPos.xy;
+        float len2 = length(dir2);
+        vec2 perp = len2 > 1e-5 ? vec2(-dir2.y, dir2.x) / len2 : vec2(0.0, 1.0);
+
+        float mobileThickness = mix(1.0, 1.34, uIsMobile);
+        float minFloor = uIsDataStream > 0.5 ? 0.0055 : (uWidthScale > 4.0 ? 0.0068 : 0.0044);
+        float halfW = max(aRadius * uWidthScale * mobileThickness, minFloor);
+        mvPos.xy += perp * aSide * halfW;
+
+        vPointerHeat = exp(-distance(worldPos.xyz, uPointerWorld) * 1.45) * uPointerStrength;
+        vWave = pow(0.5 + 0.5 * sin(dot(worldPos.xyz, normalize(vec3(0.55, 0.35, 0.65))) * 1.6 - uTime * 1.05 + aSeed * 1.2), 2.8);
+
+        vec4 clipPos = projectionMatrix * mvPos;
+        if (uIsDataStream > 0.5) {
+          float ndcX = clipPos.x / max(clipPos.w, 0.001);
+          float ndcY = clipPos.y / max(clipPos.w, 0.001);
+          float deskMask = mix(0.06, 1.0, smoothstep(-0.62, 0.14, ndcX));
+          float portMask = mix(0.18, 1.0, smoothstep(-0.84, -0.24, ndcY) * smoothstep(0.88, 0.24, ndcY));
+          vTextMask = mix(deskMask, portMask, uIsPortraitMask);
+        } else {
+          vTextMask = 1.0;
+        }
+
+        gl_Position = clipPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uExposure;
+      uniform float uAlphaScale;
+      uniform float uIsMobile;
+      uniform float uReveal;
+
+      varying float vSide;
+      varying float vProgress;
+      varying float vSeed;
+      varying float vKind;
+      varying float vPointerHeat;
+      varying float vWave;
+      varying float vTextMask;
+
+      void main() {
+        float radial = exp(-vSide * vSide * 2.1);
+        float edgeAA = 1.0 - smoothstep(0.72, 1.0, abs(vSide));
+
+        vec3 emberAmber = vec3(0.92, 0.34, 0.02);
+        vec3 metallicGold = mix(vec3(1.04, 0.64, 0.12), vec3(1.12, 0.72, 0.18), uIsMobile);
+        vec3 champagne = vec3(1.22, 0.98, 0.56);
+        vec3 royalIvory = vec3(1.38, 1.24, 0.98);
+
+        float endDist = abs(vProgress - 0.5) * 2.0; // 1 near ends, 0 mid-span
+        float alphaEnv = 1.0;
+        vec3 col = metallicGold;
+        float speed = mix(0.24, 0.42, fract(vSeed * 3.17));
+        float phase = fract(vProgress - uTime * speed + vSeed * 7.3);
+        float impulse = pow(smoothstep(0.78, 0.97, phase), 2.6) * (1.0 - smoothstep(0.97, 1.0, phase));
+
+        if (vKind < 0.5) {
+          // Primary geodesic trunks: luminous glowing golden pathways + champagne junctions
+          col = mix(emberAmber, metallicGold, 0.48 + endDist * 0.50);
+          col = mix(col, champagne, smoothstep(0.58, 0.98, endDist) * 0.76 + vWave * 0.32);
+          col = mix(col, royalIvory, impulse * 0.95 + vPointerHeat * 0.52);
+          alphaEnv = 0.95 + 0.40 * endDist;
+        } else if (vKind < 1.5) {
+          // Secondary bifurcating branches: bright root (u=0) -> smooth transparent feather tip (u=1)
+          alphaEnv = (1.0 - smoothstep(0.45, 0.98, vProgress)) * 0.92;
+          col = mix(metallicGold, emberAmber, smoothstep(0.25, 0.85, vProgress));
+          col = mix(col, champagne, (1.0 - vProgress) * 0.44 + impulse * 0.72);
+        } else if (vKind < 2.5) {
+          // Cerebellar folia contours: symmetrical bell envelope
+          alphaEnv = pow(sin(clamp(vProgress, 0.0, 1.0) * 3.14159265), 0.70) * 0.98;
+          col = mix(emberAmber, metallicGold, 0.58 + impulse * 0.42);
+          col = mix(col, champagne, impulse * 0.70);
+        } else if (vKind < 3.5) {
+          // Brainstem helical cords: gentle entry at pons (0) + visible glowing taper down stem (1)
+          float topIn = smoothstep(0.0, 0.12, vProgress);
+          float botOut = 1.0 - smoothstep(0.62, 0.99, vProgress);
+          alphaEnv = topIn * botOut * 1.15;
+          col = mix(emberAmber, metallicGold, topIn * 0.72);
+          col = mix(col, champagne, impulse * 0.70);
+        } else {
+          // Background orbital data streams: continuous wispy golden light arcs + bright traveling energy packets
+          float streamBell = smoothstep(0.0, 0.18, vProgress) * (1.0 - smoothstep(0.82, 1.0, vProgress));
+          float streamPhase = fract(vProgress - uTime * (0.14 + vSeed * 0.10) + vSeed * 11.7);
+          float packet = pow(smoothstep(0.82, 0.98, streamPhase), 2.8) * (1.0 - smoothstep(0.98, 1.0, streamPhase));
+          alphaEnv = streamBell * (0.48 + packet * 1.55) * vTextMask;
+          col = mix(emberAmber * 0.95, champagne, packet * 0.95);
+          impulse = packet * 1.35;
+        }
+
+        float hdr = (1.08 + impulse * 1.65 + vWave * 0.42 + vPointerHeat * 0.95) * uExposure;
+        float alpha = radial * edgeAA * alphaEnv * (0.76 + impulse * 0.65) * uAlphaScale * uReveal;
+
+        gl_FragColor = vec4(col * hdr, clamp(alpha, 0.0, 0.95));
+      }
+    `,
+  }) as OpticalRibbonShader;
+}
+
+export type TertiaryMicrofiberShader = THREE.ShaderMaterial & {
+  uniforms: {
+    uTime: THREE.IUniform<number>;
+    uExposure: THREE.IUniform<number>;
+    uIsMobile: THREE.IUniform<number>;
+    uReveal: THREE.IUniform<number>;
+  };
+};
+
+/**
+ * Layer 2 — Tertiary Cortical Microfiber Silk Weave (hair-thin double-faded contours)
+ */
+export function createTertiaryMicrofiberMaterial(): TertiaryMicrofiberShader {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uExposure: { value: 1.0 },
+      uIsMobile: { value: 0.0 },
+      uReveal: { value: 1.0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute float aProgress;
+      attribute float aSeed;
+
+      varying float vProgress;
+      varying float vSeed;
+
+      void main() {
+        vProgress = aProgress;
+        vSeed = aSeed;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        mvPos.z += 0.015;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uExposure;
+      uniform float uIsMobile;
+      uniform float uReveal;
+
+      varying float vProgress;
+      varying float vSeed;
+
+      void main() {
+        float bell = pow(sin(clamp(vProgress, 0.0, 1.0) * 3.14159265), 1.15);
+        float shimmer = 0.72 + 0.28 * sin(uTime * 1.1 + vSeed * 19.0 + vProgress * 5.0);
+        vec3 amberSilk = mix(vec3(0.76, 0.26, 0.015), vec3(0.95, 0.44, 0.05), bell);
+        float alpha = bell * shimmer * mix(0.22, 0.30, uIsMobile) * uReveal;
+        gl_FragColor = vec4(amberSilk * uExposure * 0.85, clamp(alpha, 0.0, 0.60));
+      }
+    `,
+  }) as TertiaryMicrofiberShader;
+}
+
+export type InstancedSynapticHubShader = THREE.ShaderMaterial & {
+  uniforms: {
+    uTime: THREE.IUniform<number>;
+    uExposure: THREE.IUniform<number>;
+    uPointerWorld: THREE.IUniform<THREE.Vector3>;
+    uPointerStrength: THREE.IUniform<number>;
+    uIsMobile: THREE.IUniform<number>;
+    uReveal: THREE.IUniform<number>;
+  };
+};
+
+/**
+ * Layer 3 — Instanced Tiered Synaptic Hubs (1 draw call for all 47 hubs)
+ * Compact Royal Ivory pinhole cores, steep exponential amber haloes, and 6-spoke starburst diffraction.
+ */
+export function createInstancedSynapticHubMaterial(): InstancedSynapticHubShader {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uExposure: { value: 1.0 },
+      uPointerWorld: { value: new THREE.Vector3(0, 0, 1.5) },
+      uPointerStrength: { value: 0 },
+      uIsMobile: { value: 0.0 },
+      uReveal: { value: 1.0 },
+    },
+    vertexShader: /* glsl */ `
+      attribute vec3 aHubPos;
+      attribute float aTier;
+      attribute float aSeed;
+
+      uniform float uTime;
+      uniform vec3 uPointerWorld;
+      uniform float uPointerStrength;
+      uniform float uIsMobile;
+
+      varying vec2 vUv;
+      varying float vTier;
+      varying float vPulse;
+      varying float vPointerHeat;
+      varying float vSeed;
+
+      void main() {
+        vUv = uv;
+        vTier = aTier;
+        vSeed = aSeed;
+
+        // Independent staggered organic neural activation per hub
+        float wave = pow(0.5 + 0.5 * sin(uTime * mix(1.05, 1.75, aSeed) + aSeed * 18.85), 3.0);
+        vPulse = wave;
+
+        vec4 hubWorld = modelMatrix * vec4(aHubPos, 1.0);
+        vPointerHeat = exp(-distance(hubWorld.xyz, uPointerWorld) * 1.45) * uPointerStrength;
+
+        // Screen-aligned billboard quad around projected hub view center
+        vec4 mvCenter = viewMatrix * hubWorld;
+        mvCenter.z += 0.036;
+
+        // Tier scales matching Gate R2.1: 0=Minor, 1=Mid, 2=Hero
+        float baseRadius = aTier > 1.5 ? 0.165 : (aTier > 0.5 ? 0.105 : 0.068);
+        float radius = baseRadius * (0.90 + wave * 0.28 + vPointerHeat * 0.35) * mix(1.0, 1.18, uIsMobile);
+        mvCenter.xy += position.xy * radius;
+
+        gl_Position = projectionMatrix * mvCenter;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uExposure;
+      uniform float uIsMobile;
+      uniform float uReveal;
+
+      varying vec2 vUv;
+      varying float vTier;
+      varying float vPulse;
+      varying float vPointerHeat;
+      varying float vSeed;
+
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float dist = length(p);
+        if (dist > 1.0) discard;
+
+        // Pinhole bright core (strictly small radius, never oversized white sphere!)
+        float coreFalloff = vTier > 1.5 ? 16.0 : (vTier > 0.5 ? 18.0 : 20.0);
+        float pinhole = exp(-dist * dist * coreFalloff * 2.4);
+
+        // Steep exponential orange-amber radial halo
+        float halo = exp(-dist * 5.2) * (vTier > 1.5 ? 0.72 : (vTier > 0.5 ? 0.52 : 0.34));
+
+        // Subtle 6-spoke optical starburst diffraction strictly on Hero (2) and Mid (1) hubs
+        float angle = atan(p.y, p.x) + vSeed * 0.4 + 0.38;
+        float rays = pow(abs(cos(angle * 3.0)), 24.0) * exp(-dist * 3.8);
+        float starWeight = vTier > 1.5 ? 0.78 : (vTier > 0.5 ? 0.25 : 0.0);
+
+        float edgeAA = 1.0 - smoothstep(0.72, 1.0, dist);
+        float shape = (pinhole + halo + rays * starWeight) * edgeAA;
+
+        vec3 warmAmber = vec3(1.0, 0.38, 0.03);
+        vec3 champagne = vec3(1.08, 0.88, 0.48);
+        vec3 royalIvory = vec3(1.36, 1.24, 1.06);
+
+        vec3 col = mix(warmAmber, champagne, smoothstep(0.08, 0.65, pinhole + rays * starWeight * 0.5));
+        col = mix(col, royalIvory, clamp(pinhole * (0.72 + vPulse * 0.40 + vPointerHeat * 0.35), 0.0, 1.0));
+
+        float tierEnergy = vTier > 1.5 ? 1.55 : (vTier > 0.5 ? 1.05 : 0.68);
+        float hdr = (tierEnergy + vPulse * 0.85 + vPointerHeat * 0.95) * uExposure * (0.45 + 0.55 * uReveal);
+        float alpha = clamp(shape * (0.68 + vPulse * 0.32) * uReveal, 0.0, 0.95);
+
+        gl_FragColor = vec4(col * hdr, alpha);
+      }
+    `,
+  }) as InstancedSynapticHubShader;
+}
+
+export type ClusteredParticleShader = THREE.ShaderMaterial & {
   uniforms: {
     uTime: THREE.IUniform<number>;
     uPixelRatio: THREE.IUniform<number>;
     uBaseSize: THREE.IUniform<number>;
     uPointerWorld: THREE.IUniform<THREE.Vector3>;
     uPointerStrength: THREE.IUniform<number>;
-    uFocusPlaneZ: THREE.IUniform<number>;
-    uFocusRange: THREE.IUniform<number>;
     uExposure: THREE.IUniform<number>;
     uIsMobile: THREE.IUniform<number>;
     uReveal: THREE.IUniform<number>;
   };
 };
 
-export function createCorticalParticleMaterial(): CorticalParticleShader {
+/**
+ * Layer 4 & 5 — GPU-Driven Clustered Ember Micro-Particles
+ * Distributes fine gold, amber, champagne & rare ivory embers around primary fibers,
+ * hub convergence basins, gyral crests, corona radiata interior, and dissolving brainstem.
+ */
+export function createClusteredParticleMaterial(isInterior = false): ClusteredParticleShader {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    depthTest: !isInterior,
     blending: THREE.AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
-      uBaseSize: { value: 4.8 },
+      uBaseSize: { value: isInterior ? 8.6 : 7.6 },
       uPointerWorld: { value: new THREE.Vector3(0, 0, 1.5) },
       uPointerStrength: { value: 0 },
-      uFocusPlaneZ: { value: 0.25 },
-      uFocusRange: { value: 3.3 },
       uExposure: { value: 1.0 },
       uIsMobile: { value: 0.0 },
       uReveal: { value: 1.0 },
     },
     vertexShader: /* glsl */ `
-      attribute vec3 aNormal;
-      attribute float aSulc;
+      attribute float aSize;
       attribute float aSeed;
-      attribute float aLayer;
+      attribute float aIsStem;
 
       uniform float uTime;
       uniform float uPixelRatio;
       uniform float uBaseSize;
       uniform vec3 uPointerWorld;
       uniform float uPointerStrength;
-      uniform float uFocusPlaneZ;
-      uniform float uFocusRange;
-
-      varying float vSulc;
-      varying float vWave;
-      varying float vKeyLight;
-      varying float vPointerHeat;
-      varying float vRim;
-      varying float vDofSoftness;
-      varying float vDepthAlpha;
-
-      void main() {
-        vSulc = aSulc;
-
-        // Subtle organic cortical poise along normal (keeps particles slightly above occluder)
-        float breath = sin(uTime * 0.9 + aSeed * 15.7) * 0.005 + 0.015;
-        vec3 pos = position + aNormal * breath;
-
-        // Coordinated neural activity wave across hemispheres
-        float waveA = pow(0.5 + 0.5 * sin(dot(pos, normalize(vec3(0.65, 0.42, 0.63))) * 2.1 - uTime * 1.1), 3.0);
-        float waveB = pow(0.5 + 0.5 * sin(dot(pos, normalize(vec3(-0.5, 0.6, 0.62))) * 1.8 - uTime * 0.78 + 1.4), 3.0);
-        vWave = clamp(waveA * 0.75 + waveB * 0.45, 0.0, 1.0);
-
-        vec3 worldNormal = normalize(mat3(modelMatrix) * aNormal);
-        vec3 keyDir = normalize(vec3(0.52, 0.72, 0.58));
-        vKeyLight = clamp(dot(worldNormal, keyDir) * 0.5 + 0.5, 0.0, 1.0);
-
-        float distPointer = distance(pos, uPointerWorld);
-        vPointerHeat = exp(-distPointer * 1.85) * uPointerStrength;
-
-        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-        vec3 viewNormal = normalize(normalMatrix * aNormal);
-        vec3 viewDir = normalize(-mvPosition.xyz);
-
-        vRim = clamp(abs(dot(viewNormal, viewDir)), 0.0, 1.0);
-
-        float distFromCamera = -mvPosition.z;
-        float focalOffset = abs((mvPosition.z + uFocusPlaneZ) / max(uFocusRange, 0.5));
-        vDofSoftness = clamp(focalOffset, 0.0, 1.0);
-        vDepthAlpha = smoothstep(14.0, 2.2, distFromCamera);
-
-        float sizeBoost = 0.62 + aLayer * 0.45 + aSulc * 0.42 + vWave * 0.28 + vPointerHeat * 0.45;
-        gl_Position = projectionMatrix * mvPosition;
-        gl_PointSize = clamp((uBaseSize * sizeBoost * uPixelRatio) / max(-mvPosition.z, 1.4), 1.1, 6.8);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uExposure;
-      uniform float uIsMobile;
-      uniform float uReveal;
-
-      varying float vSulc;
-      varying float vWave;
-      varying float vKeyLight;
-      varying float vPointerHeat;
-      varying float vRim;
-      varying float vDofSoftness;
-      varying float vDepthAlpha;
-
-      void main() {
-        vec2 uv = gl_PointCoord - vec2(0.5);
-        float dist = length(uv);
-        if (dist > 0.5) discard;
-
-        float core = pow(1.0 - smoothstep(0.02, 0.36, dist), 2.0);
-        float halo = exp(-dist * mix(8.2, 4.6, max(vDofSoftness, uIsMobile * 0.72))) * mix(0.28, 0.46, uIsMobile);
-        float shape = core * 0.8 + halo;
-
-        vec3 crimsonRim = vec3(0.78, 0.10, 0.22);
-        vec3 metallicGold = mix(vec3(0.86, 0.56, 0.12), vec3(0.98, 0.66, 0.16), uIsMobile);
-        vec3 champagne = mix(vec3(1.12, 0.90, 0.50), vec3(1.15, 0.92, 0.52), uIsMobile);
-
-        vec3 baseColor = mix(crimsonRim, metallicGold, smoothstep(0.18, 0.72, vSulc * 0.75 + vKeyLight * 0.25));
-        baseColor = mix(baseColor, champagne, smoothstep(0.58, 1.0, vSulc * vKeyLight * 1.18 + vWave * 0.24));
-        baseColor += metallicGold * (vWave * 0.48);
-        baseColor += champagne * (vPointerHeat * 0.92);
-
-        // Damp grazing silhouette stacking (vRim holds front-facing cosine here) & carve dark sulcal grooves
-        float edgeDeStack = mix(0.14, 1.0, smoothstep(0.05, 0.52, vRim));
-        float gyriMask = mix(0.14, 1.0, smoothstep(0.24, 0.84, vSulc));
-        float edgeAA = 1.0 - smoothstep(0.36, 0.50, dist);
-        float hdr = (0.52 + vKeyLight * 0.36 + vSulc * 0.42 + vWave * 0.56 + vPointerHeat * 0.88) * uExposure * (0.45 + 0.55 * uReveal);
-        float alpha = shape * edgeAA * (0.08 + vSulc * 0.24 + vKeyLight * 0.14 + vWave * 0.22 + vPointerHeat * 0.30) * edgeDeStack * gyriMask * vDepthAlpha * uReveal;
-        alpha *= mix(1.0, 0.68, vDofSoftness);
-
-        gl_FragColor = vec4(baseColor * hdr, clamp(alpha, 0.0, 0.88));
-      }
-    `,
-  }) as CorticalParticleShader;
-}
-
-export type VolumetricCoreParticleShader = THREE.ShaderMaterial & {
-  uniforms: {
-    uTime: THREE.IUniform<number>;
-    uPixelRatio: THREE.IUniform<number>;
-    uExposure: THREE.IUniform<number>;
-    uReveal: THREE.IUniform<number>;
-    uIsMobile: THREE.IUniform<number>;
-  };
-};
-
-/**
- * Layer 2 — Volumetric Data Particles filling interior brain volume (rendered before depth-only shell).
- */
-export function createVolumetricCoreParticleMaterial(): VolumetricCoreParticleShader {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uPixelRatio: { value: 1 },
-      uExposure: { value: 1.0 },
-      uReveal: { value: 1.0 },
-      uIsMobile: { value: 0.0 },
-    },
-    vertexShader: /* glsl */ `
-      attribute float aDepthWeight;
-      attribute float aSeed;
-      attribute float aSize;
-
-      uniform float uTime;
-      uniform float uPixelRatio;
       uniform float uIsMobile;
 
+      varying float vSeed;
       varying float vWave;
-      varying float vDepthWeight;
+      varying float vPointerHeat;
       varying float vAlpha;
 
       void main() {
-        vDepthWeight = aDepthWeight;
+        vSeed = aSeed;
         vec3 pos = position;
-        pos.x += sin(uTime * 0.36 + aSeed * 19.0) * 0.022;
-        pos.y += cos(uTime * 0.32 + aSeed * 13.0) * 0.022;
-        pos.z += sin(uTime * 0.29 + aSeed * 17.0) * 0.022;
+        // Subtle GPU organic Brownian shimmer + downward stem mist drift
+        pos.x += sin(uTime * 0.55 + aSeed * 19.0) * 0.008;
+        pos.y += cos(uTime * 0.48 + aSeed * 13.0) * 0.008 - aIsStem * fract(uTime * 0.08 + aSeed) * 0.045;
+        pos.z += sin(uTime * 0.52 + aSeed * 17.0) * 0.008;
 
-        float w1 = pow(0.5 + 0.5 * sin(dot(pos, normalize(vec3(0.55, 0.48, 0.68))) * 2.2 - uTime * 0.95), 2.5);
-        float w2 = pow(0.5 + 0.5 * sin(length(pos) * 3.0 - uTime * 0.72 + aSeed * 3.14), 2.2);
-        vWave = clamp(w1 * 0.65 + w2 * 0.42, 0.0, 1.0);
+        vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+        vWave = pow(0.5 + 0.5 * sin(dot(worldPos.xyz, normalize(vec3(0.55, 0.35, 0.65))) * 1.55 - uTime * 1.05 + aSeed * 3.14), 2.6);
+        vPointerHeat = exp(-distance(worldPos.xyz, uPointerWorld) * 1.45) * uPointerStrength;
 
-        // Attenuate dense overlap near the exact core centroid so mobile/desktop centres stay airy and crisp
-        float radialSpread = smoothstep(0.08, 0.78, length(position));
-        float centerDamp = mix(0.36, 1.0, radialSpread);
+        vec4 mvPos = viewMatrix * worldPos;
+        ${isInterior ? "" : "mvPos.z += 0.016;"}
 
-        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-        float distFromCamera = -mvPosition.z;
-        vAlpha = smoothstep(14.5, 2.5, distFromCamera) * centerDamp * (mix(0.28, 0.34, uIsMobile) + aDepthWeight * 0.38 + vWave * 0.36);
+        float stemFade = aIsStem > 0.5 ? (1.0 - smoothstep(-1.15, -0.75, -pos.y)) : 1.0;
+        vAlpha = smoothstep(14.5, 2.2, -mvPos.z) * (0.58 + vWave * 0.42) * stemFade;
 
-        gl_Position = projectionMatrix * mvPosition;
-        float ptBase = mix(6.2, 8.2, uIsMobile);
-        gl_PointSize = clamp((ptBase * aSize * (0.76 + vWave * 0.42) * uPixelRatio) / max(-mvPosition.z, 1.4), 1.4, mix(8.0, 9.6, uIsMobile));
+        gl_Position = projectionMatrix * mvPos;
+        float ptSize = (uBaseSize * clamp(aSize, 0.55, 2.2) * (0.85 + vWave * 0.42 + vPointerHeat * 0.50) * uPixelRatio) / max(-mvPos.z, 1.4);
+        gl_PointSize = clamp(ptSize * mix(1.0, 1.28, uIsMobile), 1.7, mix(8.5, 10.0, uIsMobile));
       }
     `,
     fragmentShader: /* glsl */ `
       uniform float uExposure;
-      uniform float uReveal;
       uniform float uIsMobile;
+      uniform float uReveal;
 
+      varying float vSeed;
       varying float vWave;
-      varying float vDepthWeight;
+      varying float vPointerHeat;
       varying float vAlpha;
 
       void main() {
@@ -210,225 +619,23 @@ export function createVolumetricCoreParticleMaterial(): VolumetricCoreParticleSh
         if (d > 0.5) discard;
 
         float edgeAA = 1.0 - smoothstep(0.36, 0.50, d);
-        float core = exp(-d * 7.0);
-        float halo = exp(-d * mix(3.8, 3.1, uIsMobile)) * mix(0.32, 0.48, uIsMobile);
+        float core = exp(-d * 8.4);
+        float halo = exp(-d * 3.8) * 0.34;
 
-        vec3 crimson = vec3(0.72, 0.09, 0.20);
-        vec3 gold = mix(vec3(0.84, 0.54, 0.12), vec3(0.96, 0.64, 0.15), uIsMobile);
-        vec3 champagne = vec3(1.10, 0.88, 0.48);
+        vec3 emberAmber = vec3(0.88, 0.30, 0.015);
+        vec3 metallicGold = vec3(0.98, 0.58, 0.10);
+        vec3 champagne = vec3(1.10, 0.90, 0.56);
+        vec3 ivory = vec3(1.25, 1.15, 0.96);
 
-        vec3 col = mix(crimson, gold, 0.45 + vDepthWeight * 0.45);
-        col = mix(col, champagne, clamp(vWave * 0.62, 0.0, 1.0));
+        vec3 col = mix(emberAmber, metallicGold, smoothstep(0.25, 0.72, vSeed));
+        col = mix(col, champagne, smoothstep(0.76, 0.96, vSeed) + vWave * 0.25);
+        col = mix(col, ivory, smoothstep(0.95, 1.0, vSeed) * 0.65 + vPointerHeat * 0.55);
 
-        float hdr = (0.94 + vWave * 0.86) * uExposure * mix(1.0, 1.08, uIsMobile) * (0.45 + 0.55 * uReveal);
-        gl_FragColor = vec4(col * hdr, clamp((core + halo) * edgeAA * vAlpha * uReveal, 0.0, 0.88));
+        float hdr = (0.86 + vWave * 0.72 + vPointerHeat * 0.85) * uExposure * mix(1.0, 1.15, uIsMobile);
+        gl_FragColor = vec4(col * hdr, clamp((core + halo) * edgeAA * vAlpha * uReveal, 0.0, 0.90));
       }
     `,
-  }) as VolumetricCoreParticleShader;
-}
-
-export type SynapticHubShader = THREE.ShaderMaterial & {
-  uniforms: {
-    uTime: THREE.IUniform<number>;
-    uPixelRatio: THREE.IUniform<number>;
-    uBaseSize: THREE.IUniform<number>;
-    uPointerWorld: THREE.IUniform<THREE.Vector3>;
-    uPointerStrength: THREE.IUniform<number>;
-    uExposure: THREE.IUniform<number>;
-    uIsMobile: THREE.IUniform<number>;
-    uReveal: THREE.IUniform<number>;
-  };
-};
-
-export function createSynapticHubMaterial(): SynapticHubShader {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uPixelRatio: { value: 1 },
-      uBaseSize: { value: 17.5 },
-      uPointerWorld: { value: new THREE.Vector3(0, 0, 1.5) },
-      uPointerStrength: { value: 0 },
-      uExposure: { value: 1.0 },
-      uIsMobile: { value: 0.0 },
-      uReveal: { value: 1.0 },
-    },
-    vertexShader: /* glsl */ `
-      attribute vec3 aNormal;
-      attribute float aSeed;
-
-      uniform float uTime;
-      uniform float uPixelRatio;
-      uniform float uBaseSize;
-      uniform vec3 uPointerWorld;
-      uniform float uPointerStrength;
-
-      varying float vPulse;
-      varying float vPointerHeat;
-      varying float vDepthAlpha;
-
-      void main() {
-        float wave = pow(0.5 + 0.5 * sin(dot(position, normalize(vec3(0.6, 0.45, 0.65))) * 2.0 - uTime * 1.1 + aSeed * 1.5), 2.5);
-        vPulse = wave;
-        vPointerHeat = exp(-distance(position, uPointerWorld) * 1.7) * uPointerStrength;
-
-        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-        vDepthAlpha = smoothstep(13.5, 2.2, -mvPosition.z);
-
-        float sizeBoost = 0.80 + vPulse * 0.52 + vPointerHeat * 0.6;
-        gl_Position = projectionMatrix * mvPosition;
-        gl_PointSize = clamp((uBaseSize * sizeBoost * uPixelRatio) / max(-mvPosition.z, 1.4), 3.2, 22.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uExposure;
-      uniform float uIsMobile;
-      uniform float uReveal;
-
-      varying float vPulse;
-      varying float vPointerHeat;
-      varying float vDepthAlpha;
-
-      void main() {
-        vec2 uv = gl_PointCoord - vec2(0.5);
-        float dist = length(uv);
-        if (dist > 0.5) discard;
-
-        float edgeAA = 1.0 - smoothstep(0.38, 0.50, dist);
-        float core = exp(-dist * 11.2);
-        float halo = exp(-dist * mix(4.6, 3.6, uIsMobile)) * mix(0.36, 0.52, uIsMobile);
-        float star = exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 9.0) * 0.28 +
-                     exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 9.0) * 0.28;
-        float shape = (core + halo + star) * edgeAA;
-
-        vec3 metallicGold = mix(vec3(0.88, 0.60, 0.14), vec3(0.98, 0.68, 0.18), uIsMobile);
-        vec3 champagne = mix(vec3(1.12, 0.92, 0.56), vec3(1.14, 0.92, 0.54), uIsMobile);
-        vec3 ivory = vec3(1.28, 1.18, 1.04);
-        vec3 color = mix(metallicGold, champagne, clamp(vPulse * 0.78 + vPointerHeat, 0.0, 1.0));
-        color = mix(color, ivory, smoothstep(0.68, 1.0, vPulse + vPointerHeat * 0.5) * core * 0.78);
-
-        float hdr = (1.18 + vPulse * 1.15 + vPointerHeat * 1.15) * uExposure * (0.45 + 0.55 * uReveal);
-        float alpha = clamp(shape * (0.58 + vPulse * 0.40) * vDepthAlpha * uReveal, 0.0, 0.94);
-
-        gl_FragColor = vec4(color * hdr, alpha);
-      }
-    `,
-  }) as SynapticHubShader;
-}
-
-export type PathwayImpulseShader = THREE.ShaderMaterial & {
-  uniforms: {
-    uTime: THREE.IUniform<number>;
-    uPointerWorld: THREE.IUniform<THREE.Vector3>;
-    uPointerStrength: THREE.IUniform<number>;
-    uExposure: THREE.IUniform<number>;
-    uHierarchyScale: THREE.IUniform<number>;
-    uReveal: THREE.IUniform<number>;
-    uIsMobile: THREE.IUniform<number>;
-  };
-};
-
-export function createPathwayImpulseMaterial(
-  hierarchyScale: number,
-): PathwayImpulseShader {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uPointerWorld: { value: new THREE.Vector3(0, 0, 1.5) },
-      uPointerStrength: { value: 0 },
-      uExposure: { value: 1.0 },
-      uHierarchyScale: { value: hierarchyScale },
-      uReveal: { value: 1.0 },
-      uIsMobile: { value: 0.0 },
-    },
-    vertexShader: /* glsl */ `
-      attribute float aProgress;
-      attribute float aSeed;
-      attribute float aIsBridge;
-
-      uniform float uTime;
-      uniform vec3 uPointerWorld;
-      uniform float uPointerStrength;
-
-      varying float vProgress;
-      varying float vSeed;
-      varying float vBridge;
-      varying float vRegionWave;
-      varying float vPointerHeat;
-      varying float vFacing;
-      varying float vGrazing;
-
-      void main() {
-        vProgress = aProgress;
-        vSeed = aSeed;
-        vBridge = aIsBridge;
-        vRegionWave = pow(0.5 + 0.5 * sin(dot(position, normalize(vec3(0.65, 0.4, 0.64))) * 2.0 - uTime * 1.1), 2.6);
-        vPointerHeat = exp(-distance(position, uPointerWorld) * 1.65) * uPointerStrength;
-
-        // Subtle directional illumination + view-space grazing angle anti-stacking
-        vec3 nApprox = normalize(position + vec3(0.0001));
-        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-        vec3 viewN = normalize(normalMatrix * nApprox);
-        vec3 viewD = normalize(-mvPos.xyz);
-        vGrazing = abs(dot(viewN, viewD));
-        vFacing = clamp(dot(normalize(mat3(modelMatrix) * nApprox), normalize(vec3(0.45, 0.65, 0.6))) * 0.5 + 0.5, 0.0, 1.0);
-
-        gl_Position = projectionMatrix * mvPos;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uTime;
-      uniform float uExposure;
-      uniform float uHierarchyScale;
-      uniform float uReveal;
-      uniform float uIsMobile;
-
-      varying float vProgress;
-      varying float vSeed;
-      varying float vBridge;
-      varying float vRegionWave;
-      varying float vPointerHeat;
-      varying float vFacing;
-      varying float vGrazing;
-
-      void main() {
-        // Coordinated 1.8s-3.6s slow, composed impulse cycles per pathway
-        float isTrunk = step(1.5, vBridge);
-        float speed = mix(0.24, 0.44, fract(vSeed * 1.7 + vBridge * 0.25));
-        float phase = fract(vProgress - uTime * speed + vSeed * 5.0);
-
-        float impulseHead = pow(smoothstep(0.78, 0.98, phase), 2.5) * (1.0 - smoothstep(0.98, 1.0, phase));
-        float impulseWake = smoothstep(0.56, 0.88, phase) * (1.0 - smoothstep(0.92, 1.0, phase));
-
-        // 3D depth contrast: shaded valleys hold deep bronze-crimson, facing folds shine metallic gold
-        vec3 crimsonShadow = vec3(0.44, 0.06, 0.12);
-        vec3 fineGold = mix(vec3(0.84, 0.53, 0.10), vec3(0.96, 0.64, 0.14), uIsMobile);
-        vec3 champagneHighlight = mix(vec3(1.08, 0.86, 0.46), vec3(1.12, 0.88, 0.46), uIsMobile);
-        vec3 ivoryPeak = vec3(1.26, 1.14, 0.96);
-
-        float facingContrast = pow(vFacing, 1.35);
-        vec3 color = mix(crimsonShadow, fineGold, 0.36 + facingContrast * 0.64);
-        color = mix(color, champagneHighlight, clamp(isTrunk * 0.32 + vRegionWave * 0.44 + impulseWake * 0.52 + vPointerHeat * 0.65, 0.0, 1.0));
-        color = mix(color, ivoryPeak, clamp(impulseHead * 1.10 + pow(vRegionWave, 2.2) * 0.32 + vPointerHeat * 0.45, 0.0, 1.0));
-        if (vBridge > 0.5 && vBridge < 1.5) {
-          color = mix(color, champagneHighlight, 0.22);
-        }
-
-        float trunkBoost = mix(1.0, 1.32, isTrunk);
-        float edgeDamp = mix(0.24, 1.0, smoothstep(0.06, 0.52, vGrazing));
-        float baseAlpha = (mix(0.14, 0.22, clamp(vBridge, 0.0, 1.0)) + facingContrast * 0.16 + vRegionWave * 0.15 + vPointerHeat * 0.26) * uHierarchyScale * trunkBoost * edgeDamp;
-        float alpha = (baseAlpha + impulseHead * 0.78 * uHierarchyScale * trunkBoost * mix(0.45, 1.0, edgeDamp)) * uReveal;
-        float hdr = (0.72 + facingContrast * 0.34 + vRegionWave * 0.40 + impulseHead * 1.75 + vPointerHeat * 0.98 + isTrunk * 0.18) * uExposure * (0.45 + 0.55 * uReveal);
-
-        gl_FragColor = vec4(color * hdr, clamp(alpha, 0.0, 0.94));
-      }
-    `,
-  }) as PathwayImpulseShader;
+  }) as ClusteredParticleShader;
 }
 
 export type FlowingCurrentParticleShader = THREE.ShaderMaterial & {
@@ -445,6 +652,7 @@ export function createFlowingCurrentParticleMaterial(): FlowingCurrentParticleSh
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    depthTest: false,
     blending: THREE.AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },
@@ -468,28 +676,26 @@ export function createFlowingCurrentParticleMaterial(): FlowingCurrentParticleSh
       varying float vPulse;
 
       void main() {
-        float cycle = fract(aProgress + uTime * aSpeed * 0.34);
-        float drift = sin(cycle * 3.14159265) * 0.068;
-        vec3 pos = position + aTangent * ((cycle - aProgress) * 0.48 + drift);
+        float cycle = fract(aProgress + uTime * aSpeed * 0.30);
+        vec3 pos = position + aTangent * ((cycle - aProgress) * 0.38);
 
         float endFade = smoothstep(0.0, 0.16, aProgress) * (1.0 - smoothstep(0.84, 1.0, aProgress));
-        float packet = pow(0.5 + 0.5 * sin((aProgress - uTime * aSpeed * 1.05 + aSeed * 6.283) * 6.283), 3.6);
+        float packet = pow(0.5 + 0.5 * sin((aProgress - uTime * aSpeed * 0.95 + aSeed * 11.7) * 6.283), 4.0);
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         vec4 clipPos = projectionMatrix * mvPosition;
         float ndcX = clipPos.x / max(clipPos.w, 0.001);
         float ndcY = clipPos.y / max(clipPos.w, 0.001);
 
-        // Strong spatial attenuation over left text/CTA column (desktop) & top/bottom poster bands (mobile)
-        float desktopMask = mix(0.10, 1.0, smoothstep(-0.68, 0.08, ndcX));
+        float desktopMask = mix(0.06, 1.0, smoothstep(-0.62, 0.14, ndcX));
         float portraitMask = mix(0.18, 1.0, smoothstep(-0.84, -0.24, ndcY) * smoothstep(0.88, 0.24, ndcY));
         float textMask = mix(desktopMask, portraitMask, uIsPortraitMask);
 
         vPulse = packet;
-        vAlpha = endFade * (0.20 + packet * 0.96) * textMask;
+        vAlpha = endFade * (0.14 + packet * 0.95) * textMask;
 
         gl_Position = clipPos;
-        gl_PointSize = clamp((12.5 * aSize * (0.64 + packet * 0.85) * uPixelRatio) / max(-mvPosition.z, 1.4), 2.0, 11.8);
+        gl_PointSize = clamp((10.5 * clamp(aSize, 0.6, 1.8) * (0.58 + packet * 0.85) * uPixelRatio) / max(-mvPosition.z, 1.4), 1.8, 10.5);
       }
     `,
     fragmentShader: /* glsl */ `
@@ -504,94 +710,16 @@ export function createFlowingCurrentParticleMaterial(): FlowingCurrentParticleSh
         if (d > 0.5) discard;
 
         float edgeAA = 1.0 - smoothstep(0.36, 0.50, d);
-        float core = exp(-d * 6.8);
-        float halo = exp(-d * 3.4) * 0.32;
-        vec3 gold = mix(vec3(0.86, 0.56, 0.12), vec3(0.96, 0.64, 0.15), uIsMobile);
-        vec3 ivory = vec3(1.24, 1.12, 0.92);
+        float core = exp(-d * 7.0);
+        float halo = exp(-d * 3.4) * 0.34;
+        vec3 gold = mix(vec3(0.92, 0.56, 0.10), vec3(1.00, 0.64, 0.14), uIsMobile);
+        vec3 ivory = vec3(1.28, 1.15, 0.92);
         vec3 col = mix(gold, ivory, smoothstep(0.35, 1.0, vPulse));
 
-        gl_FragColor = vec4(col * (0.95 + vPulse * 1.15) * uExposure, clamp((core + halo) * edgeAA * vAlpha, 0.0, 0.92));
+        gl_FragColor = vec4(col * (0.95 + vPulse * 1.25) * uExposure, clamp((core + halo) * edgeAA * vAlpha, 0.0, 0.90));
       }
     `,
   }) as FlowingCurrentParticleShader;
-}
-
-export type FlowingCurrentThreadShader = THREE.ShaderMaterial & {
-  uniforms: {
-    uTime: THREE.IUniform<number>;
-    uExposure: THREE.IUniform<number>;
-    uIsMobile: THREE.IUniform<number>;
-    uIsPortraitMask: THREE.IUniform<number>;
-  };
-};
-
-export function createFlowingCurrentThreadMaterial(): FlowingCurrentThreadShader {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uExposure: { value: 1.0 },
-      uIsMobile: { value: 0.0 },
-      uIsPortraitMask: { value: 0.0 },
-    },
-    vertexShader: /* glsl */ `
-      attribute float aProgress;
-      attribute float aSeed;
-      attribute float aWeight;
-
-      uniform float uIsPortraitMask;
-
-      varying float vProgress;
-      varying float vSeed;
-      varying float vWeight;
-      varying float vTextMask;
-
-      void main() {
-        vProgress = aProgress;
-        vSeed = aSeed;
-        vWeight = aWeight;
-        vec4 clipPos = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        float ndcX = clipPos.x / max(clipPos.w, 0.001);
-        float ndcY = clipPos.y / max(clipPos.w, 0.001);
-        float desktopMask = mix(0.11, 1.0, smoothstep(-0.72, 0.10, ndcX));
-        float portraitMask = mix(0.18, 1.0, smoothstep(-0.84, -0.24, ndcY) * smoothstep(0.88, 0.24, ndcY));
-        vTextMask = mix(desktopMask, portraitMask, uIsPortraitMask);
-        gl_Position = clipPos;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uTime;
-      uniform float uExposure;
-      uniform float uIsMobile;
-
-      varying float vProgress;
-      varying float vSeed;
-      varying float vWeight;
-      varying float vTextMask;
-
-      void main() {
-        float endFade = smoothstep(0.0, 0.14, vProgress) * (1.0 - smoothstep(0.84, 1.0, vProgress));
-        float phase = fract(vProgress - uTime * (0.15 + vSeed * 0.12) + vSeed * 3.1);
-        float pulse = pow(smoothstep(0.74, 0.97, phase), 2.8) * (1.0 - smoothstep(0.97, 1.0, phase));
-
-        // Clear primary/secondary ribbon hierarchy: vWeight >= 0.78 primary streams vs subtle filigree secondary strands
-        float isPrimary = smoothstep(0.68, 0.96, vWeight);
-        float tierWeight = mix(0.26, 1.0, isPrimary);
-
-        vec3 crimson = vec3(0.56, 0.07, 0.16);
-        vec3 gold = mix(vec3(0.88, 0.58, 0.14), vec3(0.98, 0.66, 0.16), uIsMobile);
-        vec3 ivory = vec3(1.26, 1.12, 0.88);
-
-        vec3 col = mix(crimson, gold, 0.48 + isPrimary * 0.45);
-        col = mix(col, ivory, pulse * (0.68 + isPrimary * 0.32));
-
-        float alpha = endFade * (0.068 + pulse * 0.42) * tierWeight * vTextMask;
-        gl_FragColor = vec4(col * (0.86 + pulse * 1.62) * uExposure, clamp(alpha, 0.0, 0.78));
-      }
-    `,
-  }) as FlowingCurrentThreadShader;
 }
 
 export type DeepAtmosphereShader = THREE.ShaderMaterial & {
@@ -606,7 +734,7 @@ export type DeepAtmosphereShader = THREE.ShaderMaterial & {
 };
 
 /**
- * Layer 6 — Full-Screen Evolving Deep Crimson, Burgundy & Obsidian Atmosphere (~30s cycle).
+ * Layer 6 — Full-Viewport Deep Crimson, Burgundy & Obsidian Atmospheric Backdrop
  */
 export function createDeepAtmosphereMaterial(): DeepAtmosphereShader {
   return new THREE.ShaderMaterial({
@@ -615,7 +743,7 @@ export function createDeepAtmosphereMaterial(): DeepAtmosphereShader {
     uniforms: {
       uTime: { value: 0 },
       uAspect: { value: 1.77 },
-      uBrainScreenUv: { value: new THREE.Vector2(0.7, 0.5) },
+      uBrainScreenUv: { value: new THREE.Vector2(0.68, 0.5) },
       uPointerNdc: { value: new THREE.Vector2(0, 0) },
       uIsMobile: { value: 0.0 },
       uIsPortraitMask: { value: 0.0 },
@@ -647,11 +775,11 @@ export function createDeepAtmosphereMaterial(): DeepAtmosphereShader {
         vec2 i = floor(p);
         vec2 f = fract(p);
         vec2 u = f * f * (3.0 - 2.0 * f);
-        float a = hash21(i);
-        float b = hash21(i + vec2(1.0, 0.0));
-        float c = hash21(i + vec2(0.0, 1.0));
-        float d = hash21(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
       }
 
       float fbm(vec2 p) {
@@ -670,71 +798,39 @@ export function createDeepAtmosphereMaterial(): DeepAtmosphereShader {
         vec2 aspectUv = vec2((uv.x - 0.5) * uAspect, uv.y - 0.5);
         vec2 brainAspect = vec2((uBrainScreenUv.x - 0.5) * uAspect, uBrainScreenUv.y - 0.5);
 
-        // Slow evolving deep atmospheric drift across the entire screen
-        float n1 = fbm(aspectUv * 1.45 + vec2(uTime * 0.018, -uTime * 0.012));
-        float n2 = fbm(aspectUv * 2.6 - vec2(uTime * 0.014, uTime * 0.016) + n1 * 0.65);
+        float n1 = fbm(aspectUv * 1.4 + vec2(uTime * 0.016, -uTime * 0.011));
+        float n2 = fbm(aspectUv * 2.5 - vec2(uTime * 0.012, uTime * 0.015) + n1 * 0.65);
 
         float distBrain = length(aspectUv - brainAspect);
-        float brainAura = exp(-distBrain * distBrain * mix(2.4, 1.95, uIsMobile));
-        float outerScatter = exp(-distBrain * 1.15) * (0.45 + 0.55 * n2);
+        float brainAura = exp(-distBrain * distBrain * mix(2.2, 1.85, uIsMobile));
+        float outerScatter = exp(-distBrain * 1.1) * (0.45 + 0.55 * n2);
 
-        // Subtle pointer atmospheric warmth
         vec2 ptrUv = uPointerNdc * 0.5 + 0.5;
         float ptrDist = length(aspectUv - vec2((ptrUv.x - 0.5) * uAspect, ptrUv.y - 0.5));
-        float ptrGlow = exp(-ptrDist * ptrDist * 4.5) * 0.14;
+        float ptrGlow = exp(-ptrDist * ptrDist * 4.5) * 0.12;
 
-        // Desktop & landscape: keep left typography zone deeper obsidian; Portrait: symmetrical middle glow
-        float desktopDim = mix(0.28, 1.0, smoothstep(0.14, 0.62, uv.x));
+        float desktopDim = mix(0.18, 1.0, smoothstep(0.18, 0.62, uv.x));
         float mobileBand = smoothstep(0.0, 0.26, uv.y) * smoothstep(1.0, 0.72, uv.y);
-        float portraitDim = mix(0.48, 1.0, mobileBand);
+        float portraitDim = mix(0.42, 1.0, mobileBand);
         float textDim = mix(desktopDim, portraitDim, uIsPortraitMask);
 
-        vec3 obsidian = vec3(0.0032, 0.0015, 0.0019);
-        vec3 deepBurgundy = vec3(0.0110, 0.0022, 0.0048);
-        vec3 imperialCrimson = vec3(0.062, 0.0046, 0.0145);
-        vec3 warmGoldHint = vec3(0.028, 0.013, 0.003);
+        vec3 obsidian = vec3(0.0018, 0.0007, 0.0010);
+        vec3 deepBurgundy = vec3(0.0048, 0.0008, 0.0018);
+        vec3 imperialCrimson = vec3(0.036, 0.0022, 0.0072);
+        vec3 warmAmberHint = vec3(0.014, 0.0045, 0.0012);
 
         vec3 color = obsidian;
-        color += deepBurgundy * (0.42 + n1 * 0.90) * (0.36 + 0.64 * textDim);
-        color += imperialCrimson * (brainAura * mix(1.05, 2.05, uIsMobile) + outerScatter * mix(0.32, 0.64, uIsMobile) * textDim + ptrGlow);
-        color += warmGoldHint * pow(brainAura, 2.2) * mix(0.42, 1.05, uIsMobile);
+        color += deepBurgundy * (0.35 + n1 * 0.75) * (0.30 + 0.70 * textDim);
+        color += imperialCrimson * (brainAura * mix(1.05, 1.75, uIsMobile) + outerScatter * mix(0.22, 0.45, uIsMobile) * textDim + ptrGlow);
+        color += warmAmberHint * pow(brainAura, 2.5) * mix(0.35, 0.75, uIsMobile);
 
-        // Gentle edge vignette keeping corners rich Obsidian
-        float edgeVignette = smoothstep(1.45, 0.25, length((uv - 0.5) * vec2(1.15, 1.2)));
-        color = mix(obsidian, color, 0.38 + 0.62 * edgeVignette);
+        float edgeVignette = smoothstep(1.38, 0.20, length((uv - 0.5) * vec2(1.18, 1.22)));
+        color = mix(obsidian, color, 0.26 + 0.74 * edgeVignette);
 
         gl_FragColor = vec4(color, 1.0);
       }
     `,
   }) as DeepAtmosphereShader;
-}
-
-/**
- * Pure depth-only cortical occluder (ZERO visible biological tissue).
- * Writes strictly to depth buffer (colorWrite: false) so front-hemisphere optical
- * filaments cleanly occlude rear tangles while interior volumetric data particles glow through.
- */
-export function createCorticalShellMaterial(): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    colorWrite: false,
-    transparent: false,
-    depthWrite: true,
-    polygonOffset: true,
-    polygonOffsetFactor: 4,
-    polygonOffsetUnits: 4,
-    side: THREE.FrontSide,
-    uniforms: {},
-    vertexShader: /* glsl */ `
-      void main() {
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      void main() {
-        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-      }
-    `,
-  });
 }
 
 export type CrimsonAuraShader = THREE.ShaderMaterial & {
@@ -766,15 +862,15 @@ export function createCrimsonAuraMaterial(): CrimsonAuraShader {
         float r = length(p);
         if (r > 1.0) discard;
 
-        float falloff = pow(1.0 - r, mix(2.45, 2.0, uIsMobile));
-        vec3 deepCrimson = vec3(0.24, 0.022, 0.058) * mix(1.0, 1.65, uIsMobile);
-        vec3 warmBurgundy = vec3(0.10, 0.012, 0.028) * mix(1.0, 1.5, uIsMobile);
-        vec3 goldHint = vec3(0.18, 0.095, 0.024) * mix(1.0, 1.75, uIsMobile);
+        float falloff = pow(1.0 - r, mix(2.5, 2.0, uIsMobile));
+        vec3 deepCrimson = vec3(0.22, 0.018, 0.048) * mix(1.0, 1.55, uIsMobile);
+        vec3 warmBurgundy = vec3(0.09, 0.010, 0.024) * mix(1.0, 1.4, uIsMobile);
+        vec3 amberHint = vec3(0.14, 0.055, 0.012) * mix(1.0, 1.6, uIsMobile);
 
         vec3 col = mix(warmBurgundy, deepCrimson, smoothstep(0.15, 0.65, 1.0 - r));
-        col += goldHint * pow(max(0.0, 1.0 - r * 1.55), 2.4);
+        col += amberHint * pow(max(0.0, 1.0 - r * 1.55), 2.4);
 
-        gl_FragColor = vec4(col, falloff * mix(0.44, 0.72, uIsMobile));
+        gl_FragColor = vec4(col, falloff * mix(0.42, 0.68, uIsMobile));
       }
     `,
   }) as CrimsonAuraShader;
@@ -832,8 +928,8 @@ export function createAtmosphericDustMaterial(
 
         vec3 pos = position;
         pos.x *= uSpreadX;
-        pos.y += sin(uTime * 0.20 + aSeed * 12.0) * 0.18;
-        pos.x += cos(uTime * 0.15 + aSeed * 9.0) * 0.14;
+        pos.y += sin(uTime * 0.20 + aSeed * 12.0) * 0.16;
+        pos.x += cos(uTime * 0.15 + aSeed * 9.0) * 0.12;
         pos.xy += uParallax * aDepth;
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
@@ -842,15 +938,14 @@ export function createAtmosphericDustMaterial(
         float ndcX = clipPos.x / max(clipPos.w, 0.001);
         float ndcY = clipPos.y / max(clipPos.w, 0.001);
 
-        // Desktop & landscape: keep left typography readable; Portrait: protect upper branding & lower event info symmetrically
-        float desktopMask = mix(0.22, 1.0, smoothstep(-0.7, 0.1, ndcX));
-        float mobileMask = mix(0.28, 1.0, smoothstep(-0.84, -0.24, ndcY) * smoothstep(0.88, 0.24, ndcY));
+        float desktopMask = mix(0.14, 1.0, smoothstep(-0.68, 0.12, ndcX));
+        float mobileMask = mix(0.24, 1.0, smoothstep(-0.84, -0.24, ndcY) * smoothstep(0.88, 0.24, ndcY));
         float textMask = mix(desktopMask, mobileMask, uIsPortraitMask);
-        vAlpha = smoothstep(18.5, 3.0, dist) * 0.42 * textMask * uAlphaScale;
+        vAlpha = smoothstep(18.5, 3.0, dist) * 0.36 * textMask * uAlphaScale;
 
         gl_Position = clipPos;
-        float basePt = mix(8.5, 16.0, uBokehSoftness);
-        gl_PointSize = clamp((basePt * (0.45 + aSeed * 0.85) * uPixelRatio) / max(dist, 1.2), 1.0, 14.0);
+        float basePt = mix(7.5, 14.5, uBokehSoftness);
+        gl_PointSize = clamp((basePt * (0.45 + aSeed * 0.85) * uPixelRatio) / max(dist, 1.2), 1.0, 13.0);
       }
     `,
     fragmentShader: /* glsl */ `
@@ -861,8 +956,8 @@ export function createAtmosphericDustMaterial(
       void main() {
         float d = length(gl_PointCoord - vec2(0.5));
         if (d > 0.5) discard;
-        float glow = exp(-d * mix(6.8, 3.8, vBokeh));
-        vec3 gold = vec3(0.90, 0.74, 0.28);
+        float glow = exp(-d * mix(6.8, 3.6, vBokeh));
+        vec3 gold = vec3(0.95, 0.58, 0.14);
         vec3 crimson = vec3(0.76, 0.14, 0.26);
         vec3 col = mix(gold, crimson, vTint);
         gl_FragColor = vec4(col, glow * vAlpha);

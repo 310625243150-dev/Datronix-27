@@ -1,0 +1,90 @@
+{
+  "elapsedSeconds": 114.96,
+  "lods": {
+    "brain-high.glb": {
+      "vertices": 14010,
+      "triangles": 28000,
+      "bytes": 251596
+    },
+    "brain-balanced.glb": {
+      "vertices": 10510,
+      "triangles": 21000,
+      "bytes": 196040
+    },
+    "brain-mobile.glb": {
+      "vertices": 7510,
+      "triangles": 15000,
+      "bytes": 147300
+    }
+  },
+  "rawBakedPngs": {
+    "normalBytes": 4392822,
+    "curvatureBytes": 840378,
+    "aoBytes": 491537,
+    "thicknessBytes": 713403
+  },
+  "networkMeta": {
+    "version": "3.0.0-r3",
+    "seed": 27022027,
+    "heroCameraAlign": {
+      "threeCameraPos": [
+        5.15,
+        0.36,
+        2.14
+      ],
+      "targetYawRad": -1.177,
+      "targetPitchRad": 0.065
+    },
+    "totalBytes": 1934560,
+    "sections": {
+      "primarySegments": {
+        "byteOffset": 0,
+        "byteLength": 113904,
+        "count": 2373,
+        "stride": 12
+      },
+      "branchSegments": {
+        "byteOffset": 113904,
+        "byteLength": 531792,
+        "count": 11079,
+        "stride": 12
+      },
+      "cerebStemSegments": {
+        "byteOffset": 645696,
+        "byteLength": 268608,
+        "count": 5596,
+        "stride": 12
+      },
+      "tertiarySegments": {
+        "byteOffset": 914304,
+        "byteLength": 475200,
+        "count": 13200,
+        "stride": 9
+      },
+      "streamSegments": {
+        "byteOffset": 1389504,
+        "byteLength": 30624,
+        "count": 638,
+        "stride": 12
+      },
+      "streamPackets": {
+        "byteOffset": 1420128,
+        "byteLength": 26400,
+        "count": 660,
+        "stride": 10
+      },
+      "hubs": {
+        "byteOffset": 1446528,
+        "byteLength": 1504,
+        "count": 47,
+        "stride": 8
+      },
+      "particles": {
+        "byteOffset": 1448032,
+        "byteLength": 486528,
+        "count": 20272,
+        "stride": 6
+      }
+    }
+  }
+}

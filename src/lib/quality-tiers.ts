@@ -3,14 +3,17 @@ export type RenderQualityTier = "high" | "balanced" | "mobile" | "fallback";
 export interface QualityTierProfile {
   tier: RenderQualityTier;
   label: string;
+  glbUrl: string;
   dpr: [number, number];
   maxDpr: number;
   pixelBudget: number;
-  particleStride: number;
-  interiorParticleRatio: number;
+  particleCount: number;
+  interiorParticleCount: number;
   hubRatio: number;
   primaryPathwayRatio: number;
   secondaryPathwayRatio: number;
+  cerebStemRatio: number;
+  tertiaryRatio: number;
   currentParticleRatio: number;
   dustCount: number;
   enableBloom: boolean;
@@ -21,62 +24,74 @@ export const QUALITY_PROFILES: Record<RenderQualityTier, QualityTierProfile> = {
   high: {
     tier: "high",
     label: "High Quality",
+    glbUrl: "/assets/brain/brain-high.glb",
     dpr: [0.55, 1.6],
     maxDpr: 1.6,
-    pixelBudget: 5_000_000, // 4M-6M framebuffer pixel budget
-    particleStride: 2,
-    interiorParticleRatio: 1.0,
-    hubRatio: 1,
-    primaryPathwayRatio: 1,
-    secondaryPathwayRatio: 1,
-    currentParticleRatio: 1,
-    dustCount: 620,
+    pixelBudget: 5_000_000,
+    particleCount: 16_000,
+    interiorParticleCount: 1_500,
+    hubRatio: 1.0,
+    primaryPathwayRatio: 1.0,
+    secondaryPathwayRatio: 1.0,
+    cerebStemRatio: 1.0,
+    tertiaryRatio: 0.75,
+    currentParticleRatio: 1.0,
+    dustCount: 420,
     enableBloom: true,
     enableCorticalShell: true,
   },
   balanced: {
     tier: "balanced",
     label: "Balanced Quality",
+    glbUrl: "/assets/brain/brain-balanced.glb",
     dpr: [0.55, 1.3],
     maxDpr: 1.3,
-    pixelBudget: 2_500_000, // 2M-3M framebuffer pixel budget
-    particleStride: 3,
-    interiorParticleRatio: 0.75,
-    hubRatio: 0.92,
-    primaryPathwayRatio: 1,
-    secondaryPathwayRatio: 0.55,
+    pixelBudget: 2_500_000,
+    particleCount: 10_500,
+    interiorParticleCount: 1_000,
+    hubRatio: 1.0,
+    primaryPathwayRatio: 1.0,
+    secondaryPathwayRatio: 0.65,
+    cerebStemRatio: 0.72,
+    tertiaryRatio: 0.40,
     currentParticleRatio: 0.85,
-    dustCount: 380,
+    dustCount: 280,
     enableBloom: false,
     enableCorticalShell: true,
   },
   mobile: {
     tier: "mobile",
     label: "Mobile Quality",
+    glbUrl: "/assets/brain/brain-mobile.glb",
     dpr: [0.7, 1.85],
     maxDpr: 1.85,
-    pixelBudget: 1_150_000, // 0.8M-1.5M framebuffer pixel budget (sharp filaments inside 1.15M ceiling)
-    particleStride: 3,
-    interiorParticleRatio: 0.72,
-    hubRatio: 0.92,
-    primaryPathwayRatio: 1,
-    secondaryPathwayRatio: 0.65,
-    currentParticleRatio: 0.85,
-    dustCount: 220,
+    pixelBudget: 1_150_000,
+    particleCount: 6_500,
+    interiorParticleCount: 650,
+    hubRatio: 1.0,
+    primaryPathwayRatio: 1.0,
+    secondaryPathwayRatio: 0.50,
+    cerebStemRatio: 0.60,
+    tertiaryRatio: 0.25,
+    currentParticleRatio: 0.80,
+    dustCount: 180,
     enableBloom: false,
     enableCorticalShell: true,
   },
   fallback: {
     tier: "fallback",
     label: "Static Architectural Mode",
+    glbUrl: "/assets/brain/brain-mobile.glb",
     dpr: [1, 1],
     maxDpr: 1,
     pixelBudget: 1_000_000,
-    particleStride: 4,
-    interiorParticleRatio: 0,
+    particleCount: 0,
+    interiorParticleCount: 0,
     hubRatio: 0,
     primaryPathwayRatio: 0,
     secondaryPathwayRatio: 0,
+    cerebStemRatio: 0,
+    tertiaryRatio: 0,
     currentParticleRatio: 0,
     dustCount: 0,
     enableBloom: false,
