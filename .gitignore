@@ -40,9 +40,11 @@ yarn-error.log*
 __pycache__/
 optix7cache.db
 
-# Gate B1 large local-only rendered media (scripts, docs, and manifests remain tracked)
+# Gate B1 & B1.1 large local-only rendered media (scripts, docs, and manifests remain tracked)
 /reviews/awakening/gate-b1/*.mp4
 /reviews/awakening/gate-b1/*.wav
+/reviews/awakening/gate-b1-1/*.mp4
+/reviews/awakening/gate-b1-1/*.wav
 
 # typescript
 *.tsbuildinfo

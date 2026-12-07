@@ -1,0 +1,530 @@
+{
+  "manifestVersion": "1.1.0-awakening-gate-b1-1",
+  "approvedHeroBaselineCommit": "02a1fc8",
+  "stableReleaseTag": "v0.2.0-hero-stable",
+  "sourceAssets": {
+    "masterBlend": "cinematic/.renders/anatomical_brain_r2_1_lookdev.blend",
+    "awakeningDesktopBlend": "cinematic/.renders/awakening/gate-b1/awakening_gate_b1_desktop.blend",
+    "awakeningMobileBlend": "cinematic/.renders/awakening/gate-b1/awakening_gate_b1_mobile.blend",
+    "webglGlbLods": [
+      "public/assets/brain/brain-high.glb",
+      "public/assets/brain/brain-balanced.glb",
+      "public/assets/brain/brain-mobile.glb"
+    ],
+    "webglNetworkBinary": "public/assets/brain/neural-network-r3.bin"
+  },
+  "coordinateConversion": {
+    "blenderToThree": "three = (bl.x, bl.z, -bl.y)",
+    "threeToBlender": "bl = (three.x, -three.z, three.y)",
+    "sceneScale": 1.0
+  },
+  "projection": {
+    "type": "PERSPECTIVE",
+    "verticalFovDeg": 42.0,
+    "blenderSensorFit": "VERTICAL",
+    "blenderSensorHeightMm": 24.0,
+    "blenderFinalFocalLengthMm": 31.261
+  },
+  "desktopFinalTransform": {
+    "resolutionRef": [
+      1920,
+      1080
+    ],
+    "blenderCameraPos": [
+      2.5632,
+      -2.0361,
+      -0.1993
+    ],
+    "blenderCameraTarget": [
+      -0.3465,
+      -0.8283,
+      -0.1449
+    ],
+    "blenderCameraEulerDeg": [
+      90.99,
+      -2.38,
+      67.42
+    ],
+    "threeCameraPos": [
+      0.0,
+      0.0,
+      6.45
+    ],
+    "threeBrainPos": [
+      1.84869,
+      0.22,
+      0.0
+    ],
+    "threeBrainEulerRad": [
+      -0.045,
+      -1.177,
+      0.0
+    ],
+    "threeBrainScale": 2.04701,
+    "aspectFramingNotes": "Three.js dynamically computes visibleHalfW and clamps brainTargetX/Scale across 1280x800 to 3840x2160 ultrawide; 16:9 Gate B2 video uses cover object-right framing matching NeuralBrainFallback."
+  },
+  "mobileFinalTransform": {
+    "resolutionRef": [
+      540,
+      960
+    ],
+    "blenderCameraPos": [
+      5.1113,
+      -2.1662,
+      -0.0656
+    ],
+    "blenderCameraTarget": [
+      -0.0153,
+      -0.0383,
+      0.0303
+    ],
+    "blenderCameraEulerDeg": [
+      90.99,
+      -2.38,
+      67.42
+    ],
+    "threeCameraPos": [
+      0.0,
+      0.0,
+      6.95
+    ],
+    "threeBrainPos": [
+      0.05,
+      -0.04,
+      0.0
+    ],
+    "threeBrainEulerRad": [
+      -0.045,
+      -1.177,
+      0.0
+    ],
+    "threeBrainScale": 1.2519,
+    "aspectFramingNotes": "Mobile 9:16 video rendered natively centered (not cropped from desktop), preserving top wordmark & bottom countdown/CTA safe zones down to 320x568 and 390x844."
+  },
+  "colorAndLighting": {
+    "blenderViewTransform": "AgX",
+    "blenderLook": "AgX - Medium High Contrast",
+    "blenderFinalExposure": -0.18,
+    "threeToneMapping": "ACESFilmicToneMapping",
+    "threeExposure": 0.96,
+    "blenderBloomApproximation": {
+      "type": "CompositorBloom+Streaks",
+      "threshold": 0.88,
+      "strength": 0.48,
+      "streaksStrength": 0.26
+    },
+    "threeBloom": {
+      "strength": 0.24,
+      "radius": 0.34,
+      "threshold": 0.9
+    },
+    "knownRendererDifferences": [
+      "Cycles volumetric glass cortex + AgX highlight rolloff renders deeper interior contrast than ACES Filmic real-time fresnel approximation",
+      "Particle positions in WebGL neural-network-r3.bin match anatomical distribution deterministically via SEED 27022027, whereas dynamic ambient pulse phase cannot lock to exact wall-clock start across variable user decode times"
+    ],
+    "blenderBrainstemDissolve": "double-ended StemTipFadeRamp (0.42..0.95) matching brainShaders.ts",
+    "blenderCortexInterior": "translucent ruby-burgundy glass (volDensity=0.40) revealing interior golden dust",
+    "blenderPaletteTransition": "Acts I-III warm metallic gold -> Acts IV-V WebGL champagne-gold/royal-ivory"
+  },
+  "deterministicSeed": 27022027,
+  "timeline": {
+    "fps": 24,
+    "totalFrames": 180,
+    "durationSeconds": 7.5,
+    "finalFrameIndex": 180,
+    "finalFrameTimestampSec": 7.5,
+    "htmlRevealTimingsSec": {
+      "brainSettling": [
+        5.5,
+        6.3
+      ],
+      "wordmarkReveal": [
+        6.15,
+        6.75
+      ],
+      "institutionAndTagline": [
+        6.45,
+        6.95
+      ],
+      "dateAndCountdown": [
+        6.75,
+        7.25
+      ],
+      "navAndCtas": [
+        6.95,
+        7.5
+      ]
+    },
+    "proposedCrossfadeSec": {
+      "start": 6.8,
+      "end": 7.5,
+      "duration": 0.7,
+      "syncRequirements": [
+        "HTMLVideoElement currentTime >= 6.80s & readyState >= 3",
+        "NeuralBrainScene GLBs/textures decoded & shader warmup compiled",
+        "At least 1 confirmed rendered WebGL frame (onSceneReady)",
+        "Hold final frame or matching poster if WebGL still initializing (never fade to black)"
+      ]
+    }
+  },
+  "fallbackPosters": {
+    "desktop": "public/assets/brain/hero-poster-desktop.webp",
+    "mobile": "public/assets/brain/hero-poster-mobile.webp"
+  },
+  "handoffMeasurements": {
+    "desktop": {
+      "blenderMetrics": {
+        "centroidNorm": [
+          0.4796,
+          0.5038
+        ],
+        "bboxNorm": [
+          0.0266,
+          0.025,
+          0.9719,
+          0.9722
+        ],
+        "widthFrac": 0.9453,
+        "heightFrac": 0.9472,
+        "meanR": 62.19,
+        "meanG": 13.53,
+        "meanB": 14.35
+      },
+      "webglMetrics": {
+        "centroidNorm": [
+          0.5802,
+          0.4615
+        ],
+        "bboxNorm": [
+          0.1625,
+          0.0472,
+          0.9484,
+          0.8861
+        ],
+        "widthFrac": 0.7859,
+        "heightFrac": 0.8389,
+        "meanR": 65.39,
+        "meanG": 26.6,
+        "meanB": 24.14
+      },
+      "centroidDeltaNorm": [
+        0.1006,
+        0.0423
+      ],
+      "meanAbsDiffRgb": 21.58
+    },
+    "mobile": {
+      "blenderMetrics": {
+        "centroidNorm": [
+          0.4991,
+          0.4983
+        ],
+        "bboxNorm": [
+          0.025,
+          0.0266,
+          0.9722,
+          0.9719
+        ],
+        "widthFrac": 0.9472,
+        "heightFrac": 0.9453,
+        "meanR": 62.63,
+        "meanG": 13.6,
+        "meanB": 14.7
+      },
+      "webglMetrics": {
+        "centroidNorm": [
+          0.4976,
+          0.5022
+        ],
+        "bboxNorm": [
+          0.0306,
+          0.0406,
+          0.9639,
+          0.9625
+        ],
+        "widthFrac": 0.9333,
+        "heightFrac": 0.9219,
+        "meanR": 88.65,
+        "meanG": 31.03,
+        "meanB": 34.04
+      },
+      "centroidDeltaNorm": [
+        0.0015,
+        0.0039
+      ],
+      "meanAbsDiffRgb": 26.03
+    }
+  },
+  "isolatedBrainAlignment": {
+    "desktop": {
+      "blenderBrainCentroidNorm": [
+        0.72049,
+        0.4547
+      ],
+      "webglBrainCentroidNorm": [
+        0.72046,
+        0.45484
+      ],
+      "centroidDeltaNorm": [
+        3e-05,
+        0.00015
+      ],
+      "centroidDeltaPct": [
+        0.003,
+        0.015
+      ],
+      "blenderBboxNorm": [
+        0.4719,
+        0.1222,
+        0.9427,
+        0.8833
+      ],
+      "webglBboxNorm": [
+        0.4719,
+        0.1222,
+        0.9427,
+        0.8833
+      ],
+      "blenderWidthHeightNorm": [
+        0.4708,
+        0.7611
+      ],
+      "webglWidthHeightNorm": [
+        0.4708,
+        0.7611
+      ],
+      "widthHeightDiffPct": [
+        0.0,
+        0.0
+      ],
+      "silhouetteIoU": 0.99793,
+      "blenderMaskAreaPx": 123311,
+      "webglMaskAreaPx": 123219,
+      "landmarkRmsPx": 0.005,
+      "landmarkRmsDiagPct": 0.0004
+    },
+    "mobile": {
+      "blenderBrainCentroidNorm": [
+        0.51588,
+        0.50863
+      ],
+      "webglBrainCentroidNorm": [
+        0.51597,
+        0.50873
+      ],
+      "centroidDeltaNorm": [
+        9e-05,
+        0.0001
+      ],
+      "centroidDeltaPct": [
+        0.009,
+        0.01
+      ],
+      "blenderBboxNorm": [
+        0.0685,
+        0.3271,
+        0.9167,
+        0.751
+      ],
+      "webglBboxNorm": [
+        0.0685,
+        0.3271,
+        0.9167,
+        0.751
+      ],
+      "blenderWidthHeightNorm": [
+        0.8481,
+        0.424
+      ],
+      "webglWidthHeightNorm": [
+        0.8481,
+        0.424
+      ],
+      "widthHeightDiffPct": [
+        0.0,
+        0.0
+      ],
+      "silhouetteIoU": 0.99712,
+      "blenderMaskAreaPx": 120145,
+      "webglMaskAreaPx": 120076,
+      "landmarkRmsPx": 0.007,
+      "landmarkRmsDiagPct": 0.0006
+    }
+  },
+  "crossfadeValidation": {
+    "desktop": {
+      "mp4": {
+        "file": "18-desktop-crossfade-simulation.mp4",
+        "sizeBytes": 2620048,
+        "sizeMB": 2.499,
+        "width": 960,
+        "height": 540,
+        "fps": "24/1",
+        "nbFrames": 84,
+        "durationSec": 3.5
+      },
+      "variantsCompared": {
+        "A_linear": {
+          "maxFrameLumaStep": 3.209
+        },
+        "B_smoothstep": {
+          "maxFrameLumaStep": 1.829
+        },
+        "C_delayed": {
+          "maxFrameLumaStep": 2.322
+        }
+      },
+      "selectedVariant": "B_smoothstep",
+      "maxFrameToFrameLumaDelta": 1.83,
+      "lumaBoundaryStartCrossfade": 28.8,
+      "lumaBoundaryEndCrossfade": 11.31
+    },
+    "mobile": {
+      "mp4": {
+        "file": "19-mobile-crossfade-simulation.mp4",
+        "sizeBytes": 2887123,
+        "sizeMB": 2.753,
+        "width": 540,
+        "height": 960,
+        "fps": "24/1",
+        "nbFrames": 84,
+        "durationSec": 3.5
+      },
+      "variantsCompared": {
+        "A_linear": {
+          "maxFrameLumaStep": 2.197
+        },
+        "B_smoothstep": {
+          "maxFrameLumaStep": 1.248
+        },
+        "C_delayed": {
+          "maxFrameLumaStep": 1.612
+        }
+      },
+      "selectedVariant": "B_smoothstep",
+      "maxFrameToFrameLumaDelta": 1.25,
+      "lumaBoundaryStartCrossfade": 28.27,
+      "lumaBoundaryEndCrossfade": 17.93
+    }
+  },
+  "lookDevBeforeAfter": {
+    "desktop": {
+      "gateB1Before": {
+        "fullMeanLuma": 23.84,
+        "fullMeanRgb": [
+          62.2,
+          13.42,
+          14.16
+        ],
+        "clipPct250": 0.137,
+        "brainMeanLuma": 53.79,
+        "brainP50Luma": 27.5,
+        "brainP90Luma": 151.16,
+        "brainP99Luma": 219.67,
+        "brainClipPct250": 0.528,
+        "bgMeanR": 54.88,
+        "bgMeanLuma": 14.51
+      },
+      "gateB1_1After": {
+        "fullMeanLuma": 28.18,
+        "fullMeanRgb": [
+          62.95,
+          18.98,
+          16.84
+        ],
+        "clipPct250": 0.004,
+        "brainMeanLuma": 69.74,
+        "brainP50Luma": 42.02,
+        "brainP90Luma": 177.03,
+        "brainP99Luma": 224.76,
+        "brainClipPct250": 0.015,
+        "bgMeanR": 49.03,
+        "bgMeanLuma": 15.22
+      },
+      "liveWebGLRef": {
+        "fullMeanLuma": 33.96,
+        "fullMeanRgb": [
+          64.68,
+          25.85,
+          23.88
+        ],
+        "clipPct250": 0.405,
+        "brainMeanLuma": 86.63,
+        "brainP50Luma": 61.47,
+        "brainP90Luma": 187.58,
+        "brainP99Luma": 247.06,
+        "brainClipPct250": 1.514,
+        "bgMeanR": 47.43,
+        "bgMeanLuma": 17.54
+      },
+      "brainOnlyMeanAbsDiffRgb": 58.07,
+      "fullSceneMeanAbsDiffRgb": 23.01,
+      "gateB1BrainOnlyMeanAbsDiffRgb": 60.17
+    },
+    "mobile": {
+      "gateB1Before": {
+        "fullMeanLuma": 24.04,
+        "fullMeanRgb": [
+          62.64,
+          13.52,
+          14.51
+        ],
+        "clipPct250": 0.12,
+        "brainMeanLuma": 57.22,
+        "brainP50Luma": 29.67,
+        "brainP90Luma": 155.4,
+        "brainP99Luma": 219.03,
+        "brainClipPct250": 0.505,
+        "bgMeanR": 54.76,
+        "bgMeanLuma": 14.03
+      },
+      "gateB1_1After": {
+        "fullMeanLuma": 27.37,
+        "fullMeanRgb": [
+          61.35,
+          18.3,
+          17.18
+        ],
+        "clipPct250": 0.002,
+        "brainMeanLuma": 72.67,
+        "brainP50Luma": 44.13,
+        "brainP90Luma": 179.58,
+        "brainP99Luma": 224.03,
+        "brainClipPct250": 0.007,
+        "bgMeanR": 47.6,
+        "bgMeanLuma": 13.71
+      },
+      "liveWebGLRef": {
+        "fullMeanLuma": 17.89,
+        "fullMeanRgb": [
+          35.9,
+          13.34,
+          9.99
+        ],
+        "clipPct250": 2.509,
+        "brainMeanLuma": 52.46,
+        "brainP50Luma": 14.3,
+        "brainP90Luma": 193.33,
+        "brainP99Luma": 255.0,
+        "brainClipPct250": 10.473,
+        "bgMeanR": 23.37,
+        "bgMeanLuma": 7.47
+      },
+      "brainOnlyMeanAbsDiffRgb": 55.29,
+      "fullSceneMeanAbsDiffRgb": 22.59,
+      "gateB1BrainOnlyMeanAbsDiffRgb": 47.84
+    }
+  },
+  "futureGateCControllerContract": {
+    "selectedTransitionVariant": "B_smoothstep",
+    "crossfadeStartSec": 6.792,
+    "crossfadeEndSec": 7.5,
+    "durationSec": 0.708,
+    "syncGates": [
+      "HTMLVideoElement currentTime >= 6.79s & readyState >= 3",
+      "Three.js NeuralBrainScene gl.compile warmup + first confirmed frame (onSceneReady)",
+      "Zero static freeze in Act V; match subtle continuous impulse phase",
+      "Skip Intro + Esc + sessionStorage replay protection + dark initial loading background"
+    ]
+  }
+}

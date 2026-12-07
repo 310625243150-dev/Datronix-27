@@ -268,5 +268,24 @@
     "soundDesignCueSheet": "reviews/awakening/gate-b1/sound-design-cue-sheet.md",
     "scriptRig": "cinematic/build_awakening_gate_b1.py",
     "scriptDeliverables": "cinematic/build_gate_b1_deliverables.py"
+  },
+  "awakeningGateB1_1": {
+    "status": "REFINEMENT_COMPLETE_PENDING_REVIEW",
+    "branch": "feature/awakening-cinematic",
+    "approvedHeroBaseline": "02a1fc8",
+    "previewFps": 24,
+    "previewFrames": 180,
+    "durationSeconds": 7.5,
+    "desktopPreviewResolution": [960, 540],
+    "mobilePreviewResolution": [540, 960],
+    "selectedCrossfadeVariant": "B_smoothstep",
+    "crossfadeWindowSec": [6.792, 7.5],
+    "handoffManifest": "reviews/awakening/gate-b1-1/handoff-manifest-v2.json",
+    "performanceReport": "reviews/awakening/gate-b1-1/render-performance-v2.json",
+    "dependencyManifest": "reviews/awakening/gate-b1-1/render-dependency-manifest.json",
+    "alignmentMetrics": "reviews/awakening/gate-b1-1/05-alignment-metrics.json",
+    "scriptDiagnostics": "cinematic/stage1_alignment_diagnostics.py",
+    "scriptRig": "cinematic/build_awakening_gate_b1_1.py",
+    "scriptDeliverables": "cinematic/build_gate_b1_1_diagnostics_and_handoff.py"
   }
 }

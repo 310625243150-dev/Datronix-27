@@ -1,0 +1,33 @@
+{
+  "manifestVersion": "1.1.0",
+  "reusedGateB1Frames": 0,
+  "reasonNoGateB1Reuse": "Global world background, material ColorRamps, cortex volume absorption, brainstem stemFade, and curved WebGL streams changed in Gate B1.1; dependency hash invalidated stale B1 frames per Section 16.5.",
+  "desktopSequenceDependency": {
+    "rigVersion": "1.1.0-gate-b1-1",
+    "sourceBlend": "D:\\Datronix-27\\cinematic\\.renders\\anatomical_brain_r2_1_lookdev.blend",
+    "baselineCommit": "02a1fc8",
+    "composition": "desktop",
+    "resolution": [
+      960,
+      540
+    ],
+    "samples": 18,
+    "adaptiveThreshold": 0.028,
+    "seed": 27022027,
+    "hash": "0503719fcee774af"
+  },
+  "mobileSequenceDependency": {
+    "rigVersion": "1.1.0-gate-b1-1",
+    "sourceBlend": "D:\\Datronix-27\\cinematic\\.renders\\anatomical_brain_r2_1_lookdev.blend",
+    "baselineCommit": "02a1fc8",
+    "composition": "mobile",
+    "resolution": [
+      540,
+      960
+    ],
+    "samples": 18,
+    "adaptiveThreshold": 0.028,
+    "seed": 27022027,
+    "hash": "62b3dbb687ca02fe"
+  }
+}

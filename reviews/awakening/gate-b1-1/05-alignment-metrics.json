@@ -1,0 +1,1072 @@
+{
+  "stage": "Stage 1 Anatomical Alignment Diagnostics",
+  "gateB1LegacyFullSceneThresholdMetrics": {
+    "method": "compute_bright_bbox_and_centroid(arr.max(axis=2) > 42 across full RGB frame including background world & environmental streams)",
+    "desktop": {
+      "blender": {
+        "pixelCountAbove42": 473234,
+        "pixelFraction": 0.9129,
+        "centroidNorm": [
+          0.4788,
+          0.5045
+        ],
+        "bboxNorm": [
+          0.0271,
+          0.0259,
+          0.9719,
+          0.9722
+        ],
+        "meanRgb": [
+          62.2,
+          13.42,
+          14.16
+        ]
+      },
+      "webgl": {
+        "pixelCountAbove42": 171588,
+        "pixelFraction": 0.0827,
+        "centroidNorm": [
+          0.6315,
+          0.3997
+        ],
+        "bboxNorm": [
+          0.1135,
+          0.038,
+          0.926,
+          0.7519
+        ],
+        "meanRgb": [
+          22.78,
+          9.58,
+          7.21
+        ]
+      }
+    },
+    "mobile": {
+      "blender": {
+        "pixelCountAbove42": 474143,
+        "pixelFraction": 0.9146,
+        "centroidNorm": [
+          0.4993,
+          0.4984
+        ],
+        "bboxNorm": [
+          0.0259,
+          0.0271,
+          0.9722,
+          0.9719
+        ],
+        "meanRgb": [
+          62.64,
+          13.52,
+          14.51
+        ]
+      },
+      "webgl": {
+        "pixelCountAbove42": 68422,
+        "pixelFraction": 0.132,
+        "centroidNorm": [
+          0.5098,
+          0.4719
+        ],
+        "bboxNorm": [
+          0.0815,
+          0.0427,
+          0.8963,
+          0.6594
+        ],
+        "meanRgb": [
+          36.48,
+          14.19,
+          10.69
+        ]
+      }
+    }
+  },
+  "isolatedBrainOnlyMetrics": {
+    "desktop": {
+      "blenderBrainCentroidNorm": [
+        0.72049,
+        0.4547
+      ],
+      "webglBrainCentroidNorm": [
+        0.72046,
+        0.45484
+      ],
+      "centroidDeltaNorm": [
+        3e-05,
+        0.00015
+      ],
+      "centroidDeltaPct": [
+        0.003,
+        0.015
+      ],
+      "blenderBboxNorm": [
+        0.4719,
+        0.1222,
+        0.9427,
+        0.8833
+      ],
+      "webglBboxNorm": [
+        0.4719,
+        0.1222,
+        0.9427,
+        0.8833
+      ],
+      "blenderWidthHeightNorm": [
+        0.4708,
+        0.7611
+      ],
+      "webglWidthHeightNorm": [
+        0.4708,
+        0.7611
+      ],
+      "widthHeightDiffPct": [
+        0.0,
+        0.0
+      ],
+      "silhouetteIoU": 0.99793,
+      "blenderMaskAreaPx": 123311,
+      "webglMaskAreaPx": 123219,
+      "landmarkRmsPx": 0.005,
+      "landmarkRmsDiagPct": 0.0004
+    },
+    "mobile": {
+      "blenderBrainCentroidNorm": [
+        0.51588,
+        0.50863
+      ],
+      "webglBrainCentroidNorm": [
+        0.51597,
+        0.50873
+      ],
+      "centroidDeltaNorm": [
+        9e-05,
+        0.0001
+      ],
+      "centroidDeltaPct": [
+        0.009,
+        0.01
+      ],
+      "blenderBboxNorm": [
+        0.0685,
+        0.3271,
+        0.9167,
+        0.751
+      ],
+      "webglBboxNorm": [
+        0.0685,
+        0.3271,
+        0.9167,
+        0.751
+      ],
+      "blenderWidthHeightNorm": [
+        0.8481,
+        0.424
+      ],
+      "webglWidthHeightNorm": [
+        0.8481,
+        0.424
+      ],
+      "widthHeightDiffPct": [
+        0.0,
+        0.0
+      ],
+      "silhouetteIoU": 0.99712,
+      "blenderMaskAreaPx": 120145,
+      "webglMaskAreaPx": 120076,
+      "landmarkRmsPx": 0.007,
+      "landmarkRmsDiagPct": 0.0006
+    }
+  },
+  "landmarks": {
+    "desktop": [
+      {
+        "label": "Frontal / Anterior Pole (-Y_bl)",
+        "blWorld": [
+          0.08131,
+          -1.08389,
+          -0.06105
+        ],
+        "threeLocal": [
+          0.08131,
+          -0.06105,
+          1.08389
+        ],
+        "blenderNorm": [
+          0.48123,
+          0.45335
+        ],
+        "blenderPx": [
+          461.98,
+          244.81
+        ],
+        "webglNorm": [
+          0.48123,
+          0.45335
+        ],
+        "webglPx": [
+          461.98,
+          244.81
+        ],
+        "deltaNorm": [
+          -0.0,
+          -0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Occipital / Posterior Pole (+Y_bl)",
+        "blWorld": [
+          -0.06177,
+          1.07817,
+          0.0689
+        ],
+        "threeLocal": [
+          -0.06177,
+          0.0689,
+          -1.07817
+        ],
+        "blenderNorm": [
+          0.87963,
+          0.45405
+        ],
+        "blenderPx": [
+          844.44,
+          245.19
+        ],
+        "webglNorm": [
+          0.87963,
+          0.45405
+        ],
+        "webglPx": [
+          844.44,
+          245.18
+        ],
+        "deltaNorm": [
+          -0.0,
+          -0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Superior Cortical Crown (+Z_bl)",
+        "blWorld": [
+          -0.08616,
+          0.06311,
+          0.74894
+        ],
+        "threeLocal": [
+          -0.08616,
+          0.74894,
+          -0.06311
+        ],
+        "blenderNorm": [
+          0.71512,
+          0.16005
+        ],
+        "blenderPx": [
+          686.51,
+          86.43
+        ],
+        "webglNorm": [
+          0.71512,
+          0.16005
+        ],
+        "webglPx": [
+          686.51,
+          86.43
+        ],
+        "deltaNorm": [
+          -0.0,
+          -0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Inferior Cortical Base (-Z_bl)",
+        "blWorld": [
+          -0.46721,
+          -0.1579,
+          -0.65499
+        ],
+        "threeLocal": [
+          -0.46721,
+          -0.65499,
+          0.1579
+        ],
+        "blenderNorm": [
+          0.61499,
+          0.70027
+        ],
+        "blenderPx": [
+          590.39,
+          378.14
+        ],
+        "webglNorm": [
+          0.61499,
+          0.70027
+        ],
+        "webglPx": [
+          590.39,
+          378.14
+        ],
+        "deltaNorm": [
+          0.0,
+          -0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Left Lateral Extent (-X_bl)",
+        "blWorld": [
+          -0.8265,
+          -0.08229,
+          -0.28532
+        ],
+        "threeLocal": [
+          -0.8265,
+          -0.28532,
+          0.08229
+        ],
+        "blenderNorm": [
+          0.59414,
+          0.5584
+        ],
+        "blenderPx": [
+          570.37,
+          301.54
+        ],
+        "webglNorm": [
+          0.59414,
+          0.5584
+        ],
+        "webglPx": [
+          570.37,
+          301.54
+        ],
+        "deltaNorm": [
+          -0.0,
+          -0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Right Lateral Extent (+X_bl)",
+        "blWorld": [
+          0.82987,
+          -0.11337,
+          -0.2528
+        ],
+        "threeLocal": [
+          0.82987,
+          -0.2528,
+          0.11337
+        ],
+        "blenderNorm": [
+          0.84692,
+          0.57802
+        ],
+        "blenderPx": [
+          813.04,
+          312.13
+        ],
+        "webglNorm": [
+          0.84692,
+          0.57802
+        ],
+        "webglPx": [
+          813.04,
+          312.13
+        ],
+        "deltaNorm": [
+          0.0,
+          0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Cerebellum Centroid",
+        "blWorld": [
+          1e-05,
+          0.51114,
+          -0.40196
+        ],
+        "threeLocal": [
+          1e-05,
+          -0.40196,
+          -0.51114
+        ],
+        "blenderNorm": [
+          0.7979,
+          0.62365
+        ],
+        "blenderPx": [
+          765.98,
+          336.77
+        ],
+        "webglNorm": [
+          0.7979,
+          0.62366
+        ],
+        "webglPx": [
+          765.98,
+          336.77
+        ],
+        "deltaNorm": [
+          -0.0,
+          1e-05
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Brainstem Superior Attach",
+        "blWorld": [
+          0.0,
+          0.07192,
+          -0.04
+        ],
+        "threeLocal": [
+          0.0,
+          -0.04,
+          -0.07192
+        ],
+        "blenderNorm": [
+          0.72314,
+          0.47365
+        ],
+        "blenderPx": [
+          694.21,
+          255.77
+        ],
+        "webglNorm": [
+          0.72314,
+          0.47365
+        ],
+        "webglPx": [
+          694.21,
+          255.77
+        ],
+        "deltaNorm": [
+          -0.0,
+          0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Brainstem Inferior Tip",
+        "blWorld": [
+          -0.0,
+          0.33097,
+          -1.04
+        ],
+        "threeLocal": [
+          -0.0,
+          -1.04,
+          -0.33097
+        ],
+        "blenderNorm": [
+          0.7619,
+          0.87814
+        ],
+        "blenderPx": [
+          731.42,
+          474.2
+        ],
+        "webglNorm": [
+          0.7619,
+          0.87814
+        ],
+        "webglPx": [
+          731.42,
+          474.2
+        ],
+        "deltaNorm": [
+          -0.0,
+          -0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Synaptic HubCore_00",
+        "blWorld": [
+          0.46788,
+          -0.76107,
+          0.16469
+        ],
+        "threeLocal": [
+          0.46788,
+          0.16469,
+          0.76107
+        ],
+        "blenderNorm": [
+          0.6168,
+          0.33585
+        ],
+        "blenderPx": [
+          592.13,
+          181.36
+        ],
+        "webglNorm": [
+          0.6168,
+          0.33585
+        ],
+        "webglPx": [
+          592.13,
+          181.36
+        ],
+        "deltaNorm": [
+          0.0,
+          -0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Synaptic HubCore_01",
+        "blWorld": [
+          0.52123,
+          -0.25196,
+          0.54383
+        ],
+        "threeLocal": [
+          0.52123,
+          0.54383,
+          0.25196
+        ],
+        "blenderNorm": [
+          0.75344,
+          0.16605
+        ],
+        "blenderPx": [
+          723.3,
+          89.67
+        ],
+        "webglNorm": [
+          0.75344,
+          0.16605
+        ],
+        "webglPx": [
+          723.3,
+          89.67
+        ],
+        "deltaNorm": [
+          -0.0,
+          -0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Synaptic HubCore_06",
+        "blWorld": [
+          0.45071,
+          -0.73156,
+          -0.34132
+        ],
+        "threeLocal": [
+          0.45071,
+          -0.34132,
+          0.73156
+        ],
+        "blenderNorm": [
+          0.61581,
+          0.60671
+        ],
+        "blenderPx": [
+          591.17,
+          327.62
+        ],
+        "webglNorm": [
+          0.61581,
+          0.60671
+        ],
+        "webglPx": [
+          591.17,
+          327.63
+        ],
+        "deltaNorm": [
+          -0.0,
+          0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Synaptic HubCore_11",
+        "blWorld": [
+          0.74538,
+          -0.04121,
+          0.26632
+        ],
+        "threeLocal": [
+          0.74538,
+          0.26632,
+          0.04121
+        ],
+        "blenderNorm": [
+          0.84735,
+          0.30055
+        ],
+        "blenderPx": [
+          813.46,
+          162.29
+        ],
+        "webglNorm": [
+          0.84735,
+          0.30054
+        ],
+        "webglPx": [
+          813.46,
+          162.29
+        ],
+        "deltaNorm": [
+          -0.0,
+          -1e-05
+        ],
+        "distPx": 0.01
+      }
+    ],
+    "mobile": [
+      {
+        "label": "Frontal / Anterior Pole (-Y_bl)",
+        "blWorld": [
+          0.08131,
+          -1.08389,
+          -0.06105
+        ],
+        "threeLocal": [
+          0.08131,
+          -0.06105,
+          1.08389
+        ],
+        "blenderNorm": [
+          0.07379,
+          0.51137
+        ],
+        "blenderPx": [
+          39.85,
+          490.92
+        ],
+        "webglNorm": [
+          0.07377,
+          0.51137
+        ],
+        "webglPx": [
+          39.84,
+          490.92
+        ],
+        "deltaNorm": [
+          -2e-05,
+          0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Occipital / Posterior Pole (+Y_bl)",
+        "blWorld": [
+          -0.06177,
+          1.07817,
+          0.0689
+        ],
+        "threeLocal": [
+          -0.06177,
+          0.0689,
+          -1.07817
+        ],
+        "blenderNorm": [
+          0.88975,
+          0.50251
+        ],
+        "blenderPx": [
+          480.46,
+          482.41
+        ],
+        "webglNorm": [
+          0.88976,
+          0.50251
+        ],
+        "webglPx": [
+          480.47,
+          482.41
+        ],
+        "deltaNorm": [
+          1e-05,
+          0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Superior Cortical Crown (+Z_bl)",
+        "blWorld": [
+          -0.08616,
+          0.06311,
+          0.74894
+        ],
+        "threeLocal": [
+          -0.08616,
+          0.74894,
+          -0.06311
+        ],
+        "blenderNorm": [
+          0.5393,
+          0.33606
+        ],
+        "blenderPx": [
+          291.22,
+          322.62
+        ],
+        "webglNorm": [
+          0.53931,
+          0.33606
+        ],
+        "webglPx": [
+          291.23,
+          322.62
+        ],
+        "deltaNorm": [
+          1e-05,
+          -0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Inferior Cortical Base (-Z_bl)",
+        "blWorld": [
+          -0.46721,
+          -0.1579,
+          -0.65499
+        ],
+        "threeLocal": [
+          -0.46721,
+          -0.65499,
+          0.1579
+        ],
+        "blenderNorm": [
+          0.3777,
+          0.64966
+        ],
+        "blenderPx": [
+          203.96,
+          623.67
+        ],
+        "webglNorm": [
+          0.37769,
+          0.64966
+        ],
+        "webglPx": [
+          203.95,
+          623.68
+        ],
+        "deltaNorm": [
+          -1e-05,
+          0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Left Lateral Extent (-X_bl)",
+        "blWorld": [
+          -0.8265,
+          -0.08229,
+          -0.28532
+        ],
+        "threeLocal": [
+          -0.8265,
+          -0.28532,
+          0.08229
+        ],
+        "blenderNorm": [
+          0.36539,
+          0.565
+        ],
+        "blenderPx": [
+          197.31,
+          542.4
+        ],
+        "webglNorm": [
+          0.36539,
+          0.565
+        ],
+        "webglPx": [
+          197.31,
+          542.4
+        ],
+        "deltaNorm": [
+          -0.0,
+          -0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Right Lateral Extent (+X_bl)",
+        "blWorld": [
+          0.82987,
+          -0.11337,
+          -0.2528
+        ],
+        "threeLocal": [
+          0.82987,
+          -0.2528,
+          0.11337
+        ],
+        "blenderNorm": [
+          0.61891,
+          0.57682
+        ],
+        "blenderPx": [
+          334.21,
+          553.75
+        ],
+        "webglNorm": [
+          0.61892,
+          0.57682
+        ],
+        "webglPx": [
+          334.21,
+          553.75
+        ],
+        "deltaNorm": [
+          1e-05,
+          0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Cerebellum Centroid",
+        "blWorld": [
+          1e-05,
+          0.51114,
+          -0.40196
+        ],
+        "threeLocal": [
+          1e-05,
+          -0.40196,
+          -0.51114
+        ],
+        "blenderNorm": [
+          0.69959,
+          0.60358
+        ],
+        "blenderPx": [
+          377.78,
+          579.44
+        ],
+        "webglNorm": [
+          0.6996,
+          0.60358
+        ],
+        "webglPx": [
+          377.78,
+          579.44
+        ],
+        "deltaNorm": [
+          1e-05,
+          0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Brainstem Superior Attach",
+        "blWorld": [
+          0.0,
+          0.07192,
+          -0.04
+        ],
+        "threeLocal": [
+          0.0,
+          -0.04,
+          -0.07192
+        ],
+        "blenderNorm": [
+          0.54343,
+          0.51755
+        ],
+        "blenderPx": [
+          293.45,
+          496.84
+        ],
+        "webglNorm": [
+          0.54343,
+          0.51755
+        ],
+        "webglPx": [
+          293.45,
+          496.84
+        ],
+        "deltaNorm": [
+          0.0,
+          -0.0
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Brainstem Inferior Tip",
+        "blWorld": [
+          -0.0,
+          0.33097,
+          -1.04
+        ],
+        "threeLocal": [
+          -0.0,
+          -1.04,
+          -0.33097
+        ],
+        "blenderNorm": [
+          0.62357,
+          0.74985
+        ],
+        "blenderPx": [
+          336.73,
+          719.86
+        ],
+        "webglNorm": [
+          0.62358,
+          0.74986
+        ],
+        "webglPx": [
+          336.73,
+          719.87
+        ],
+        "deltaNorm": [
+          1e-05,
+          1e-05
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Synaptic HubCore_00",
+        "blWorld": [
+          0.46788,
+          -0.76107,
+          0.16469
+        ],
+        "threeLocal": [
+          0.46788,
+          0.16469,
+          0.76107
+        ],
+        "blenderNorm": [
+          0.27192,
+          0.45502
+        ],
+        "blenderPx": [
+          146.83,
+          436.82
+        ],
+        "webglNorm": [
+          0.2719,
+          0.45502
+        ],
+        "webglPx": [
+          146.83,
+          436.82
+        ],
+        "deltaNorm": [
+          -2e-05,
+          -0.0
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Synaptic HubCore_01",
+        "blWorld": [
+          0.52123,
+          -0.25196,
+          0.54383
+        ],
+        "threeLocal": [
+          0.52123,
+          0.54383,
+          0.25196
+        ],
+        "blenderNorm": [
+          0.51398,
+          0.36338
+        ],
+        "blenderPx": [
+          277.55,
+          348.84
+        ],
+        "webglNorm": [
+          0.51398,
+          0.36337
+        ],
+        "webglPx": [
+          277.55,
+          348.84
+        ],
+        "deltaNorm": [
+          0.0,
+          -1e-05
+        ],
+        "distPx": 0.0
+      },
+      {
+        "label": "Synaptic HubCore_06",
+        "blWorld": [
+          0.45071,
+          -0.73156,
+          -0.34132
+        ],
+        "threeLocal": [
+          0.45071,
+          -0.34132,
+          0.73156
+        ],
+        "blenderNorm": [
+          0.2726,
+          0.59133
+        ],
+        "blenderPx": [
+          147.2,
+          567.68
+        ],
+        "webglNorm": [
+          0.27259,
+          0.59134
+        ],
+        "webglPx": [
+          147.2,
+          567.69
+        ],
+        "deltaNorm": [
+          -1e-05,
+          1e-05
+        ],
+        "distPx": 0.01
+      },
+      {
+        "label": "Synaptic HubCore_11",
+        "blWorld": [
+          0.74538,
+          -0.04121,
+          0.26632
+        ],
+        "threeLocal": [
+          0.74538,
+          0.26632,
+          0.04121
+        ],
+        "blenderNorm": [
+          0.64269,
+          0.43666
+        ],
+        "blenderPx": [
+          347.05,
+          419.19
+        ],
+        "webglNorm": [
+          0.6427,
+          0.43665
+        ],
+        "webglPx": [
+          347.06,
+          419.19
+        ],
+        "deltaNorm": [
+          1e-05,
+          -1e-05
+        ],
+        "distPx": 0.01
+      }
+    ]
+  }
+}

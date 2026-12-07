@@ -16,7 +16,25 @@ Both the offline Blender pipeline and the live React Three Fiber scene read from
 ## Current Environment Audit Status
 - **Blender:** Verified **Blender 5.3.0** (`NVIDIA GeForce RTX 5050 Laptop GPU`, `OPTIX` backend).
 - **FFmpeg / FFprobe:** Verified **FFmpeg 9.1** & **FFprobe 9.1**.
-- **Approval Gate Status:** **Gate B1 Complete on `feature/awakening-cinematic`** (awaiting owner review before Gate B2 production renders & Gate C website integration).
+- **Approval Gate Status:** **Gate B1.1 Refined Previsualization Complete on `feature/awakening-cinematic`** (awaiting owner review before Gate B2 production renders & Gate C website integration).
+
+## Gate B1.1 Refined Awakening Pipeline (`build_awakening_gate_b1_1.py`)
+```bash
+# 1. Stage 1 isolated brain-only mask & landmark alignment audit
+blender -b --python cinematic/stage1_alignment_diagnostics.py -- --mode blender
+python cinematic/stage1_alignment_diagnostics.py -- --mode analyze
+
+# 2. Fast lookdev & keyframes + Stage 3 contiguous 24fps Act II-IV motion tests
+blender -b --python cinematic/build_awakening_gate_b1_1.py -- --mode lookdev
+blender -b --python cinematic/build_awakening_gate_b1_1.py -- --mode keyframes
+blender -b --python cinematic/build_awakening_gate_b1_1.py -- --mode motion-tests
+
+# 3. Render 180-frame v2 sequences + Stage 4 crossfade sims + Stage 5 deliverables
+blender -b --python cinematic/build_awakening_gate_b1_1.py -- --mode desktop
+blender -b --python cinematic/build_awakening_gate_b1_1.py -- --mode mobile
+python cinematic/build_gate_b1_1_diagnostics_and_handoff.py --mode crossfade-sim
+python cinematic/build_gate_b1_1_diagnostics_and_handoff.py --mode final-v2
+```
 
 ## Gate B1 Awakening Previsualization (`build_awakening_gate_b1.py`)
 ```bash

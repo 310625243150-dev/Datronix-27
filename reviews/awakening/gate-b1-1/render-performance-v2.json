@@ -1,0 +1,160 @@
+{
+  "gateB1Baseline": {
+    "desktop": {
+      "composition": "desktop",
+      "framesTotal": 180,
+      "framesRendered": 22,
+      "framesSkippedExisting": 158,
+      "elapsedSec": 432.12,
+      "secPerFrame": 19.642,
+      "peakVramMiB": 937,
+      "validation": {
+        "framesFound": 180,
+        "expectedFrames": 180,
+        "missingFrames": [],
+        "badDimensionFrames": [],
+        "firstFrameMeanLuma": 0.08,
+        "peakMeanLuma": 31.3,
+        "peakLumaFrame": 144,
+        "finalFrameMeanLuma": 30.15,
+        "unintendedWhiteFrames": []
+      },
+      "mp4": {
+        "file": "09-desktop-cinematic-preview.mp4",
+        "sizeBytes": 4707465,
+        "sizeMB": 4.489,
+        "width": 960,
+        "height": 540,
+        "fps": "24/1",
+        "nbFrames": 180,
+        "durationSec": 7.5
+      }
+    },
+    "mobile": {
+      "composition": "mobile",
+      "framesTotal": 180,
+      "framesRendered": 59,
+      "framesSkippedExisting": 121,
+      "elapsedSec": 1024.46,
+      "secPerFrame": 17.364,
+      "peakVramMiB": 1021,
+      "validation": {
+        "framesFound": 180,
+        "expectedFrames": 180,
+        "missingFrames": [],
+        "badDimensionFrames": [],
+        "firstFrameMeanLuma": 0.08,
+        "peakMeanLuma": 36.19,
+        "peakLumaFrame": 100,
+        "finalFrameMeanLuma": 30.43,
+        "unintendedWhiteFrames": []
+      },
+      "mp4": {
+        "file": "10-mobile-cinematic-preview.mp4",
+        "sizeBytes": 4828904,
+        "sizeMB": 4.605,
+        "width": 540,
+        "height": 960,
+        "fps": "24/1",
+        "nbFrames": 180,
+        "durationSec": 7.5
+      }
+    }
+  },
+  "gateB1_1Refined": {
+    "desktop": {
+      "composition": "desktop",
+      "framesTotal": 180,
+      "framesRendered": 180,
+      "framesSkippedExisting": 0,
+      "elapsedSec": 930.08,
+      "secPerFrame": 5.167,
+      "peakVramMiB": 4524,
+      "dependencyHash": "0503719fcee774af",
+      "validation": {
+        "framesFound": 180,
+        "expectedFrames": 180,
+        "missingFrames": [],
+        "badDimensionFrames": [],
+        "firstFrameMeanLuma": 0.08,
+        "peakMeanLuma": 39.86,
+        "peakLumaFrame": 125,
+        "finalFrameMeanLuma": 32.91,
+        "unintendedWhiteFrames": []
+      },
+      "mp4": {
+        "file": "20-desktop-cinematic-preview-v2.mp4",
+        "sizeBytes": 5629453,
+        "sizeMB": 5.369,
+        "width": 960,
+        "height": 540,
+        "fps": "24/1",
+        "nbFrames": 180,
+        "durationSec": 7.5
+      }
+    },
+    "mobile": {
+      "composition": "mobile",
+      "framesTotal": 180,
+      "framesRendered": 180,
+      "framesSkippedExisting": 0,
+      "elapsedSec": 1169.44,
+      "secPerFrame": 6.497,
+      "peakVramMiB": 4392,
+      "dependencyHash": "62b3dbb687ca02fe",
+      "validation": {
+        "framesFound": 180,
+        "expectedFrames": 180,
+        "missingFrames": [],
+        "badDimensionFrames": [],
+        "firstFrameMeanLuma": 0.08,
+        "peakMeanLuma": 43.89,
+        "peakLumaFrame": 111,
+        "finalFrameMeanLuma": 32.28,
+        "unintendedWhiteFrames": []
+      },
+      "mp4": {
+        "file": "21-mobile-cinematic-preview-v2.mp4",
+        "sizeBytes": 5726596,
+        "sizeMB": 5.461,
+        "width": 540,
+        "height": 960,
+        "fps": "24/1",
+        "nbFrames": 180,
+        "durationSec": 7.5
+      }
+    }
+  },
+  "motionTests": {
+    "convergence": {
+      "file": "13-convergence-motion-test.mp4",
+      "sizeBytes": 164062,
+      "sizeMB": 0.156,
+      "width": 640,
+      "height": 360,
+      "fps": "24/1",
+      "nbFrames": 34,
+      "durationSec": 1.4167
+    },
+    "formation": {
+      "file": "14-formation-motion-test.mp4",
+      "sizeBytes": 525224,
+      "sizeMB": 0.501,
+      "width": 640,
+      "height": 360,
+      "fps": "24/1",
+      "nbFrames": 33,
+      "durationSec": 1.375
+    },
+    "awakening": {
+      "file": "15-awakening-motion-test.mp4",
+      "sizeBytes": 902788,
+      "sizeMB": 0.861,
+      "width": 640,
+      "height": 360,
+      "fps": "24/1",
+      "nbFrames": 41,
+      "durationSec": 1.7083
+    }
+  }
+}
