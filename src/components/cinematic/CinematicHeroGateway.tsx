@@ -69,7 +69,10 @@ export function CinematicHeroGateway() {
       if (
         webgl &&
         !reduced &&
-        (forcedTier === "high" || forcedTier === "balanced" || forcedTier === "mobile")
+        (forcedTier === "high" ||
+          forcedTier === "balanced" ||
+          forcedTier === "mobile-high" ||
+          forcedTier === "mobile")
       ) {
         setTier(forcedTier);
       } else {
@@ -146,7 +149,7 @@ export function CinematicHeroGateway() {
         className={
           isLandscapeMobile
             ? "relative flex min-h-[100dvh] w-full flex-row items-center overflow-hidden bg-[#0D0809] pt-[60px] pb-3"
-            : "relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0D0809] pt-[calc(max(0.75rem,env(safe-area-inset-top))+58px)] pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:min-h-screen lg:flex-row lg:items-center lg:pt-0 lg:pb-0"
+            : "relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[#0D0809] pt-[calc(max(0.25rem,env(safe-area-inset-top))+50px)] pb-[max(0.45rem,env(safe-area-inset-bottom))] sm:pt-[calc(max(0.5rem,env(safe-area-inset-top))+56px)] lg:min-h-screen lg:flex-row lg:items-center lg:pt-0 lg:pb-0"
         }
       >
         {/* Continuous Full-Viewport 3D Neural Environment (Desktop, Landscape, & Mobile unified) */}
@@ -188,8 +191,8 @@ export function CinematicHeroGateway() {
           aria-hidden="true"
           className={
             isLandscapeMobile
-              ? "pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(13,8,9,0.72)_0%,rgba(13,8,9,0.42)_44%,rgba(13,8,9,0.08)_64%,transparent_80%)]"
-              : "pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(13,8,9,0.58)_0%,rgba(13,8,9,0.16)_24%,transparent_38%,transparent_62%,rgba(13,8,9,0.24)_76%,rgba(13,8,9,0.72)_100%)] lg:bg-[linear-gradient(90deg,rgba(13,8,9,0.56)_0%,rgba(13,8,9,0.32)_30%,rgba(13,8,9,0.08)_52%,transparent_68%)]"
+              ? "pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(13,8,9,0.68)_0%,rgba(13,8,9,0.36)_44%,rgba(13,8,9,0.06)_64%,transparent_80%)]"
+              : "pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(13,8,9,0.48)_0%,rgba(13,8,9,0.12)_22%,transparent_36%,transparent_66%,rgba(13,8,9,0.16)_78%,rgba(13,8,9,0.58)_100%)] lg:bg-[linear-gradient(90deg,rgba(13,8,9,0.48)_0%,rgba(13,8,9,0.24)_28%,rgba(13,8,9,0.06)_50%,transparent_68%)]"
           }
         />
 
@@ -287,7 +290,7 @@ export function CinematicHeroGateway() {
         ) : (
           /* Mobile: 3-Zone Immersive Poster (< 1024px) | Desktop: 90% Asymmetrical Full-Bleed (>= 1024px) */
           <div className="relative z-10 mx-auto flex w-[92%] flex-1 flex-col items-center justify-between py-1 lg:block lg:w-[90%] lg:flex-none lg:pt-[clamp(6rem,calc(8.2*var(--fluid-ui)),13.5rem)] lg:pb-[clamp(2.5rem,calc(4.2*var(--fluid-ui)),7rem)]">
-            <div className="mx-auto flex w-full flex-1 flex-col items-center justify-between text-center lg:mx-0 lg:w-[50%] xl:w-[47%] lg:max-w-[1440px] lg:flex-none lg:items-start lg:justify-start lg:text-left">
+            <div className="mx-auto flex w-full flex-1 flex-col items-center justify-evenly gap-1 text-center lg:mx-0 lg:w-[50%] xl:w-[47%] lg:max-w-[1440px] lg:flex-none lg:items-start lg:justify-start lg:gap-0 lg:text-left">
               {/* ZONE 1: Upper Brand Identity (~30% on Mobile) */}
               <div className="mobile-poster-brand flex w-full flex-col items-center lg:items-start">
                 {/* Desktop Institutional Header */}
@@ -329,10 +332,10 @@ export function CinematicHeroGateway() {
                 </p>
               </div>
 
-              {/* ZONE 2: Open Central Spectacle Window for WebGL Neural Brain (~40% on Mobile) */}
+              {/* ZONE 2: Open Central Spectacle Window for WebGL Neural Brain (~42% on Mobile) */}
               <div
                 aria-hidden="true"
-                className="min-h-[clamp(132px,29dvh,300px)] w-full shrink-0 lg:hidden"
+                className="min-h-[clamp(96px,29dvh,325px)] w-full shrink-0 lg:hidden"
               />
 
               {/* ZONE 3: Lower Event Information & Actions (~30% on Mobile) */}
@@ -353,13 +356,13 @@ export function CinematicHeroGateway() {
                 </div>
 
                 {/* Action Buttons & Scroll Indicator */}
-                <div className="mobile-poster-actions mt-[clamp(0.65rem,1.6dvh,0.95rem)] flex w-full max-w-[440px] flex-col items-center lg:mt-[clamp(1.25rem,calc(2.1*var(--fluid-ui)),3.8rem)] lg:w-auto lg:max-w-none lg:items-start">
+                <div className="mobile-poster-actions mt-[clamp(0.4rem,1.3dvh,0.95rem)] flex w-full max-w-[440px] flex-col items-center lg:mt-[clamp(1.25rem,calc(2.1*var(--fluid-ui)),3.8rem)] lg:w-auto lg:max-w-none lg:items-start">
                   <div className="grid w-full grid-cols-2 gap-[10px] sm:gap-3 lg:flex lg:w-auto lg:flex-nowrap lg:items-center lg:justify-start lg:gap-[clamp(0.6rem,calc(1.15*var(--fluid-ui)),2.1rem)]">
                     <ImperialButton
                       href="/events"
                       variant="primary"
                       size="lg"
-                      className="min-h-[50px] w-full whitespace-nowrap px-2.5 py-2.5 text-[11px] tracking-[0.12em] sm:min-h-[52px] sm:text-xs lg:min-h-0 lg:w-auto lg:px-[clamp(0.95rem,calc(1.65*var(--fluid-ui)),3.1rem)] lg:py-[clamp(0.68rem,calc(0.95*var(--fluid-ui)),1.75rem)] lg:text-[length:clamp(0.68rem,calc(0.88*var(--fluid-ui)),1.52rem)] lg:tracking-[0.13em]"
+                      className="min-h-[44px] w-full whitespace-nowrap px-2.5 py-2 text-[11px] tracking-[0.12em] sm:min-h-[52px] sm:py-2.5 sm:text-xs lg:min-h-0 lg:w-auto lg:px-[clamp(0.95rem,calc(1.65*var(--fluid-ui)),3.1rem)] lg:py-[clamp(0.68rem,calc(0.95*var(--fluid-ui)),1.75rem)] lg:text-[length:clamp(0.68rem,calc(0.88*var(--fluid-ui)),1.52rem)] lg:tracking-[0.13em]"
                     >
                       <span>Explore Events</span>
                       <ArrowRight
@@ -386,7 +389,7 @@ export function CinematicHeroGateway() {
                         href="/trifecta"
                         variant="secondary"
                         size="lg"
-                        className="min-h-[50px] w-full flex-col gap-0.5 border-[#D4AF37]/55 bg-[#241015]/85 px-2.5 py-1.5 sm:min-h-[52px] lg:min-h-0 lg:w-auto lg:flex-row lg:gap-2 lg:border-[#D4AF37]/40 lg:bg-[#241015]/80 lg:px-[clamp(0.95rem,calc(1.65*var(--fluid-ui)),3.1rem)] lg:py-[clamp(0.68rem,calc(0.95*var(--fluid-ui)),1.75rem)] lg:text-[length:clamp(0.68rem,calc(0.88*var(--fluid-ui)),1.52rem)]"
+                        className="min-h-[44px] w-full flex-col gap-0.5 border-[#D4AF37]/55 bg-[#241015]/85 px-2.5 py-1 sm:min-h-[52px] sm:py-1.5 lg:min-h-0 lg:w-auto lg:flex-row lg:gap-2 lg:border-[#D4AF37]/40 lg:bg-[#241015]/80 lg:px-[clamp(0.95rem,calc(1.65*var(--fluid-ui)),3.1rem)] lg:py-[clamp(0.68rem,calc(0.95*var(--fluid-ui)),1.75rem)] lg:text-[length:clamp(0.68rem,calc(0.88*var(--fluid-ui)),1.52rem)]"
                       >
                         <span className="inline-flex items-center gap-1.5 text-[11px] leading-none tracking-[0.14em] text-[#F5E6B8] sm:text-xs lg:hidden">
                           <Sparkles className="h-3 w-3 shrink-0 text-[#D4AF37]" aria-hidden="true" />
@@ -408,7 +411,7 @@ export function CinematicHeroGateway() {
 
                   <a
                     href="#about-datronix"
-                    className="mt-[clamp(0.65rem,1.5dvh,0.95rem)] inline-flex items-center gap-2 font-[family-name:var(--font-space)] text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4AF37] transition-colors hover:text-[#F5E6B8] lg:mt-[clamp(1.25rem,calc(2*var(--fluid-ui)),3.5rem)] lg:text-[clamp(0.7rem,calc(0.8*var(--fluid-ui)),1.38rem)] lg:tracking-[0.18em]"
+                    className="mt-[clamp(0.38rem,1.2dvh,0.95rem)] inline-flex items-center gap-2 font-[family-name:var(--font-space)] text-[11px] font-medium uppercase tracking-[0.2em] text-[#D4AF37] transition-colors hover:text-[#F5E6B8] lg:mt-[clamp(1.25rem,calc(2*var(--fluid-ui)),3.5rem)] lg:text-[clamp(0.7rem,calc(0.8*var(--fluid-ui)),1.38rem)] lg:tracking-[0.18em]"
                   >
                     <span>Explore Datronix</span>
                     <ArrowDown

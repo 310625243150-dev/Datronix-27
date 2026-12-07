@@ -17,6 +17,7 @@ import {
   createDeepAtmosphereMaterial,
   createFlowingCurrentParticleMaterial,
   createInstancedSynapticHubMaterial,
+  createMidgroundPulseMaterial,
   createOpticalRibbonMaterial,
   createTertiaryMicrofiberMaterial,
   type AnatomicalVolumeTextures,
@@ -237,27 +238,30 @@ function buildTertiaryLineGeometry(
 
 function buildDustField(
   count: number,
+  xSpan: number,
+  ySpan: number,
   zMin: number,
   zMax: number,
   parallaxMin: number,
   parallaxMax: number,
   seedOffset: number,
 ): THREE.BufferGeometry {
-  const pos = new Float32Array(count * 3);
-  const seed = new Float32Array(count);
-  const tint = new Float32Array(count);
-  const depth = new Float32Array(count);
+  const safeCount = Math.max(0, count);
+  const pos = new Float32Array(safeCount * 3);
+  const seed = new Float32Array(safeCount);
+  const tint = new Float32Array(safeCount);
+  const depth = new Float32Array(safeCount);
 
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < safeCount; i++) {
     const i3 = i * 3;
     const r1 = seeded(i * 5 + 1 + seedOffset);
     const r2 = seeded(i * 5 + 2 + seedOffset);
     const r3 = seeded(i * 5 + 3 + seedOffset);
-    pos[i3] = (r1 - 0.5) * 14.0;
-    pos[i3 + 1] = (r2 - 0.5) * 9.0;
+    pos[i3] = (r1 - 0.5) * xSpan;
+    pos[i3 + 1] = (r2 - 0.5) * ySpan;
     pos[i3 + 2] = zMin + r3 * (zMax - zMin);
     seed[i] = r1;
-    tint[i] = r2 > 0.72 ? 1 : 0;
+    tint[i] = r2 > 0.66 ? 1 : 0;
     depth[i] = parallaxMin + r3 * (parallaxMax - parallaxMin);
   }
 
@@ -266,10 +270,132 @@ function buildDustField(
   geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
   geo.setAttribute("aTint", new THREE.BufferAttribute(tint, 1));
   geo.setAttribute("aDepth", new THREE.BufferAttribute(depth, 1));
+  geo.computeBoundingSphere();
   return geo;
 }
 
-function SelectiveBloomRig() {
+/**
+ * Generates batched layered curved golden data streams sweeping across the entire viewport
+ * (upper-left, lower-left, center, and outer ultrawide edges), converging toward & arcing from the brain.
+ */
+function buildAmbientViewportStreams(streamCount: number, isMobileLayout: boolean): { geo: THREE.BufferGeometry; segmentCount: number } {
+  const count = Math.max(0, streamCount);
+  if (count === 0) {
+    const empty = new THREE.BufferGeometry();
+    empty.setAttribute("position", new THREE.BufferAttribute(new Float32Array(0), 3));
+    return { geo: empty, segmentCount: 0 };
+  }
+
+  const segsPerStream = 28;
+  const packed = new Float32Array(count * segsPerStream * 12);
+  let out = 0;
+
+  for (let i = 0; i < count; i++) {
+    const r0 = seeded(i * 11 + 101);
+    const r1 = seeded(i * 11 + 103);
+    const r2 = seeded(i * 11 + 107);
+    const r3 = seeded(i * 11 + 109);
+
+    const anchorX = isMobileLayout ? 0.05 : 1.85;
+    const anchorY = isMobileLayout ? 0.0 : 0.22;
+    const arcBow = (r0 - 0.5) * (isMobileLayout ? 1.8 : 2.6);
+    const yStart = (r1 - 0.5) * (isMobileLayout ? 5.0 : 6.4);
+    const yEnd = (r2 - 0.5) * (isMobileLayout ? 4.8 : 6.2);
+    const rimAngle = (i / count) * Math.PI * 2 + r3 * 0.4;
+
+    // Monotonic left-to-right sweeping Catmull-Rom arcs (zero hairpin foldbacks)
+    const p0 = new THREE.Vector3(
+      isMobileLayout ? -3.4 - r1 * 1.4 : -9.8 - r1 * 3.2,
+      yStart,
+      -2.6 + r3 * 2.2,
+    );
+    const p1 = new THREE.Vector3(
+      isMobileLayout ? -1.1 : -2.6 + r0 * 1.6,
+      THREE.MathUtils.lerp(yStart, anchorY, 0.48) + arcBow,
+      -0.9 + (r1 - 0.5) * 1.1,
+    );
+    const p2 = new THREE.Vector3(
+      anchorX + Math.cos(rimAngle) * (isMobileLayout ? 0.65 : 1.05),
+      anchorY + Math.sin(rimAngle) * (isMobileLayout ? 0.55 : 0.85),
+      (r2 - 0.5) * 0.8,
+    );
+    const p3 = new THREE.Vector3(
+      isMobileLayout ? 3.5 + r0 * 1.5 : anchorX + 4.4 + r0 * 5.8,
+      yEnd,
+      -2.2 + r2 * 2.4,
+    );
+
+    const curve = new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
+    const pts = curve.getPoints(segsPerStream);
+    const baseRadius = isMobileLayout ? 0.00072 + r3 * 0.00045 : 0.00085 + r3 * 0.00065;
+
+    for (let s = 0; s < segsPerStream; s++) {
+      const a = pts[s]!;
+      const b = pts[s + 1]!;
+      const uA = s / segsPerStream;
+      const uB = (s + 1) / segsPerStream;
+      const taperA = Math.sin(uA * Math.PI);
+      const taperB = Math.sin(uB * Math.PI);
+
+      packed[out++] = a.x;
+      packed[out++] = a.y;
+      packed[out++] = a.z;
+      packed[out++] = b.x;
+      packed[out++] = b.y;
+      packed[out++] = b.z;
+      packed[out++] = baseRadius * (0.35 + 0.65 * taperA);
+      packed[out++] = baseRadius * (0.35 + 0.65 * taperB);
+      packed[out++] = uA;
+      packed[out++] = uB;
+      packed[out++] = r0;
+      packed[out++] = 5.0; // Kind 5: Ambient curved viewport stream
+    }
+  }
+
+  return buildBillboardRibbonGeometry([{ data: packed, ratio: 1.0 }]);
+}
+
+function buildMidgroundPulses(count: number, seedOffset: number): THREE.BufferGeometry {
+  const safeCount = Math.max(0, count);
+  const pos = new Float32Array(safeCount * 3);
+  const anchor = new Float32Array(safeCount * 3);
+  const lane = new Float32Array(safeCount);
+  const speed = new Float32Array(safeCount);
+  const seed = new Float32Array(safeCount);
+  const size = new Float32Array(safeCount);
+
+  for (let i = 0; i < safeCount; i++) {
+    const r0 = seeded(i * 7 + 1 + seedOffset);
+    const r1 = seeded(i * 7 + 2 + seedOffset);
+    const r2 = seeded(i * 7 + 3 + seedOffset);
+    const r3 = seeded(i * 7 + 4 + seedOffset);
+
+    pos[i * 3] = r0; // Initial parametric progress along curve
+    pos[i * 3 + 1] = 0;
+    pos[i * 3 + 2] = 0;
+
+    anchor[i * 3] = (r1 - 0.5) * 16.5;
+    anchor[i * 3 + 1] = (r2 - 0.5) * 8.4;
+    anchor[i * 3 + 2] = -3.4 + r3 * 2.8;
+
+    lane[i] = r0;
+    speed[i] = 0.045 + r3 * 0.075;
+    seed[i] = r2;
+    size[i] = 0.72 + r1 * 0.95;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aAnchor", new THREE.BufferAttribute(anchor, 3));
+  geo.setAttribute("aLane", new THREE.BufferAttribute(lane, 1));
+  geo.setAttribute("aSpeed", new THREE.BufferAttribute(speed, 1));
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+function SelectiveBloomRig({ resolutionScale = 1.0 }: { resolutionScale?: number }) {
   const { gl, scene, camera, size, viewport } = useThree();
   const composerRef = useRef<EffectComposer | null>(null);
 
@@ -282,10 +408,10 @@ function SelectiveBloomRig() {
     const renderPass = new RenderPass(scene, camera);
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(
-        Math.max(1, initialSize.x * gl.getPixelRatio()),
-        Math.max(1, initialSize.y * gl.getPixelRatio()),
+        Math.max(1, Math.round(initialSize.x * gl.getPixelRatio() * resolutionScale)),
+        Math.max(1, Math.round(initialSize.y * gl.getPixelRatio() * resolutionScale)),
       ),
-      0.24,
+      resolutionScale < 0.75 ? 0.21 : 0.24,
       0.34,
       0.90,
     );
@@ -304,7 +430,7 @@ function SelectiveBloomRig() {
       composer.dispose();
       composerRef.current = null;
     };
-  }, [camera, gl, scene]);
+  }, [camera, gl, resolutionScale, scene]);
 
   useEffect(() => {
     const composer = composerRef.current;
@@ -401,6 +527,17 @@ function NeuralBrainRig({
       }),
     [],
   );
+  const ambientStreamMat = useMemo(
+    () =>
+      createOpticalRibbonMaterial({
+        alphaScale: 0.78,
+        widthScale: 5.8,
+        viewBiasZ: 0.0,
+        isDataStream: true,
+      }),
+    [],
+  );
+  const midgroundPulseMat = useMemo(() => createMidgroundPulseMaterial(), []);
   const streamPacketMat = useMemo(() => createFlowingCurrentParticleMaterial(), []);
 
   useEffect(() => {
@@ -571,10 +708,23 @@ function NeuralBrainRig({
     return { streamPacketGeo: g, activeStreamPackets: take };
   }, [network.streamPackets, profile.currentParticleRatio]);
 
-  // Distant Embers & Foreground Depth Bokeh
-  const distantDustGeo = useMemo(() => buildDustField(profile.dustCount, -7.2, -0.8, 0.04, 0.14, 100), [profile.dustCount]);
-  const foregroundDustCount = tier === "high" ? 42 : tier === "balanced" ? 28 : 16;
-  const foregroundDustGeo = useMemo(() => buildDustField(foregroundDustCount, 2.2, 4.1, 0.24, 0.42, 9100), [foregroundDustCount]);
+  // Expanded Viewport Atmosphere: Distant Embers, Midground Curved Streams & Pulses, and Foreground Depth Bokeh
+  const distantDustGeo = useMemo(
+    () => buildDustField(profile.dustCount, 17.5, 10.5, -8.2, -0.8, 0.06, 0.18, 100),
+    [profile.dustCount],
+  );
+  const ambientStream = useMemo(
+    () => buildAmbientViewportStreams(profile.ambientStreamCount, isMobileLayout),
+    [isMobileLayout, profile.ambientStreamCount],
+  );
+  const midgroundPulseGeo = useMemo(
+    () => buildMidgroundPulses(profile.midgroundPulseCount, 4200),
+    [profile.midgroundPulseCount],
+  );
+  const foregroundDustGeo = useMemo(
+    () => buildDustField(profile.foregroundDustCount, 16.5, 9.5, 2.0, 4.2, 0.32, 0.56, 9100),
+    [profile.foregroundDustCount],
+  );
 
   useEffect(() => {
     return () => {
@@ -585,6 +735,8 @@ function NeuralBrainRig({
       surfaceParticleGeo.dispose();
       interiorParticleGeo.dispose();
       streamRibbon.geo.dispose();
+      ambientStream.geo.dispose();
+      midgroundPulseGeo.dispose();
       streamPacketGeo.dispose();
       distantDustGeo.dispose();
       foregroundDustGeo.dispose();
@@ -600,9 +752,13 @@ function NeuralBrainRig({
       surfaceParticleMat.dispose();
       interiorParticleMat.dispose();
       streamRibbonMat.dispose();
+      ambientStreamMat.dispose();
+      midgroundPulseMat.dispose();
       streamPacketMat.dispose();
     };
   }, [
+    ambientStream.geo,
+    ambientStreamMat,
     anatomicalMaterial,
     atmosphereMaterial,
     auraMaterial,
@@ -615,6 +771,8 @@ function NeuralBrainRig({
     hubMaterial,
     interiorParticleGeo,
     interiorParticleMat,
+    midgroundPulseGeo,
+    midgroundPulseMat,
     primaryRibbon.geo,
     primaryRibbonMat,
     secondaryAndSubRibbon.geo,
@@ -680,13 +838,15 @@ function NeuralBrainRig({
       brainTargetX = isPortraitMobile ? 0.05 : 0;
       brainTargetY = isPortraitMobile
         ? size.height < 620
-          ? 0.0
-          : 0.14
-        : 0.08;
-      const targetWidthFraction = aspect < 0.7 ? 0.90 : isPortraitMobile ? 0.76 : 0.45;
+          ? -0.02
+          : size.height >= 900
+            ? -0.04
+            : 0.01
+        : 0.06;
+      const targetWidthFraction = size.height < 620 ? 0.84 : aspect < 0.7 ? 0.93 : isPortraitMobile ? 0.76 : 0.45;
       const scaleFromWidth = (visibleHalfW * 2 * targetWidthFraction) / 2.16;
       const maxHeightFraction =
-        size.height < 620 ? 0.30 : size.height < 680 ? 0.33 : isPortraitMobile ? 0.41 : 0.62;
+        size.height < 620 ? 0.30 : size.height < 680 ? 0.34 : isPortraitMobile ? 0.42 : 0.62;
       const scaleFromHeight = (visibleHalfH * 2 * maxHeightFraction) / 1.79;
       brainTargetScale = Math.min(scaleFromWidth, scaleFromHeight);
     } else {
@@ -700,8 +860,9 @@ function NeuralBrainRig({
     }
 
     const mobileFlag = isMobileLayout ? 1.0 : 0.0;
+    const bloomFlag = profile.enableBloom ? 1.0 : 0.0;
     const portraitMaskFlag = isPortraitMobile ? 1.0 : 0.0;
-    const mobileReveal = isMobileLayout ? THREE.MathUtils.clamp((t - 0.15) / 0.75, 0.65, 1.0) : 1.0;
+    const mobileReveal = 1.0;
 
     // Layer 6 Deep Atmosphere
     atmosphereMaterial.uniforms.uTime.value = t;
@@ -714,20 +875,20 @@ function NeuralBrainRig({
     );
     atmosphereMaterial.uniforms.uPointerNdc.value.set(smoothPointerRef.current.x, smoothPointerRef.current.y);
 
-    const spreadX = isPortraitMobile ? Math.max(0.75, aspect / 0.9) : Math.max(1.0, aspect / 1.45);
+    const spreadX = isPortraitMobile ? Math.max(0.85, aspect / 0.8) : Math.max(1.0, aspect / 1.15);
     distantDustMaterial.uniforms.uTime.value = t;
     distantDustMaterial.uniforms.uPixelRatio.value = dpr;
     distantDustMaterial.uniforms.uIsPortraitMask.value = portraitMaskFlag;
-    distantDustMaterial.uniforms.uParallax.value.set(-smoothPointerRef.current.x * 0.85, -smoothPointerRef.current.y * 0.50);
+    distantDustMaterial.uniforms.uParallax.value.set(-smoothPointerRef.current.x * 1.15, -smoothPointerRef.current.y * 0.70);
     distantDustMaterial.uniforms.uSpreadX.value = spreadX;
 
     foregroundBokehMaterial.uniforms.uTime.value = t;
     foregroundBokehMaterial.uniforms.uPixelRatio.value = dpr;
     foregroundBokehMaterial.uniforms.uIsPortraitMask.value = portraitMaskFlag;
-    foregroundBokehMaterial.uniforms.uParallax.value.set(-smoothPointerRef.current.x * 1.35, -smoothPointerRef.current.y * 0.80);
+    foregroundBokehMaterial.uniforms.uParallax.value.set(-smoothPointerRef.current.x * 1.70, -smoothPointerRef.current.y * 1.05);
     foregroundBokehMaterial.uniforms.uSpreadX.value = spreadX;
 
-    const exposure = profile.enableBloom ? 1.08 : isMobileLayout ? 1.34 : 1.22;
+    const exposure = profile.enableBloom ? 1.08 : 1.15;
 
     anatomicalMaterial.uniforms.uTime.value = t;
     anatomicalMaterial.uniforms.uIsMobile.value = mobileFlag;
@@ -736,11 +897,13 @@ function NeuralBrainRig({
     primaryRibbonMat.uniforms.uTime.value = t;
     primaryRibbonMat.uniforms.uExposure.value = exposure;
     primaryRibbonMat.uniforms.uIsMobile.value = mobileFlag;
+    primaryRibbonMat.uniforms.uHasBloom.value = bloomFlag;
     primaryRibbonMat.uniforms.uReveal.value = mobileReveal;
 
     branchRibbonMat.uniforms.uTime.value = t;
     branchRibbonMat.uniforms.uExposure.value = exposure * 0.95;
     branchRibbonMat.uniforms.uIsMobile.value = mobileFlag;
+    branchRibbonMat.uniforms.uHasBloom.value = bloomFlag;
     branchRibbonMat.uniforms.uReveal.value = mobileReveal;
 
     tertiaryLineMat.uniforms.uTime.value = t;
@@ -751,6 +914,7 @@ function NeuralBrainRig({
     hubMaterial.uniforms.uTime.value = t;
     hubMaterial.uniforms.uExposure.value = exposure * 1.06;
     hubMaterial.uniforms.uIsMobile.value = mobileFlag;
+    hubMaterial.uniforms.uHasBloom.value = bloomFlag;
     hubMaterial.uniforms.uReveal.value = mobileReveal;
 
     surfaceParticleMat.uniforms.uTime.value = t;
@@ -768,8 +932,25 @@ function NeuralBrainRig({
     streamRibbonMat.uniforms.uTime.value = t;
     streamRibbonMat.uniforms.uExposure.value = exposure * 0.96;
     streamRibbonMat.uniforms.uIsMobile.value = mobileFlag;
+    streamRibbonMat.uniforms.uHasBloom.value = bloomFlag;
     streamRibbonMat.uniforms.uIsPortraitMask.value = portraitMaskFlag;
     streamRibbonMat.uniforms.uReveal.value = mobileReveal;
+
+    ambientStreamMat.uniforms.uTime.value = t;
+    ambientStreamMat.uniforms.uExposure.value = exposure * 0.92;
+    ambientStreamMat.uniforms.uIsMobile.value = mobileFlag;
+    ambientStreamMat.uniforms.uHasBloom.value = bloomFlag;
+    ambientStreamMat.uniforms.uIsPortraitMask.value = portraitMaskFlag;
+    ambientStreamMat.uniforms.uReveal.value = mobileReveal;
+
+    midgroundPulseMat.uniforms.uTime.value = t;
+    midgroundPulseMat.uniforms.uPixelRatio.value = dpr;
+    midgroundPulseMat.uniforms.uExposure.value = exposure;
+    midgroundPulseMat.uniforms.uBrainCenter.value.set(brainTargetX, brainTargetY, 0);
+    midgroundPulseMat.uniforms.uSpreadX.value = spreadX;
+    midgroundPulseMat.uniforms.uPointerNdc.value.set(smoothPointerRef.current.x, smoothPointerRef.current.y);
+    midgroundPulseMat.uniforms.uIsMobile.value = mobileFlag;
+    midgroundPulseMat.uniforms.uIsPortraitMask.value = portraitMaskFlag;
 
     streamPacketMat.uniforms.uTime.value = t;
     streamPacketMat.uniforms.uPixelRatio.value = dpr;
@@ -787,6 +968,12 @@ function NeuralBrainRig({
       mat.uniforms.uPointerWorld.value.lerp(pointerWorldVec, 0.14);
       mat.uniforms.uPointerStrength.value = dampedStrength;
     }
+    ambientStreamMat.uniforms.uPointerWorld.value.set(
+      smoothPointerRef.current.x * visibleHalfW,
+      smoothPointerRef.current.y * visibleHalfH,
+      0.2,
+    );
+    ambientStreamMat.uniforms.uPointerStrength.value = dampedStrength;
 
     const baseYaw = (network.meta.heroCameraAlign.targetYawRad ?? -1.177) + Math.sin(t * 0.24) * 0.072;
     const basePitch = -0.045 + Math.cos(t * 0.20) * 0.020;
@@ -851,8 +1038,8 @@ function NeuralBrainRig({
       avgFrameMs: Number(avgMs.toFixed(2)),
       p50FrameMs: Number(p50.toFixed(2)),
       p95FrameMs: Number(p95.toFixed(2)),
-      particleCount: activeSurfaceParticles + activeInteriorParticles + activeHubCount + activeStreamPackets + profile.dustCount + foregroundDustCount,
-      pathwayCount: primaryRibbon.segmentCount + secondaryAndSubRibbon.segmentCount + tertiaryLines.segmentCount + streamRibbon.segmentCount,
+      particleCount: activeSurfaceParticles + activeInteriorParticles + activeHubCount + activeStreamPackets + profile.dustCount + profile.midgroundPulseCount + profile.foregroundDustCount,
+      pathwayCount: primaryRibbon.segmentCount + secondaryAndSubRibbon.segmentCount + tertiaryLines.segmentCount + streamRibbon.segmentCount + ambientStream.segmentCount,
       tier,
       dpr: Number(dpr.toFixed(2)),
       framebufferWidth: Math.round(size.width * dpr),
@@ -887,6 +1074,13 @@ function NeuralBrainRig({
         perf.lastTransitionAt = nowMs;
         onTierDowngrade?.("mobile");
       }
+    } else if (t > 4.0 && cooldownPassed && tier === "mobile-high" && avgMs > 34) {
+      perf.slowStreak += 1;
+      if (perf.slowStreak >= 3) {
+        perf.slowStreak = 0;
+        perf.lastTransitionAt = nowMs;
+        onTierDowngrade?.("mobile");
+      }
     } else {
       perf.slowStreak = 0;
     }
@@ -915,6 +1109,14 @@ function NeuralBrainRig({
       {/* Layer 6: Distant Ambient Embers */}
       {profile.dustCount > 0 ? (
         <points geometry={distantDustGeo} material={distantDustMaterial} renderOrder={-20} />
+      ) : null}
+
+      {/* Layer 6 Expanded: Full-Viewport Curved Energy Streams & Midground Traveling Pulses */}
+      {ambientStream.segmentCount > 0 ? (
+        <mesh geometry={ambientStream.geo} material={ambientStreamMat} frustumCulled={false} renderOrder={-18} />
+      ) : null}
+      {profile.midgroundPulseCount > 0 ? (
+        <points geometry={midgroundPulseGeo} material={midgroundPulseMat} frustumCulled={false} renderOrder={-17} />
       ) : null}
 
       {/* Layer 6: Orbital Background Data Ribbons & Traveling Energy Packets */}
@@ -959,7 +1161,7 @@ function NeuralBrainRig({
       {/* Layer 6: Foreground Bokeh */}
       <points geometry={foregroundDustGeo} material={foregroundBokehMaterial} renderOrder={6} />
 
-      {profile.enableBloom ? <SelectiveBloomRig /> : <DirectRenderRig />}
+      {profile.enableBloom ? <SelectiveBloomRig resolutionScale={profile.bloomResolutionScale} /> : <DirectRenderRig />}
     </>
   );
 }
