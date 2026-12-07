@@ -1,5 +1,15 @@
 import * as THREE from "three";
 
+const GLSL_SAFE_MATH = /* glsl */ `
+  float safePow(float b, float e) {
+    return pow(max(b, 1e-5), e);
+  }
+  vec3 safeNormalize(vec3 v, vec3 fallbackDir) {
+    float len = length(v);
+    return len > 1e-5 ? (v / len) : fallbackDir;
+  }
+`;
+
 export interface AnatomicalVolumeTextures {
   normalMap: THREE.Texture;
   curvatureMap: THREE.Texture;
@@ -50,6 +60,7 @@ export function createAnatomicalVolumeMaterial(
       uReveal: { value: 1.0 },
     },
     vertexShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       attribute vec4 color;
       attribute vec4 tangent;
 
@@ -72,11 +83,13 @@ export function createAnatomicalVolumeMaterial(
         vec4 mvPos = viewMatrix * worldPos;
         vViewPos = -mvPos.xyz;
 
-        vec3 nView = normalize(normalMatrix * normal);
-        vec3 tView = normalize(normalMatrix * tangent.xyz);
-        // Gram-Schmidt orthogonalize interpolated tangent
-        tView = normalize(tView - nView * dot(nView, tView));
-        vec3 bView = cross(nView, tView) * tangent.w;
+        vec3 nView = safeNormalize(normalMatrix * normal, vec3(0.0, 0.0, 1.0));
+        vec3 rawT = normalMatrix * tangent.xyz;
+        vec3 orthoT = rawT - nView * dot(nView, rawT);
+        vec3 fallbackAxis = abs(nView.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+        vec3 fallbackT = safeNormalize(cross(fallbackAxis, nView), vec3(1.0, 0.0, 0.0));
+        vec3 tView = safeNormalize(orthoT, fallbackT);
+        vec3 bView = cross(nView, tView) * (abs(tangent.w) > 0.5 ? tangent.w : 1.0);
 
         vNormalView = nView;
         vTangentView = tView;
@@ -86,6 +99,7 @@ export function createAnatomicalVolumeMaterial(
       }
     `,
     fragmentShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       uniform float uTime;
       uniform sampler2D uNormalMap;
       uniform sampler2D uCurvatureMap;
@@ -107,8 +121,8 @@ export function createAnatomicalVolumeMaterial(
       void main() {
         vec3 mapN = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
         mapN.xy *= 0.65;
-        vec3 N = normalize(vTangentView * mapN.x + vBitangentView * mapN.y + vNormalView * mapN.z);
-        vec3 V = normalize(vViewPos);
+        vec3 N = safeNormalize(vTangentView * mapN.x + vBitangentView * mapN.y + vNormalView * mapN.z, vec3(0.0, 0.0, 1.0));
+        vec3 V = safeNormalize(vViewPos, vec3(0.0, 0.0, 1.0));
 
         float curv = clamp(texture2D(uCurvatureMap, vUv).r, 0.0, 1.0);
         float ao = mix(0.18, 1.0, texture2D(uAoMap, vUv).r);
@@ -119,7 +133,7 @@ export function createAnatomicalVolumeMaterial(
 
         // Fresnel grazing factor
         float ndv = clamp(dot(N, V), 0.0, 1.0);
-        float fresnel = pow(1.0 - ndv, 3.3);
+        float fresnel = safePow(1.0 - ndv, 3.3);
 
         // Directional amber rim key & deep crimson fill
         vec3 keyDir = normalize(vec3(0.45, 0.70, 0.55));
@@ -128,8 +142,8 @@ export function createAnatomicalVolumeMaterial(
         float backDiff = clamp(dot(N, backCrimsonDir), 0.0, 1.0);
 
         // Restrained satin sheen strictly on gyral crowns (keeps deep Sylvian/sulcal basins pure obsidian)
-        vec3 H = normalize(keyDir + V);
-        float spec = pow(clamp(dot(N, H), 0.0, 1.0), 26.0) * mix(0.01, 0.035, curv) * pow(ao, 1.4);
+        vec3 H = safeNormalize(keyDir + V, keyDir);
+        float spec = safePow(clamp(dot(N, H), 0.0, 1.0), 26.0) * mix(0.01, 0.035, curv) * safePow(ao, 1.4);
 
         // Deep obsidian (#0D0809) -> Deep Burgundy (#241015) volume matching Cycles Gate R2.1 master!
         vec3 obsidian = vec3(0.0014, 0.0005, 0.0008);
@@ -138,12 +152,12 @@ export function createAnatomicalVolumeMaterial(
         vec3 amberCatch = vec3(1.0, 0.38, 0.035);
         vec3 imperialCrimson = vec3(0.095, 0.005, 0.015);
 
-        float ridgeMask = pow(curv, 2.5) * ao;
+        float ridgeMask = safePow(curv, 2.5) * ao;
         vec3 baseCol = mix(obsidian, deepBurgundy, smoothstep(0.24, 0.68, curv) * ao);
         baseCol = mix(baseCol, warmRidge, ridgeMask * (0.40 + 0.60 * thick));
 
         // Subtle warm pulse wave traversing cortical gyri
-        float brainPulse = pow(0.5 + 0.5 * sin(dot(vWorldPos, normalize(vec3(0.55, 0.35, 0.65))) * 1.4 - uTime * 1.05), 3.0);
+        float brainPulse = safePow(0.5 + 0.5 * sin(dot(vWorldPos, normalize(vec3(0.55, 0.35, 0.65))) * 1.4 - uTime * 1.05), 3.0);
 
         vec3 col = baseCol * (0.38 + keyDiff * 0.62) * mix(0.32, 1.0, ao);
         col += imperialCrimson * backDiff * (0.22 + 0.32 * thick) * ao * mix(1.0, 1.35, uIsMobile);
@@ -216,6 +230,7 @@ export function createOpticalRibbonMaterial(options: {
       uReveal: { value: 1.0 },
     },
     vertexShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       attribute vec3 aOtherPos;
       attribute float aSide;
       attribute float aRadius;
@@ -265,7 +280,7 @@ export function createOpticalRibbonMaterial(options: {
         mvPos.xy += perp * aSide * halfW;
 
         vPointerHeat = exp(-distance(worldPos.xyz, uPointerWorld) * 1.45) * uPointerStrength;
-        vWave = pow(0.5 + 0.5 * sin(dot(worldPos.xyz, normalize(vec3(0.55, 0.35, 0.65))) * 1.6 - uTime * 1.05 + aSeed * 1.2), 2.8);
+        vWave = safePow(0.5 + 0.5 * sin(dot(worldPos.xyz, normalize(vec3(0.55, 0.35, 0.65))) * 1.6 - uTime * 1.05 + aSeed * 1.2), 2.8);
 
         vec4 clipPos = projectionMatrix * mvPos;
         if (uIsDataStream > 0.5) {
@@ -282,6 +297,7 @@ export function createOpticalRibbonMaterial(options: {
       }
     `,
     fragmentShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       uniform float uTime;
       uniform float uExposure;
       uniform float uAlphaScale;
@@ -310,7 +326,7 @@ export function createOpticalRibbonMaterial(options: {
         vec3 col = metallicGold;
         float speed = mix(0.24, 0.42, fract(vSeed * 3.17));
         float phase = fract(vProgress - uTime * speed + vSeed * 7.3);
-        float impulse = pow(smoothstep(0.78, 0.97, phase), 2.6) * (1.0 - smoothstep(0.97, 1.0, phase));
+        float impulse = safePow(smoothstep(0.78, 0.97, phase), 2.6) * (1.0 - smoothstep(0.97, 1.0, phase));
 
         if (vKind < 0.5) {
           // Primary geodesic trunks: luminous glowing golden pathways + champagne junctions
@@ -325,7 +341,7 @@ export function createOpticalRibbonMaterial(options: {
           col = mix(col, champagne, (1.0 - vProgress) * 0.44 + impulse * 0.72);
         } else if (vKind < 2.5) {
           // Cerebellar folia contours: symmetrical bell envelope
-          alphaEnv = pow(sin(clamp(vProgress, 0.0, 1.0) * 3.14159265), 0.70) * 0.98;
+          alphaEnv = safePow(sin(clamp(vProgress, 0.0, 1.0) * 3.14159265), 0.70) * 0.98;
           col = mix(emberAmber, metallicGold, 0.58 + impulse * 0.42);
           col = mix(col, champagne, impulse * 0.70);
         } else if (vKind < 3.5) {
@@ -339,7 +355,7 @@ export function createOpticalRibbonMaterial(options: {
           // Background orbital data streams: continuous wispy golden light arcs + bright traveling energy packets
           float streamBell = smoothstep(0.0, 0.18, vProgress) * (1.0 - smoothstep(0.82, 1.0, vProgress));
           float streamPhase = fract(vProgress - uTime * (0.14 + vSeed * 0.10) + vSeed * 11.7);
-          float packet = pow(smoothstep(0.82, 0.98, streamPhase), 2.8) * (1.0 - smoothstep(0.98, 1.0, streamPhase));
+          float packet = safePow(smoothstep(0.82, 0.98, streamPhase), 2.8) * (1.0 - smoothstep(0.98, 1.0, streamPhase));
           alphaEnv = streamBell * (0.48 + packet * 1.55) * vTextMask;
           col = mix(emberAmber * 0.95, champagne, packet * 0.95);
           impulse = packet * 1.35;
@@ -394,6 +410,7 @@ export function createTertiaryMicrofiberMaterial(): TertiaryMicrofiberShader {
       }
     `,
     fragmentShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       uniform float uTime;
       uniform float uExposure;
       uniform float uIsMobile;
@@ -403,7 +420,7 @@ export function createTertiaryMicrofiberMaterial(): TertiaryMicrofiberShader {
       varying float vSeed;
 
       void main() {
-        float bell = pow(sin(clamp(vProgress, 0.0, 1.0) * 3.14159265), 1.15);
+        float bell = safePow(sin(clamp(vProgress, 0.0, 1.0) * 3.14159265), 1.15);
         float shimmer = 0.72 + 0.28 * sin(uTime * 1.1 + vSeed * 19.0 + vProgress * 5.0);
         vec3 amberSilk = mix(vec3(0.76, 0.26, 0.015), vec3(0.95, 0.44, 0.05), bell);
         float alpha = bell * shimmer * mix(0.22, 0.30, uIsMobile) * uReveal;
@@ -443,6 +460,7 @@ export function createInstancedSynapticHubMaterial(): InstancedSynapticHubShader
       uReveal: { value: 1.0 },
     },
     vertexShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       attribute vec3 aHubPos;
       attribute float aTier;
       attribute float aSeed;
@@ -464,7 +482,7 @@ export function createInstancedSynapticHubMaterial(): InstancedSynapticHubShader
         vSeed = aSeed;
 
         // Independent staggered organic neural activation per hub
-        float wave = pow(0.5 + 0.5 * sin(uTime * mix(1.05, 1.75, aSeed) + aSeed * 18.85), 3.0);
+        float wave = safePow(0.5 + 0.5 * sin(uTime * mix(1.05, 1.75, aSeed) + aSeed * 18.85), 3.0);
         vPulse = wave;
 
         vec4 hubWorld = modelMatrix * vec4(aHubPos, 1.0);
@@ -483,6 +501,7 @@ export function createInstancedSynapticHubMaterial(): InstancedSynapticHubShader
       }
     `,
     fragmentShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       uniform float uExposure;
       uniform float uIsMobile;
       uniform float uReveal;
@@ -506,8 +525,9 @@ export function createInstancedSynapticHubMaterial(): InstancedSynapticHubShader
         float halo = exp(-dist * 5.2) * (vTier > 1.5 ? 0.72 : (vTier > 0.5 ? 0.52 : 0.34));
 
         // Subtle 6-spoke optical starburst diffraction strictly on Hero (2) and Mid (1) hubs
-        float angle = atan(p.y, p.x) + vSeed * 0.4 + 0.38;
-        float rays = pow(abs(cos(angle * 3.0)), 24.0) * exp(-dist * 3.8);
+        // Guard atan(0, 0) at exact hub center so D3D11/Intel drivers never produce NaN into Bloom FBOs
+        float angle = (dist > 1e-4 ? atan(p.y, p.x) : 0.0) + vSeed * 0.4 + 0.38;
+        float rays = safePow(abs(cos(angle * 3.0)), 24.0) * exp(-dist * 3.8);
         float starWeight = vTier > 1.5 ? 0.78 : (vTier > 0.5 ? 0.25 : 0.0);
 
         float edgeAA = 1.0 - smoothstep(0.72, 1.0, dist);
@@ -565,6 +585,7 @@ export function createClusteredParticleMaterial(isInterior = false): ClusteredPa
       uReveal: { value: 1.0 },
     },
     vertexShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       attribute float aSize;
       attribute float aSeed;
       attribute float aIsStem;
@@ -590,7 +611,7 @@ export function createClusteredParticleMaterial(isInterior = false): ClusteredPa
         pos.z += sin(uTime * 0.52 + aSeed * 17.0) * 0.008;
 
         vec4 worldPos = modelMatrix * vec4(pos, 1.0);
-        vWave = pow(0.5 + 0.5 * sin(dot(worldPos.xyz, normalize(vec3(0.55, 0.35, 0.65))) * 1.55 - uTime * 1.05 + aSeed * 3.14), 2.6);
+        vWave = safePow(0.5 + 0.5 * sin(dot(worldPos.xyz, normalize(vec3(0.55, 0.35, 0.65))) * 1.55 - uTime * 1.05 + aSeed * 3.14), 2.6);
         vPointerHeat = exp(-distance(worldPos.xyz, uPointerWorld) * 1.45) * uPointerStrength;
 
         vec4 mvPos = viewMatrix * worldPos;
@@ -662,6 +683,7 @@ export function createFlowingCurrentParticleMaterial(): FlowingCurrentParticleSh
       uIsPortraitMask: { value: 0.0 },
     },
     vertexShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       attribute vec3 aTangent;
       attribute float aProgress;
       attribute float aSpeed;
@@ -680,7 +702,7 @@ export function createFlowingCurrentParticleMaterial(): FlowingCurrentParticleSh
         vec3 pos = position + aTangent * ((cycle - aProgress) * 0.38);
 
         float endFade = smoothstep(0.0, 0.16, aProgress) * (1.0 - smoothstep(0.84, 1.0, aProgress));
-        float packet = pow(0.5 + 0.5 * sin((aProgress - uTime * aSpeed * 0.95 + aSeed * 11.7) * 6.283), 4.0);
+        float packet = safePow(0.5 + 0.5 * sin((aProgress - uTime * aSpeed * 0.95 + aSeed * 11.7) * 6.283), 4.0);
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         vec4 clipPos = projectionMatrix * mvPosition;
@@ -756,6 +778,7 @@ export function createDeepAtmosphereMaterial(): DeepAtmosphereShader {
       }
     `,
     fragmentShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       uniform float uTime;
       uniform float uAspect;
       uniform vec2 uBrainScreenUv;
@@ -822,7 +845,7 @@ export function createDeepAtmosphereMaterial(): DeepAtmosphereShader {
         vec3 color = obsidian;
         color += deepBurgundy * (0.35 + n1 * 0.75) * (0.30 + 0.70 * textDim);
         color += imperialCrimson * (brainAura * mix(1.05, 1.75, uIsMobile) + outerScatter * mix(0.22, 0.45, uIsMobile) * textDim + ptrGlow);
-        color += warmAmberHint * pow(brainAura, 2.5) * mix(0.35, 0.75, uIsMobile);
+        color += warmAmberHint * safePow(brainAura, 2.5) * mix(0.35, 0.75, uIsMobile);
 
         float edgeVignette = smoothstep(1.38, 0.20, length((uv - 0.5) * vec2(1.18, 1.22)));
         color = mix(obsidian, color, 0.26 + 0.74 * edgeVignette);
@@ -855,6 +878,7 @@ export function createCrimsonAuraMaterial(): CrimsonAuraShader {
       }
     `,
     fragmentShader: /* glsl */ `
+      ${GLSL_SAFE_MATH}
       uniform float uIsMobile;
       varying vec2 vUv;
       void main() {
@@ -862,13 +886,13 @@ export function createCrimsonAuraMaterial(): CrimsonAuraShader {
         float r = length(p);
         if (r > 1.0) discard;
 
-        float falloff = pow(1.0 - r, mix(2.5, 2.0, uIsMobile));
+        float falloff = safePow(1.0 - r, mix(2.5, 2.0, uIsMobile));
         vec3 deepCrimson = vec3(0.22, 0.018, 0.048) * mix(1.0, 1.55, uIsMobile);
         vec3 warmBurgundy = vec3(0.09, 0.010, 0.024) * mix(1.0, 1.4, uIsMobile);
         vec3 amberHint = vec3(0.14, 0.055, 0.012) * mix(1.0, 1.6, uIsMobile);
 
         vec3 col = mix(warmBurgundy, deepCrimson, smoothstep(0.15, 0.65, 1.0 - r));
-        col += amberHint * pow(max(0.0, 1.0 - r * 1.55), 2.4);
+        col += amberHint * safePow(1.0 - r * 1.55, 2.4);
 
         gl_FragColor = vec4(col, falloff * mix(0.42, 0.68, uIsMobile));
       }

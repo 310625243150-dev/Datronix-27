@@ -270,18 +270,21 @@ function buildDustField(
 }
 
 function SelectiveBloomRig() {
-  const { gl, scene, camera, size } = useThree();
+  const { gl, scene, camera, size, viewport } = useThree();
   const composerRef = useRef<EffectComposer | null>(null);
-  const bloomPassRef = useRef<UnrealBloomPass | null>(null);
 
   useEffect(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
     gl.toneMappingExposure = sceneManifest.lighting.exposure;
 
+    const initialSize = gl.getSize(new THREE.Vector2());
     const composer = new EffectComposer(gl);
     const renderPass = new RenderPass(scene, camera);
     const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(size.width, size.height),
+      new THREE.Vector2(
+        Math.max(1, initialSize.x * gl.getPixelRatio()),
+        Math.max(1, initialSize.y * gl.getPixelRatio()),
+      ),
       0.24,
       0.34,
       0.90,
@@ -293,19 +296,22 @@ function SelectiveBloomRig() {
     composer.addPass(outputPass);
 
     composerRef.current = composer;
-    bloomPassRef.current = bloomPass;
 
     return () => {
+      renderPass.dispose();
+      bloomPass.dispose();
+      outputPass.dispose();
       composer.dispose();
       composerRef.current = null;
-      bloomPassRef.current = null;
     };
-  }, [camera, gl, scene, size.height, size.width]);
+  }, [camera, gl, scene]);
 
   useEffect(() => {
-    composerRef.current?.setSize(size.width, size.height);
-    bloomPassRef.current?.setSize(size.width, size.height);
-  }, [size.width, size.height]);
+    const composer = composerRef.current;
+    if (!composer) return;
+    composer.setPixelRatio(viewport.dpr);
+    composer.setSize(size.width, size.height);
+  }, [size.height, size.width, viewport.dpr]);
 
   useFrame(() => {
     composerRef.current?.render();
@@ -637,13 +643,16 @@ function NeuralBrainRig({
     const dpr = gl.getPixelRatio();
     const aspect = size.width / Math.max(size.height, 1);
 
-    const perf = perfRef.current;
-    perf.frames += 1;
-    perf.accumMs += delta * 1000;
-    if (t > 2.5) {
-      perf.frameSamples.push(delta * 1000);
-      if (perf.frameSamples.length > 120) {
-        perf.frameSamples.shift();
+    // Ignore single resume spikes (> 250ms) from tab switches or offscreen scroll pauses
+    if (delta <= 0.25) {
+      const perf = perfRef.current;
+      perf.frames += 1;
+      perf.accumMs += delta * 1000;
+      if (t > 2.5) {
+        perf.frameSamples.push(delta * 1000);
+        if (perf.frameSamples.length > 120) {
+          perf.frameSamples.shift();
+        }
       }
     }
 

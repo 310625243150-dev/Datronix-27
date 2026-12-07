@@ -151,12 +151,12 @@ export function CinematicHeroGateway() {
       >
         {/* Continuous Full-Viewport 3D Neural Environment (Desktop, Landscape, & Mobile unified) */}
         <div aria-hidden="true" className="absolute inset-0">
-          {tier !== "fallback" && !contextLost ? (
+          {tier !== "fallback" ? (
             <NeuralBrainScene
               tier={tier}
               isMobileLayout={isMobileLayout}
               isLandscapeMobile={isLandscapeMobile}
-              isActive={canvasInView}
+              isActive={canvasInView && !contextLost}
               pointerRef={pointerRef}
               onTierDowngrade={setTier}
               onTelemetry={setTelemetry}
@@ -167,6 +167,7 @@ export function CinematicHeroGateway() {
               }}
               onContextRestored={() => {
                 setContextLost(false);
+                setSceneReady(true);
               }}
             />
           ) : null}
