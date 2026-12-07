@@ -24,3 +24,8 @@
 ## 3. Third-Party Software & Brand Assets
 - Next.js, React, Three.js, `@react-three/fiber`, `@react-three/drei`, GSAP, Lenis, Framer Motion, Lucide Icons: MIT / permissive open-source licenses.
 - Official Branding Assets: Owner-supplied `public/assets/branding/datronix-logo.png` and `datronix-icon.png` (all rights reserved to DATRONIX '27 / Easwari Engineering College). Temporary navbar emblem placeholder [datronix-emblem-placeholder.svg](../public/assets/branding/datronix-emblem-placeholder.svg) remains flagged under `PEND-004`.
+
+
+## 4. Gate B1 Awakening Previsualization Scripts & Clean-Room Preview Audio
+- **Awakening Rig & Deliverable Assembly (`cinematic/build_awakening_gate_b1.py`, `cinematic/build_gate_b1_deliverables.py`):** 100% original Python procedural animation, camera math, and PIL/NumPy/FFmpeg diagnostic pipelines extending only our own Gate R2.1 master scene (`cinematic/.renders/anatomical_brain_r2_1_lookdev.blend`) under `MIT / Original DATRONIX '27 Project Authorship`. Zero third-party 3D models, stock footage, or proprietary templates.
+- **Optional Clean-Room Audio Preview (`reviews/awakening/gate-b1/awakening-preview-audio.wav`, ignored from Git):** Synthesized programmatically in NumPy/Python `wave` (`48 kHz` 16-bit stereo PCM) using pure mathematical additive sine harmonics and exponential envelopes matching [sound-design-cue-sheet.md](../reviews/awakening/gate-b1/sound-design-cue-sheet.md); zero copyrighted samples or external audio packs.

@@ -14,11 +14,24 @@ Both the offline Blender pipeline and the live React Three Fiber scene read from
   - `vertical_fov_deg = 2 * atan(sensor_height / (2 * focal_length_mm))` -> `26.99 mm` lens ≈ `41.1°` / `26.38 mm` ≈ `42.0°` vertical FOV.
 
 ## Current Environment Audit Status
-- **Blender:** Not installed on this workstation (offline Cycles rendering is currently blocked until Blender 4.2+ LTS is installed).
-- **FFmpeg / FFprobe:** Not installed on this workstation (WebM/MP4 encoding is blocked until FFmpeg is installed).
-- **Approval Gate Status:** **Gate A** (Visual Look Development — awaiting owner review).
+- **Blender:** Verified **Blender 5.3.0** (`NVIDIA GeForce RTX 5050 Laptop GPU`, `OPTIX` backend).
+- **FFmpeg / FFprobe:** Verified **FFmpeg 9.1** & **FFprobe 9.1**.
+- **Approval Gate Status:** **Gate B1 Complete on `feature/awakening-cinematic`** (awaiting owner review before Gate B2 production renders & Gate C website integration).
 
-## Usage (Once Blender & FFmpeg Are Installed)
+## Gate B1 Awakening Previsualization (`build_awakening_gate_b1.py`)
+```bash
+# 1. Generate desktop & mobile .blend rigs plus calibrated 6 keyframe PNGs
+blender -b --python cinematic/build_awakening_gate_b1.py -- --mode keyframes
+
+# 2. Render 180-frame Desktop (960x540 @ 24fps) and Mobile (540x960 @ 24fps) sequences
+blender -b --python cinematic/build_awakening_gate_b1.py -- --mode desktop
+blender -b --python cinematic/build_awakening_gate_b1.py -- --mode mobile
+
+# 3. Assemble H.264 MP4 previews, storyboards, WebGL handoff checks, diagrams, audio WAV & manifests
+python cinematic/build_gate_b1_deliverables.py
+```
+
+## Legacy Gate A / B / C Planned Runner Reference
 ```bash
 # 1. Generate low-res Gate A offline stills (desktop + mobile)
 blender --background --python cinematic/render-preview.py -- --mode stills

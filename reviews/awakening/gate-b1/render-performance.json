@@ -1,0 +1,160 @@
+{
+  "gpu": {
+    "backend": "OPTIX",
+    "deviceName": "NVIDIA GeForce RTX 5050 Laptop GPU"
+  },
+  "keyframes": [
+    {
+      "file": "01-spark-keyframe.png",
+      "composition": "desktop",
+      "frame": 12,
+      "tSec": 0.5,
+      "act": "Act I - The Spark",
+      "renderSec": 2.39,
+      "vramUsedMiB": 1862,
+      "gpuUtilPct": 13
+    },
+    {
+      "file": "02-convergence-keyframe.png",
+      "composition": "desktop",
+      "frame": 41,
+      "tSec": 1.71,
+      "act": "Act II - Convergence",
+      "renderSec": 0.46,
+      "vramUsedMiB": 1944,
+      "gpuUtilPct": 26
+    },
+    {
+      "file": "03-formation-keyframe.png",
+      "composition": "desktop",
+      "frame": 75,
+      "tSec": 3.13,
+      "act": "Act III - Formation",
+      "renderSec": 41.32,
+      "vramUsedMiB": 3963,
+      "gpuUtilPct": 0
+    },
+    {
+      "file": "04-awakening-keyframe.png",
+      "composition": "desktop",
+      "frame": 113,
+      "tSec": 4.71,
+      "act": "Act IV - Awakening",
+      "renderSec": 21.86,
+      "vramUsedMiB": 4397,
+      "gpuUtilPct": 9
+    },
+    {
+      "file": "05-revelation-desktop.png",
+      "composition": "desktop",
+      "frame": 180,
+      "tSec": 7.5,
+      "act": "Act V - Revelation (Desktop)",
+      "renderSec": 9.67,
+      "vramUsedMiB": 4401,
+      "gpuUtilPct": 80
+    },
+    {
+      "file": "06-revelation-mobile.png",
+      "composition": "mobile",
+      "frame": 180,
+      "tSec": 7.5,
+      "act": "Act V - Revelation (Mobile)",
+      "renderSec": 75.1,
+      "vramUsedMiB": 4431,
+      "gpuUtilPct": 10
+    }
+  ],
+  "desktopSequence": {
+    "composition": "desktop",
+    "framesTotal": 180,
+    "framesRendered": 22,
+    "framesSkippedExisting": 158,
+    "elapsedSec": 432.12,
+    "secPerFrame": 19.642,
+    "peakVramMiB": 937,
+    "validation": {
+      "framesFound": 180,
+      "expectedFrames": 180,
+      "missingFrames": [],
+      "badDimensionFrames": [],
+      "firstFrameMeanLuma": 0.08,
+      "peakMeanLuma": 31.3,
+      "peakLumaFrame": 144,
+      "finalFrameMeanLuma": 30.15,
+      "unintendedWhiteFrames": []
+    },
+    "mp4": {
+      "file": "09-desktop-cinematic-preview.mp4",
+      "sizeBytes": 4707465,
+      "sizeMB": 4.489,
+      "width": 960,
+      "height": 540,
+      "fps": "24/1",
+      "nbFrames": 180,
+      "durationSec": 7.5
+    }
+  },
+  "mobileSequence": {
+    "composition": "mobile",
+    "framesTotal": 180,
+    "framesRendered": 59,
+    "framesSkippedExisting": 121,
+    "elapsedSec": 1024.46,
+    "secPerFrame": 17.364,
+    "peakVramMiB": 1021,
+    "validation": {
+      "framesFound": 180,
+      "expectedFrames": 180,
+      "missingFrames": [],
+      "badDimensionFrames": [],
+      "firstFrameMeanLuma": 0.08,
+      "peakMeanLuma": 36.19,
+      "peakLumaFrame": 100,
+      "finalFrameMeanLuma": 30.43,
+      "unintendedWhiteFrames": []
+    },
+    "mp4": {
+      "file": "10-mobile-cinematic-preview.mp4",
+      "sizeBytes": 4828904,
+      "sizeMB": 4.605,
+      "width": 540,
+      "height": 960,
+      "fps": "24/1",
+      "nbFrames": 180,
+      "durationSec": 7.5
+    }
+  },
+  "optionalAudio": {
+    "file": "awakening-preview-audio.wav",
+    "sampleRateHz": 48000,
+    "durationSec": 7.5,
+    "sizeBytes": 1440044
+  },
+  "futureGateB2Targets": {
+    "desktop": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 30,
+      "frames": 225,
+      "durationSec": 7.5,
+      "samples": "64-128 Adaptive",
+      "motionBlurShutter": 0.3,
+      "targetSizeMB": "2-5"
+    },
+    "mobile": {
+      "resolution": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "frames": 225,
+      "durationSec": 7.5,
+      "samples": "64-96 Adaptive",
+      "motionBlurShutter": 0.3,
+      "targetSizeMB": "1-2.5"
+    }
+  }
+}

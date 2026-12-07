@@ -8,13 +8,13 @@
 
 ## 2. Section-by-Section Behaviour
 
-### 1. The Awakening (7.5s Hybrid Opening Choreography — Gate B/C)
-- **Act I — The Spark (0.0–1.0s):** Macro obsidian darkness, single luminous golden particle, slow dolly approach.
-- **Act II — The Convergence (1.0–2.4s):** Thousands of golden particles along curved streams with orbital camera movement.
-- **Act III — The Emergence (2.4–3.8s):** Growing neural connections form a 3D data sphere with travelling signals.
-- **Act IV — The Awakening (3.8–5.5s):** Morph into the fibre-optic anatomical neural brain with champagne-gold wave & crimson atmospheric lighting.
-- **Act V — The Revelation (5.5–7.5s):** Reposition into matched hero composition (`cinematic/scene-manifest.json`), crossfade (`~0.7s`) into live WebGL, reveal wordmark & staggered HTML elements.
-- **Rules:** Pre-rendered Blender/Cycles VP9 WebM + H.264 MP4, explicit **Skip Intro** + `Esc`, `sessionStorage` persistence, `Replay Awakening`, autoplay-rejection/data-saver/anchor-link/reduced-motion safety, no audio.
+### 1. The Awakening (7.5s Hybrid Opening Choreography — Gate B1 Previsualization Complete)
+- **Act I — The Spark (0.0–1.0s):** Macro obsidian darkness, single luminous golden spark (`Seed 27022027` ambient ember dust), subtle exponential dolly approach.
+- **Act II — Convergence (1.0–2.4s):** Golden particles converge inward along curved orbital arcs with rising crimson nebula backdrop (`#241015`/`#9B1B30`).
+- **Act III — Formation (2.4–3.8s):** Anatomical cortical fold network illuminates radially around the glowing synaptic hubs (`CorticalSulc` contours + primary optical trunks).
+- **Act IV — Awakening (3.8–5.5s):** Bilateral hemispheres, cerebellum, and helical brainstem dissolve activate under volumetric deep-burgundy glass lighting and champagne-gold synaptic waves.
+- **Act V — Revelation (5.5–7.5s):** Eased deceleration (`5.5–6.8s`) + silent matched micro-hold (`6.8–7.5s`) aligning deterministically (`verticalFovDeg: 42.0`, `blenderSensorFit: VERTICAL`, `blenderFinalFocalLengthMm: 31.261`) to the live `02a1fc8` WebGL hero (`reviews/awakening/gate-b1/handoff-manifest.json`).
+- **Gate B1 Deliverables & Scope:** Pre-rendered Blender 5.3.0 OptiX H.264 previews (`960×540` desktop & native vertical `540×960` mobile @ `24fps` / `180` frames / `7.5s`, zero baked HTML/UI text), 12-panel storyboards, 3-panel Blender-vs-WebGL handoff checks, camera path diagram, optional clean-room `48 kHz` WAV preview + cue sheet (`reviews/awakening/gate-b1/sound-design-cue-sheet.md`). Production `1080p`/`30fps` rendering (Gate B2), Skip Intro + `Esc` / `sessionStorage` playback controller, and ScrollTrigger Neural Passage remain deferred to Gate B2/C.
 
 ### 2. The Core & Neural Passage (Gate A Complete / Gate C Scroll Journey)
 - **Interactive Hero (Gate A1 / A1.2 / A1.1 Final `APPROVED` + Procedural Brain V2):** 6-layer **Hybrid Neural Intelligence** light entity (`25,608` procedural bilateral vertices generated from seed `27022027`, `14,236` primary `RK2` cortical-contour `N × ∇sulc` filaments including gyral trunks, cerebellar folia, & callosal bridges, `6,064` secondary filaments, `3,420` deep interior optical tracts, `4,800` radial-damped volumetric interior data particles, `460` champagne synaptic hubs, `42` braided multi-strand flowing data ribbons with tiered hierarchy and spatial text-zone attenuation, grazing-angle anti-stacking + dark sulcal channel masking, and an inner `0.84`-scaled `colorWrite: false` watertight `51,200`-triangle depth-only occluder). Uses ACES Filmic `0.96` exposure + selective bloom (`0.90 / 0.25 / 0.35`), mobile MSAA + `1.85` DPR inside the `1.15M` budget, adaptive pixel budgets (`5M` High / `2.5M` Balanced / `1.15M` Mobile), post-render full-pass draw-call + P50/P95 telemetry, hysteresis adaptation, `gl.compile` warmup, `--fluid-ui` 4K/ultrawide scaling, `1024x768` non-clipping boundary framing, compact 2-column mobile landscape layout, and static SVG fallback (`posterSrc`-ready for Gate A2).

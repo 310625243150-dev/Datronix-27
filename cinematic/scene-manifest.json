@@ -253,5 +253,20 @@
       { "id": "act-4-the-awakening", "start": 3.8, "end": 5.5, "description": "Morph into fibre-optic anatomical brain with champagne-gold wave and crimson aura." },
       { "id": "act-5-the-revelation", "start": 5.5, "end": 7.5, "description": "Reposition into final matched hero composition; crossfade to interactive WebGL." }
     ]
+  },
+  "awakeningGateB1": {
+    "status": "PREVISUALIZATION_COMPLETE_PENDING_REVIEW",
+    "branch": "feature/awakening-cinematic",
+    "approvedHeroBaseline": "02a1fc8",
+    "previewFps": 24,
+    "previewFrames": 180,
+    "durationSeconds": 7.5,
+    "desktopPreviewResolution": [960, 540],
+    "mobilePreviewResolution": [540, 960],
+    "handoffManifest": "reviews/awakening/gate-b1/handoff-manifest.json",
+    "performanceReport": "reviews/awakening/gate-b1/render-performance.json",
+    "soundDesignCueSheet": "reviews/awakening/gate-b1/sound-design-cue-sheet.md",
+    "scriptRig": "cinematic/build_awakening_gate_b1.py",
+    "scriptDeliverables": "cinematic/build_gate_b1_deliverables.py"
   }
 }
