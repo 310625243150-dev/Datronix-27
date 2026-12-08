@@ -21,12 +21,26 @@ export interface TrifectaPricingTier {
   isPriceConfigured: boolean;
 }
 
+export interface OfficeBearerInput {
+  id: string;
+  name: string;
+  designation: string;
+  portrait: string | null;
+  displayOrder: number;
+  department?: string;
+  isActive?: boolean;
+  isPlaceholder?: boolean;
+}
+
 export interface OfficeBearerRecord {
   id: string;
+  name: string;
   fullName: string;
   designation: string;
+  portrait: string | null;
   photoUrl: string | null;
   displayOrder: number;
+  department?: string;
   isActive: boolean;
   isPlaceholder: boolean;
 }

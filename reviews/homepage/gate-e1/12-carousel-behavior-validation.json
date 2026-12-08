@@ -1,0 +1,90 @@
+{
+  "recordCount": 47,
+  "viewportDeferral": {
+    "beforeScroll": {
+      "viewportActive": "false",
+      "timelineInitialized": "false",
+      "virtualIndex": "0.000",
+      "portraitImgsMountedAtHero": 0,
+      "totalCards": 47,
+      "docHeightBefore": 6386
+    },
+    "afterScrollViewportActive": "true",
+    "afterScrollTimelineInitialized": "true",
+    "scrolledAwayState": "false",
+    "repeatedEnterExit": [
+      {
+        "away": "false",
+        "back": "true"
+      },
+      {
+        "away": "false",
+        "back": "true"
+      },
+      {
+        "away": "false",
+        "back": "true"
+      }
+    ]
+  },
+  "measuredGeometry": {
+    "maxCenterScaleAttr": 1.28,
+    "maxCenterVisualRatio": 1.28,
+    "firstSampleCard0LeftPx": 556.3,
+    "movedLeftwardCard0LeftPx": 351.6,
+    "docHeightStableDuringAnimation": true,
+    "docHeightPx": [
+      6386
+    ]
+  },
+  "measuredTiming": {
+    "observedCard0FirstMoveSec": 1.757,
+    "observedCard1ReachSec": 2.761,
+    "observedCard1HoldEndSec": 4.92,
+    "observedCard2ReachSec": 5.817,
+    "computedCycle1To2Sec": 3.06,
+    "computedHold1Sec": 2.16,
+    "computedTransition1To2Sec": 0.9
+  },
+  "hoverNoPause": {
+    "vBeforeHover": 2,
+    "vAfter2_4sHover": 3,
+    "advancedWhileHovered": true
+  },
+  "manualPauseAndResume": {
+    "vAtPauseStart": 3,
+    "vAfter2_2sPaused": 3,
+    "frozenWhilePaused": true,
+    "afterScrollAwayAndBack": {
+      "v": 3,
+      "paused": "true"
+    },
+    "vAfter2_4sResume": 3.975,
+    "resumedMoving": true
+  },
+  "keyboardNavigation": {
+    "before": 4,
+    "afterArrowRight": 5,
+    "afterArrowLeft": 4
+  },
+  "touchSwipeMobile": {
+    "centerBeforeSwipe": 0,
+    "centerAfterSwipe": 1,
+    "virtualIndexAfter3_4s": 2,
+    "autoCyclingResumedAfterSwipe": true
+  },
+  "seamlessWrapBoundary": {
+    "seekedToLastCard47Index": 46,
+    "indexAfter3_4sTransition": 0,
+    "wrappedToCard0": true
+  },
+  "reducedMotionAccessibility": {
+    "directoryVisible": true,
+    "directoryRecordCount": 47,
+    "isPausePressed": "true",
+    "vIdx0": "0.000",
+    "vIdxAfter2s": "0.000",
+    "motionPaused": true
+  },
+  "errors": []
+}

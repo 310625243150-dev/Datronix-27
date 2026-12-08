@@ -7,9 +7,13 @@ import { ChevronLeft, ChevronRight, Pause, Play, Users } from "lucide-react";
 import { GoldHairlineDivider } from "@/components/ui/GoldHairlineDivider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { OFFICE_BEARERS_PLACEHOLDERS } from "@/data/office-bearers";
-import { getPrefersReducedMotion } from "@/lib/webgl";
+import {
+  getCircularRelativeOffset,
+  OFFICE_BEARERS_CONFIG,
+  OFFICE_BEARERS_PLACEHOLDERS,
+} from "@/data/office-bearers";
 import { cn } from "@/lib/utils";
+import { getPrefersReducedMotion } from "@/lib/webgl";
 import type { OfficeBearerRecord } from "@/types/domain";
 
 export interface OfficeBearersTimingConfig {
@@ -22,6 +26,9 @@ export interface OfficeBearersTimingConfig {
 }
 
 interface OfficeBearersCarouselProps extends OfficeBearersTimingConfig {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
   records?: readonly OfficeBearerRecord[];
 }
 
@@ -31,10 +38,13 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 export function OfficeBearersCarousel({
+  eyebrow = OFFICE_BEARERS_CONFIG.eyebrow,
+  title = OFFICE_BEARERS_CONFIG.title,
+  description = OFFICE_BEARERS_CONFIG.description,
   records = OFFICE_BEARERS_PLACEHOLDERS,
-  holdSeconds = 1.8,
-  transitionSeconds = 1.3,
-  centerScale = 1.28,
+  holdSeconds = OFFICE_BEARERS_CONFIG.holdSeconds,
+  transitionSeconds = OFFICE_BEARERS_CONFIG.transitionSeconds,
+  centerScale = OFFICE_BEARERS_CONFIG.centerScale,
 }: OfficeBearersCarouselProps) {
   const activeRecords = useMemo(
     () =>
@@ -49,23 +59,70 @@ export function OfficeBearersCarousel({
   const stepDuration = holdSeconds + transitionSeconds;
   const totalLoopDuration = count * stepDuration;
 
+  const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const glowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const highlightBorderRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrimRefs = useRef<(HTMLDivElement | null)[]>([]);
   const activeIndexLabelRef = useRef<HTMLSpanElement>(null);
+
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const animStateRef = useRef({ virtualIndex: 0 });
   const metricsRef = useRef({
     viewportWidth: 1200,
-    cardWidth: 236,
-    slotStride: 276,
+    cardWidth: 244,
+    slotStride: 288,
+    visibleRadius: 5.5,
   });
-  const touchStartXRef = useRef<number | null>(null);
+  const isNearViewportRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const reducedMotionRef = useRef(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const lastPortraitCenterRef = useRef<number>(-1);
 
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasEnteredProximity, setHasEnteredProximity] = useState(false);
   const [showDirectory, setShowDirectory] = useState(false);
+  const [mountedIndices, setMountedIndices] = useState<Set<number>>(
+    () => new Set(),
+  );
+  const [failedPortraits, setFailedPortraits] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const markWindowPortraits = useCallback(
+    (centerIdx: number, force = false) => {
+      if (count === 0) {
+        return;
+      }
+      if (!force && lastPortraitCenterRef.current === centerIdx) {
+        return;
+      }
+      lastPortraitCenterRef.current = centerIdx;
+
+      const prefetchRadius = Math.max(
+        5,
+        Math.ceil(metricsRef.current.visibleRadius) + 2,
+      );
+      setMountedIndices((prev) => {
+        let changed = false;
+        const next = new Set(prev);
+        for (let offset = -prefetchRadius; offset <= prefetchRadius; offset++) {
+          const targetIdx = (((centerIdx + offset) % count) + count) % count;
+          const rec = activeRecords[targetIdx];
+          if (rec && (rec.photoUrl || rec.portrait) && !next.has(targetIdx)) {
+            next.add(targetIdx);
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    },
+    [activeRecords, count],
+  );
 
   const updateCardTransforms = useCallback(() => {
     if (count === 0) {
@@ -73,7 +130,8 @@ export function OfficeBearersCarousel({
     }
 
     const vIdx = animStateRef.current.virtualIndex;
-    const { viewportWidth, cardWidth, slotStride } = metricsRef.current;
+    const { viewportWidth, cardWidth, slotStride, visibleRadius } =
+      metricsRef.current;
     const centerOriginX = viewportWidth / 2 - cardWidth / 2;
 
     const currentCenter = ((Math.round(vIdx) % count) + count) % count;
@@ -86,20 +144,19 @@ export function OfficeBearersCarousel({
       activeIndexLabelRef.current.textContent = `${displayNum} / ${count}`;
     }
 
+    if (hasEnteredProximity) {
+      markWindowPortraits(currentCenter);
+    }
+
     for (let i = 0; i < count; i++) {
       const card = cardRefs.current[i];
       if (!card) {
         continue;
       }
 
-      // Circular shortest modular offset for seamless N-to-1 wrap
-      let rel = (((i - vIdx) % count) + count) % count;
-      if (rel > count / 2) {
-        rel -= count;
-      }
-
+      const rel = getCircularRelativeOffset(i, vIdx, count);
       const absRel = Math.abs(rel);
-      const isVisible = absRel <= 5.2;
+      const isVisible = absRel <= visibleRadius;
 
       if (!isVisible) {
         card.style.visibility = "hidden";
@@ -110,29 +167,99 @@ export function OfficeBearersCarousel({
       card.style.visibility = "visible";
       card.style.pointerEvents = "auto";
 
-      // Smooth focus curve peaking at exact center (rel === 0)
+      // Smooth focus curve peaking at exact horizontal center (rel === 0)
       const focus = 1 - smoothstep(0, 1.15, absRel);
       const scale = 0.88 + (centerScale - 0.88) * focus;
-      const opacity = 0.44 + 0.56 * focus;
-      const brightness = 0.72 + 0.36 * focus;
+      const opacity = 0.46 + 0.54 * focus;
       const zIndex = Math.round(50 - absRel * 8);
       const xPx = centerOriginX + rel * slotStride;
 
       card.style.transform = `translate3d(${xPx.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)})`;
       card.style.opacity = opacity.toFixed(3);
-      card.style.filter = `brightness(${brightness.toFixed(3)})`;
       card.style.zIndex = String(zIndex);
-      card.style.borderColor = `rgba(212, 175, 55, ${(0.22 + 0.68 * focus).toFixed(3)})`;
       card.dataset.cardScale = scale.toFixed(3);
 
       const glow = glowRefs.current[i];
       if (glow) {
         glow.style.opacity = focus.toFixed(3);
       }
-    }
-  }, [centerScale, count]);
 
-  // Measure viewport & responsive card stride without restarting animation
+      const highlightBorder = highlightBorderRefs.current[i];
+      if (highlightBorder) {
+        highlightBorder.style.opacity = focus.toFixed(3);
+      }
+
+      const scrim = scrimRefs.current[i];
+      if (scrim) {
+        scrim.style.opacity = ((1 - focus) * 0.36).toFixed(3);
+      }
+    }
+  }, [centerScale, count, hasEnteredProximity, markWindowPortraits]);
+
+  const ensureTimeline = useCallback(() => {
+    if (timelineRef.current || count === 0) {
+      return timelineRef.current;
+    }
+
+    const tl = gsap.timeline({
+      repeat: -1,
+      paused: true,
+      onUpdate: updateCardTransforms,
+    });
+
+    for (let k = 0; k < count; k++) {
+      // Equal center hold at card k
+      tl.to(animStateRef.current, {
+        virtualIndex: k,
+        duration: holdSeconds,
+        ease: "none",
+      });
+
+      // Smooth leftward transition to card k + 1
+      tl.to(animStateRef.current, {
+        virtualIndex: k + 1,
+        duration: transitionSeconds,
+        ease: "power2.inOut",
+      });
+    }
+
+    timelineRef.current = tl;
+    if (sectionRef.current) {
+      sectionRef.current.dataset.timelineInitialized = "true";
+    }
+    return tl;
+  }, [count, holdSeconds, transitionSeconds, updateCardTransforms]);
+
+  const syncPlaybackState = useCallback(() => {
+    const shouldRun =
+      isNearViewportRef.current &&
+      !userPausedRef.current &&
+      !reducedMotionRef.current &&
+      !document.hidden;
+
+    const tl = timelineRef.current;
+    if (shouldRun) {
+      const activeTl = tl ?? ensureTimeline();
+      if (activeTl && activeTl.paused()) {
+        activeTl.play();
+      }
+      setIsPlaying(true);
+    } else {
+      if (tl && !tl.paused()) {
+        tl.pause();
+      }
+      setIsPlaying(false);
+    }
+
+    if (sectionRef.current) {
+      sectionRef.current.dataset.viewportActive = String(
+        isNearViewportRef.current,
+      );
+      sectionRef.current.dataset.userPaused = String(userPausedRef.current);
+    }
+  }, [ensureTimeline]);
+
+  // Measure container & responsive card geometry without restarting animation
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) {
@@ -141,12 +268,15 @@ export function OfficeBearersCarousel({
 
     const measure = () => {
       const w = viewport.clientWidth;
-      const cardW = w < 640 ? 200 : 236;
-      const gap = w < 640 ? 28 : 42;
+      const cardW = w < 640 ? 204 : 244;
+      const gap = w < 640 ? 28 : 44;
+      const stride = cardW + gap;
+      const radius = Math.max(3.2, w / stride / 2 + 1.5);
       metricsRef.current = {
         viewportWidth: w,
         cardWidth: cardW,
-        slotStride: cardW + gap,
+        slotStride: stride,
+        visibleRadius: radius,
       };
       updateCardTransforms();
     };
@@ -157,133 +287,216 @@ export function OfficeBearersCarousel({
     return () => ro.disconnect();
   }, [updateCardTransforms]);
 
-  // Build deterministic infinite GSAP timeline: 1.8s hold -> 1.3s ease-in-out step
+  // Reduced-motion media query listener (does not build timeline on initial hero load)
   useEffect(() => {
-    if (count === 0) {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const applyReduced = () => {
+      const prefers = getPrefersReducedMotion();
+      reducedMotionRef.current = prefers;
+      setReducedMotion(prefers);
+      syncPlaybackState();
+    };
+
+    applyReduced();
+    mq.addEventListener("change", applyReduced);
+    return () => {
+      mq.removeEventListener("change", applyReduced);
+    };
+  }, [syncPlaybackState]);
+
+  // Viewport-deferred lifecycle: defer timeline creation/ticking & portrait mounting until near viewport
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root || count === 0) {
       return;
     }
 
-    const prefersReduced = getPrefersReducedMotion();
-    setReducedMotion(prefersReduced);
-
-    const tl = gsap.timeline({
-      repeat: -1,
-      paused: prefersReduced,
-      onUpdate: updateCardTransforms,
-    });
-
-    for (let k = 0; k < count; k++) {
-      // Equal 1.8s center hold at card k
-      tl.to(animStateRef.current, {
-        virtualIndex: k,
-        duration: holdSeconds,
-        ease: "none",
-      });
-
-      // Smooth 1.3s right-to-left transition to card k + 1
-      tl.to(animStateRef.current, {
-        virtualIndex: k + 1,
-        duration: transitionSeconds,
-        ease: "power2.inOut",
-      });
-    }
-
-    timelineRef.current = tl;
     updateCardTransforms();
 
-    if (prefersReduced) {
-      setIsPlaying(false);
-    } else {
-      setIsPlaying(true);
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) {
+          return;
+        }
+        const near = entry.isIntersecting;
+        isNearViewportRef.current = near;
+
+        if (near) {
+          setHasEnteredProximity(true);
+          const centerIdx =
+            ((Math.round(animStateRef.current.virtualIndex) % count) + count) %
+            count;
+          markWindowPortraits(centerIdx, true);
+        }
+
+        syncPlaybackState();
+      },
+      {
+        rootMargin: "320px 0px",
+        threshold: 0.01,
+      },
+    );
+
+    observer.observe(root);
+
+    const onVisibilityChange = () => {
+      syncPlaybackState();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
-      tl.kill();
-      timelineRef.current = null;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+        timelineRef.current = null;
+      }
+      if (root) {
+        root.dataset.timelineInitialized = "false";
+        root.dataset.viewportActive = "false";
+      }
     };
-  }, [count, holdSeconds, transitionSeconds, updateCardTransforms]);
+  }, [count, markWindowPortraits, syncPlaybackState, updateCardTransforms]);
 
   const togglePlayback = () => {
-    const tl = timelineRef.current;
+    setHasEnteredProximity(true);
+    const tl = ensureTimeline();
     if (!tl) {
       return;
     }
 
-    if (tl.paused()) {
-      tl.play();
-      setIsPlaying(true);
+    if (userPausedRef.current || tl.paused()) {
+      userPausedRef.current = false;
+      // Allow manual Play even if OS reduced motion was enabled only via explicit button action
+      if (reducedMotionRef.current) {
+        tl.play();
+        setIsPlaying(true);
+      } else {
+        isNearViewportRef.current = true;
+        syncPlaybackState();
+      }
     } else {
+      userPausedRef.current = true;
       tl.pause();
       setIsPlaying(false);
+    }
+
+    if (sectionRef.current) {
+      sectionRef.current.dataset.userPaused = String(userPausedRef.current);
     }
   };
 
   const stepToOffset = (delta: -1 | 1) => {
-    const tl = timelineRef.current;
-    if (!tl || count === 0) {
+    if (count === 0) {
       return;
     }
-
+    setHasEnteredProximity(true);
+    const tl = ensureTimeline();
     const currentRounded = Math.round(animStateRef.current.virtualIndex);
     const nextSlot = (((currentRounded + delta) % count) + count) % count;
-    tl.seek(nextSlot * stepDuration, false);
+    if (tl) {
+      tl.seek(nextSlot * stepDuration, false);
+    }
     animStateRef.current.virtualIndex = nextSlot;
     updateCardTransforms();
+    syncPlaybackState();
+  };
+
+  const seekToIndex = (index: number) => {
+    if (count === 0) {
+      return;
+    }
+    setHasEnteredProximity(true);
+    const clamped = ((index % count) + count) % count;
+    const tl = ensureTimeline();
+    if (tl) {
+      tl.seek(clamped * stepDuration, false);
+    }
+    animStateRef.current.virtualIndex = clamped;
+    updateCardTransforms();
+    syncPlaybackState();
   };
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-    touchStartXRef.current = event.touches[0]?.clientX ?? null;
+    const touch = event.touches[0];
+    if (!touch) {
+      return;
+    }
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
-    const startX = touchStartXRef.current;
-    const endX = event.changedTouches[0]?.clientX ?? null;
-    touchStartXRef.current = null;
+    const start = touchStartRef.current;
+    const touch = event.changedTouches[0];
+    touchStartRef.current = null;
 
-    if (startX === null || endX === null) {
+    if (!start || !touch) {
       return;
     }
 
-    const diff = endX - startX;
-    if (Math.abs(diff) > 36) {
-      stepToOffset(diff < 0 ? 1 : -1);
+    const diffX = touch.clientX - start.x;
+    const diffY = touch.clientY - start.y;
+
+    // Require clear horizontal intent so vertical page scrolling is never disrupted
+    if (Math.abs(diffX) > 36 && Math.abs(diffX) > Math.abs(diffY) * 1.15) {
+      stepToOffset(diffX < 0 ? 1 : -1);
+    }
+  };
+
+  const handleViewportKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+  ) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      stepToOffset(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      stepToOffset(1);
+    } else if (event.key === " ") {
+      event.preventDefault();
+      togglePlayback();
     }
   };
 
   return (
     <section
       id="office-bearers"
+      ref={sectionRef}
+      data-viewport-active="false"
+      data-user-paused="false"
+      data-timeline-initialized="false"
       aria-labelledby="office-bearers-heading"
-      className="relative overflow-x-clip py-24"
+      className="relative overflow-x-clip bg-[#0D0809] py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="space-y-3">
             <SectionHeading
-              eyebrow="04 // Office Bearers"
-              title="Department Leadership"
+              eyebrow={eyebrow}
+              title={title}
               headingId="office-bearers-heading"
-              description="Featuring all 47 department office bearers in an uninterrupted center-spotlight showcase. Hovering never interrupts playback."
+              description={description}
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge
               status="upcoming"
-              label={`${count} Placeholders • ${totalLoopDuration.toFixed(1)}s Loop`}
+              label={`${count} Members · ${totalLoopDuration.toFixed(1)}s Cycle`}
             />
 
-            {/* Explicit Accessibility Controls (Pause/Play, Prev/Next, Directory) */}
+            {/* Explicit Accessibility Controls (Min 44px height for touch ergonomics) */}
             <div
               role="group"
               aria-label="Office Bearers Carousel Controls"
-              className="flex items-center gap-2"
+              className="flex flex-wrap items-center gap-2"
             >
               <button
                 type="button"
                 onClick={() => stepToOffset(-1)}
                 aria-label="Previous office bearer"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[#D4AF37]/35 bg-[#241015]/80 text-[#F5E6B8] transition-colors hover:border-[#F5E6B8] hover:bg-[#9B1B30]/50"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm border border-[#D4AF37]/35 bg-[#241015]/85 text-[#F5E6B8] transition-colors hover:border-[#F5E6B8] hover:bg-[#9B1B30]/55"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -297,7 +510,7 @@ export function OfficeBearersCarousel({
                     ? "Pause office bearers carousel"
                     : "Play office bearers carousel"
                 }
-                className="inline-flex h-9 items-center gap-2 rounded-sm border border-[#D4AF37]/50 bg-[#241015] px-3.5 font-[family-name:var(--font-space)] text-xs font-medium uppercase tracking-wider text-[#F5E6B8] transition-colors hover:border-[#F5E6B8] hover:bg-[#9B1B30]/60"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-[#D4AF37]/55 bg-[#241015] px-4 font-[family-name:var(--font-space)] text-xs font-medium uppercase tracking-wider text-[#F5E6B8] transition-colors hover:border-[#F5E6B8] hover:bg-[#9B1B30]/65"
               >
                 {isPlaying ? (
                   <>
@@ -316,16 +529,20 @@ export function OfficeBearersCarousel({
                 type="button"
                 onClick={() => stepToOffset(1)}
                 aria-label="Next office bearer"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-[#D4AF37]/35 bg-[#241015]/80 text-[#F5E6B8] transition-colors hover:border-[#F5E6B8] hover:bg-[#9B1B30]/50"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm border border-[#D4AF37]/35 bg-[#241015]/85 text-[#F5E6B8] transition-colors hover:border-[#F5E6B8] hover:bg-[#9B1B30]/55"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
-                onClick={() => setShowDirectory((prev) => !prev)}
+                onClick={() => {
+                  setHasEnteredProximity(true);
+                  setShowDirectory((prev) => !prev);
+                }}
                 aria-expanded={showDirectory}
-                className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-[#D4AF37]/30 bg-[#0D0809]/80 px-3 font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-wider text-[#FFF5ED]/80 transition-colors hover:border-[#D4AF37] hover:text-[#F5E6B8]"
+                aria-label="Toggle full 47-member directory"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-[#D4AF37]/35 bg-[#0D0809]/90 px-3.5 font-[family-name:var(--font-mono)] text-xs uppercase tracking-wider text-[#FFF5ED]/85 transition-colors hover:border-[#D4AF37] hover:text-[#F5E6B8]"
               >
                 <Users className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
                 <span ref={activeIndexLabelRef}>01 / {count}</span>
@@ -335,111 +552,152 @@ export function OfficeBearersCarousel({
         </div>
       </div>
 
-      {/* Carousel Viewport — Generous vertical clearance prevents clipping of 128% center card */}
-      {/* IMPORTANT: Never attach mouseenter/hover pause handlers to this viewport or its cards */}
+      {/* Carousel Viewport — Generous vertical clearance (96px desktop) prevents 128% center card clipping */}
+      {/* IMPORTANT: Never attach hover pause/slow handlers to this viewport or its cards */}
       <div
         ref={viewportRef}
+        tabIndex={0}
         role="region"
         aria-roledescription="carousel"
-        aria-label="47 Department Office Bearers"
+        aria-label={`${title} — 47 Department Office Bearers`}
         aria-live="off"
+        onKeyDown={handleViewportKeyDown}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mt-6 w-full overflow-x-hidden overflow-y-visible py-16 sm:py-20"
+        className="relative mt-6 w-full touch-pan-y overflow-x-hidden overflow-y-visible py-16 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#F5E6B8] sm:py-24"
       >
         {/* Edge vignette fades */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-[60] w-16 bg-gradient-to-r from-[#0D0809] to-transparent sm:w-32"
+          className="pointer-events-none absolute inset-y-0 left-0 z-[60] w-14 bg-gradient-to-r from-[#0D0809] via-[#0D0809]/75 to-transparent sm:w-32 lg:w-44"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-[60] w-16 bg-gradient-to-l from-[#0D0809] to-transparent sm:w-32"
+          className="pointer-events-none absolute inset-y-0 right-0 z-[60] w-14 bg-gradient-to-l from-[#0D0809] via-[#0D0809]/75 to-transparent sm:w-32 lg:w-44"
         />
 
-        {/* Fixed-height track holding the 47 cards positioned via GPU translate3d + scale */}
+        {/* Track positioned strictly via GPU translate3d + scale */}
         <div
           ref={trackRef}
           data-hold-seconds={holdSeconds}
           data-transition-seconds={transitionSeconds}
           data-center-scale={centerScale}
-          className="relative h-[320px] w-full sm:h-[360px]"
+          className="relative h-[360px] w-full sm:h-[416px]"
         >
-          {activeRecords.map((record, index) => (
-            <article
-              key={record.id}
-              ref={(el) => {
-                cardRefs.current[index] = el;
-              }}
-              data-card-index={index}
-              data-ob-id={record.id}
-              className={cn(
-                "absolute top-0 left-0 flex h-[320px] w-[200px] flex-col overflow-hidden rounded-sm border bg-[#241015] will-change-transform sm:h-[360px] sm:w-[236px]",
-              )}
-              style={{
-                borderColor: "rgba(212, 175, 55, 0.24)",
-                transformOrigin: "center center",
-              }}
-            >
-              {/* Restrained center gold spotlight glow */}
-              <div
-                ref={(el) => {
-                  glowRefs.current[index] = el;
-                }}
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-0 shadow-[inset_0_0_28px_rgba(212,175,55,0.22),0_0_42px_rgba(212,175,55,0.24)]"
-              />
+          {activeRecords.map((record, index) => {
+            const portraitUrl = record.portrait ?? record.photoUrl;
+            const showPortraitImage =
+              hasEnteredProximity &&
+              Boolean(portraitUrl) &&
+              mountedIndices.has(index) &&
+              !failedPortraits.has(record.id);
 
-              {/* Consistent 3:4 Portrait Area */}
-              <div className="relative aspect-[3/4] w-full overflow-hidden border-b border-[#D4AF37]/25 bg-[#0D0809]">
-                {record.photoUrl ? (
-                  <Image
-                    src={record.photoUrl}
-                    alt={`${record.fullName} — ${record.designation}`}
-                    fill
-                    sizes="(max-width: 640px) 200px, 236px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_35%,rgba(155,27,48,0.28),rgba(13,8,9,0.96)_72%)] px-4 text-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#241015]/80 font-[family-name:var(--font-cinzel)] text-lg font-semibold text-[#F5E6B8]">
+            return (
+              <article
+                key={record.id}
+                ref={(el) => {
+                  cardRefs.current[index] = el;
+                }}
+                data-card-index={index}
+                data-ob-id={record.id}
+                className={cn(
+                  "absolute top-0 left-0 flex h-[360px] w-[204px] flex-col overflow-hidden rounded-sm border border-[#D4AF37]/25 bg-[#1B0B10] will-change-transform sm:h-[416px] sm:w-[244px]",
+                )}
+                style={{
+                  transformOrigin: "center center",
+                }}
+              >
+                {/* GPU-composited center gold spotlight halo & border highlight */}
+                <div
+                  ref={(el) => {
+                    glowRefs.current[index] = el;
+                  }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 opacity-0 shadow-[inset_0_0_28px_rgba(212,175,55,0.22),0_0_46px_rgba(212,175,55,0.28)]"
+                />
+                <div
+                  ref={(el) => {
+                    highlightBorderRefs.current[index] = el;
+                  }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20 rounded-sm border border-[#F5E6B8]/75 opacity-0"
+                />
+                {/* Depth scrim for peripheral cards without expensive CSS filter repaints */}
+                <div
+                  ref={(el) => {
+                    scrimRefs.current[index] = el;
+                  }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 bg-[#0D0809] opacity-0"
+                />
+
+                {/* Consistent 3:4 Portrait Area */}
+                <div className="relative aspect-[3/4] w-full shrink-0 overflow-hidden border-b border-[#D4AF37]/25 bg-[#0D0809]">
+                  {/* Lightweight base placeholder always present without network cost */}
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_35%,rgba(155,27,48,0.26),rgba(13,8,9,0.96)_72%)] px-4 text-center">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#D4AF37]/45 bg-[#241015]/85 font-[family-name:var(--font-cinzel)] text-lg font-semibold text-[#F5E6B8]">
                       {String(record.displayOrder).padStart(2, "0")}
                     </div>
                     <span className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]/75">
-                      Portrait Placeholder
+                      {portraitUrl ? "Loading Portrait" : "Portrait Pending"}
                     </span>
                   </div>
-                )}
 
-                <span className="absolute top-2.5 right-2.5 rounded-sm border border-[#D4AF37]/35 bg-[#0D0809]/85 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] text-[#F5E6B8]">
-                  #{String(record.displayOrder).padStart(2, "0")}
-                </span>
-              </div>
+                  {showPortraitImage && portraitUrl ? (
+                    <Image
+                      src={portraitUrl}
+                      alt={`${record.name} — ${record.designation}`}
+                      fill
+                      loading="lazy"
+                      decoding="async"
+                      sizes="(max-width: 640px) 220px, 320px"
+                      onError={() => {
+                        setFailedPortraits((prev) => {
+                          if (prev.has(record.id)) {
+                            return prev;
+                          }
+                          const next = new Set(prev);
+                          next.add(record.id);
+                          return next;
+                        });
+                      }}
+                      className="object-cover object-top"
+                    />
+                  ) : null}
 
-              {/* Card Text Hierarchy: Royal Ivory Name + Metallic Gold Designation */}
-              <div className="relative z-10 flex flex-1 flex-col justify-center px-4 py-3 text-center">
-                <h3 className="truncate font-[family-name:var(--font-space)] text-sm font-semibold tracking-wide text-[#FFF5ED] sm:text-base">
-                  {record.fullName}
-                </h3>
-                <p className="mt-1 truncate font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.14em] text-[#D4AF37]">
-                  {record.designation}
-                </p>
-              </div>
-            </article>
-          ))}
+                  <span className="absolute top-2.5 right-2.5 z-10 rounded-sm border border-[#D4AF37]/35 bg-[#0D0809]/85 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] text-[#F5E6B8]">
+                    #{String(record.displayOrder).padStart(2, "0")}
+                  </span>
+                </div>
+
+                {/* Card Text Hierarchy — supports 2-line wrapping for long names & designations */}
+                <div className="relative z-10 flex flex-1 flex-col justify-center bg-gradient-to-b from-[#241015] to-[#160A0D] px-3.5 py-2.5 text-center sm:px-4">
+                  <h3 className="line-clamp-2 font-[family-name:var(--font-space)] text-[13px] font-semibold leading-tight tracking-wide text-[#FFF5ED] sm:text-[15px]">
+                    {record.name}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 font-[family-name:var(--font-mono)] text-[10px] leading-snug uppercase tracking-[0.12em] text-[#D4AF37] sm:text-[11px]">
+                    {record.designation}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
 
-      {/* Accessible Manual Browsing Grid (also supports reduced-motion inspection) */}
+      {/* Accessible Full Roster Directory (supports reduced-motion & direct keyboard inspection) */}
       {showDirectory || reducedMotion ? (
-        <div className="mx-auto mt-4 max-w-6xl px-5 sm:px-8">
+        <div
+          id="office-bearers-directory"
+          className="mx-auto mt-4 max-w-7xl px-5 sm:px-8 lg:px-12"
+        >
           <GoldHairlineDivider className="mb-6" />
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.2em] text-[#D4AF37]">
-              Accessible Directory View ({count} Records)
+              Leadership Directory ({count} Records)
             </p>
             {reducedMotion ? (
-              <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#FFF5ED]/60">
+              <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#FFF5ED]/65">
                 Auto-scroll paused for prefers-reduced-motion
               </span>
             ) : null}
@@ -449,24 +707,18 @@ export function OfficeBearersCarousel({
               <button
                 key={record.id}
                 type="button"
-                onClick={() => {
-                  if (timelineRef.current) {
-                    timelineRef.current.seek(idx * stepDuration, false);
-                    animStateRef.current.virtualIndex = idx;
-                    updateCardTransforms();
-                  }
-                }}
-                className="flex items-center justify-between rounded-sm border border-[#D4AF37]/20 bg-[#241015]/60 px-3 py-2 text-left transition-colors hover:border-[#D4AF37]/60 hover:bg-[#241015]"
+                onClick={() => seekToIndex(idx)}
+                className="flex min-h-[48px] items-center justify-between rounded-sm border border-[#D4AF37]/20 bg-[#241015]/60 px-3.5 py-2.5 text-left transition-colors hover:border-[#D4AF37]/65 hover:bg-[#241015]"
               >
                 <div className="min-w-0 pr-2">
                   <p className="truncate font-[family-name:var(--font-space)] text-xs font-medium text-[#FFF5ED]">
-                    {record.fullName}
+                    {record.name}
                   </p>
                   <p className="truncate font-[family-name:var(--font-mono)] text-[10px] text-[#D4AF37]">
                     {record.designation}
                   </p>
                 </div>
-                <span className="font-[family-name:var(--font-mono)] text-[10px] text-[#FFF5ED]/55">
+                <span className="shrink-0 font-[family-name:var(--font-mono)] text-[10px] text-[#FFF5ED]/55">
                   #{String(record.displayOrder).padStart(2, "0")}
                 </span>
               </button>

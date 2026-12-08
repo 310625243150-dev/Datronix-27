@@ -1,0 +1,839 @@
+{
+  "scenarios": {
+    "chrome_mobile_cold": {
+      "label": "e1_chrome_mobile_cold",
+      "browser": "chrome",
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 245,
+        "stallCount": 0,
+        "droppedFrames": 5,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 63,
+        "avgFrameMs": 15.82,
+        "p50FrameMs": 15.6,
+        "p95FrameMs": 18.8,
+        "particleCount": 12807,
+        "pathwayCount": 25636,
+        "tier": "mobile-high",
+        "dpr": 1.85,
+        "framebufferWidth": 722,
+        "framebufferHeight": 1563,
+        "drawCalls": 29,
+        "triangles": 57600,
+        "lines": 7392,
+        "points": 12760,
+        "warmupMs": 6.4,
+        "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "navTiming": {
+        "domInteractive": 136,
+        "domContentLoaded": 136,
+        "responseEnd": 9,
+        "transferSize": 19853
+      },
+      "firstShieldMs": 39.9,
+      "shieldRemovedMs": 660,
+      "canplayMs": 578.9,
+      "playCalledMs": 578.5,
+      "playResolvedMs": 581.6,
+      "firstFrameMs": 641.7,
+      "firstExposedFinalHeroMs": 7612.1,
+      "earlyExposedBefore5_5sCount": 0,
+      "exposedBeforeFirstFrameCount": 0,
+      "keyResources": [
+        {
+          "name": "/_next/static/css/2e6636820e3295af.css",
+          "type": "link",
+          "startMs": 17,
+          "ttfbMs": 29,
+          "endMs": 30,
+          "bytes": 13515
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "type": "img",
+          "startMs": 18,
+          "ttfbMs": 26,
+          "endMs": 27,
+          "bytes": 4076
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+          "type": "video",
+          "startMs": 431,
+          "ttfbMs": 434,
+          "endMs": 457,
+          "bytes": 3674235
+        },
+        {
+          "name": "/assets/brain/neural-network-r3.bin",
+          "type": "fetch",
+          "startMs": 651,
+          "ttfbMs": 656,
+          "endMs": 674,
+          "bytes": 1934860
+        },
+        {
+          "name": "/assets/brain/brain-balanced.glb",
+          "type": "fetch",
+          "startMs": 653,
+          "ttfbMs": 658,
+          "endMs": 667,
+          "bytes": 183510
+        },
+        {
+          "name": "/assets/brain/brain-curvature.webp",
+          "type": "img",
+          "startMs": 653,
+          "ttfbMs": 658,
+          "endMs": 662,
+          "bytes": 197066
+        },
+        {
+          "name": "/assets/brain/brain-normal.webp",
+          "type": "img",
+          "startMs": 653,
+          "ttfbMs": 657,
+          "endMs": 668,
+          "bytes": 585434
+        },
+        {
+          "name": "/assets/brain/brain-ao.webp",
+          "type": "img",
+          "startMs": 653,
+          "ttfbMs": 659,
+          "endMs": 664,
+          "bytes": 170900
+        },
+        {
+          "name": "/assets/brain/brain-thickness.webp",
+          "type": "img",
+          "startMs": 653,
+          "ttfbMs": 665,
+          "endMs": 668,
+          "bytes": 122680
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+          "type": "img",
+          "startMs": 1597,
+          "ttfbMs": 1601,
+          "endMs": 1606,
+          "bytes": 200360
+        }
+      ],
+      "httpResponses": [
+        {
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "url": "/",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "len": "3776"
+        },
+        {
+          "status": 200,
+          "ct": "text/css; charset=UTF-8",
+          "url": "/_next/static/css/2e6636820e3295af.css",
+          "len": null
+        },
+        {
+          "status": 206,
+          "ct": "video/mp4",
+          "url": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+          "len": "3673935"
+        },
+        {
+          "status": 200,
+          "ct": "application/octet-stream",
+          "url": "/assets/brain/neural-network-r3.bin",
+          "len": "1934560"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-normal.webp",
+          "len": "585134"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-curvature.webp",
+          "len": "196766"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-ao.webp",
+          "len": "170600"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-thickness.webp",
+          "len": "122380"
+        },
+        {
+          "status": 200,
+          "ct": "model/gltf-binary",
+          "url": "/assets/brain/brain-balanced.glb",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+          "len": "200060"
+        }
+      ],
+      "portraitRequestsDuringStartup": []
+    },
+    "warm_reload_and_controls": {
+      "warmAw": {
+        "phase": "live",
+        "sessionId": 1,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": false,
+        "reason": "session-completed",
+        "assetUrl": null,
+        "videoReadyState": 0,
+        "videoCurrentTime": 0,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 0,
+        "sceneReady": false,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 0,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": null,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "warmPortraitImgsAtHero": 0,
+      "replayPhaseAfter1s": "playing",
+      "skipPhase": "skipped"
+    },
+    "chrome_10mbps": {
+      "label": "e1_chrome_10mbps",
+      "browser": "chrome",
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 263,
+        "stallCount": 0,
+        "droppedFrames": 4,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 65,
+        "avgFrameMs": 15.28,
+        "p50FrameMs": 15.2,
+        "p95FrameMs": 19,
+        "particleCount": 12807,
+        "pathwayCount": 25636,
+        "tier": "mobile-high",
+        "dpr": 1.85,
+        "framebufferWidth": 722,
+        "framebufferHeight": 1563,
+        "drawCalls": 29,
+        "triangles": 57600,
+        "lines": 7392,
+        "points": 12760,
+        "warmupMs": 13.3,
+        "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "navTiming": {
+        "domInteractive": 532,
+        "domContentLoaded": 533,
+        "responseEnd": 269,
+        "transferSize": 19853
+      },
+      "firstShieldMs": 403,
+      "shieldRemovedMs": 1193.6,
+      "canplayMs": 1175.2,
+      "playCalledMs": 1174.7,
+      "playResolvedMs": 1175.5,
+      "firstFrameMs": 1182.1,
+      "firstExposedFinalHeroMs": 8209.4,
+      "earlyExposedBefore5_5sCount": 0,
+      "exposedBeforeFirstFrameCount": 0,
+      "keyResources": [
+        {
+          "name": "/_next/static/css/2e6636820e3295af.css",
+          "type": "link",
+          "startMs": 276,
+          "ttfbMs": 342,
+          "endMs": 392,
+          "bytes": 13515
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "type": "img",
+          "startMs": 276,
+          "ttfbMs": 343,
+          "endMs": 362,
+          "bytes": 4076
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+          "type": "video",
+          "startMs": 963,
+          "ttfbMs": 1025,
+          "endMs": 6718,
+          "bytes": 3674235
+        },
+        {
+          "name": "/assets/brain/neural-network-r3.bin",
+          "type": "fetch",
+          "startMs": 2825,
+          "ttfbMs": 2886,
+          "endMs": 6920,
+          "bytes": 1934860
+        },
+        {
+          "name": "/assets/brain/brain-balanced.glb",
+          "type": "fetch",
+          "startMs": 2826,
+          "ttfbMs": 2887,
+          "endMs": 3782,
+          "bytes": 183510
+        },
+        {
+          "name": "/assets/brain/brain-normal.webp",
+          "type": "img",
+          "startMs": 2826,
+          "ttfbMs": 2887,
+          "endMs": 4930,
+          "bytes": 585434
+        },
+        {
+          "name": "/assets/brain/brain-ao.webp",
+          "type": "img",
+          "startMs": 2827,
+          "ttfbMs": 2972,
+          "endMs": 3813,
+          "bytes": 170900
+        },
+        {
+          "name": "/assets/brain/brain-curvature.webp",
+          "type": "img",
+          "startMs": 2827,
+          "ttfbMs": 2888,
+          "endMs": 3828,
+          "bytes": 197066
+        },
+        {
+          "name": "/assets/brain/brain-thickness.webp",
+          "type": "img",
+          "startMs": 2827,
+          "ttfbMs": 3842,
+          "endMs": 4311,
+          "bytes": 122680
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+          "type": "img",
+          "startMs": 7841,
+          "ttfbMs": 7902,
+          "endMs": 8086,
+          "bytes": 200360
+        }
+      ],
+      "httpResponses": [
+        {
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "url": "/",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "len": "3776"
+        },
+        {
+          "status": 200,
+          "ct": "text/css; charset=UTF-8",
+          "url": "/_next/static/css/2e6636820e3295af.css",
+          "len": null
+        },
+        {
+          "status": 206,
+          "ct": "video/mp4",
+          "url": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+          "len": "3673935"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-normal.webp",
+          "len": "585134"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-curvature.webp",
+          "len": "196766"
+        },
+        {
+          "status": 200,
+          "ct": "model/gltf-binary",
+          "url": "/assets/brain/brain-balanced.glb",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "application/octet-stream",
+          "url": "/assets/brain/neural-network-r3.bin",
+          "len": "1934560"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-ao.webp",
+          "len": "170600"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-thickness.webp",
+          "len": "122380"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+          "len": "200060"
+        }
+      ],
+      "portraitRequestsDuringStartup": []
+    },
+    "chrome_2mbps": {
+      "label": "e1_chrome_2mbps",
+      "browser": "chrome",
+      "awFinal": {
+        "phase": "buffering",
+        "sessionId": 1,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 2,
+        "videoCurrentTime": 2.892,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 2.967,
+        "sceneReady": false,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 0,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 398,
+        "stallCount": 2,
+        "droppedFrames": 2,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "perfFinal": null,
+      "errors": [],
+      "navTiming": {
+        "domInteractive": 564,
+        "domContentLoaded": 564,
+        "responseEnd": 223,
+        "transferSize": 19853
+      },
+      "firstShieldMs": 434.7,
+      "shieldRemovedMs": 2995.4,
+      "canplayMs": 2879.5,
+      "playCalledMs": 2879.2,
+      "playResolvedMs": 2879.9,
+      "firstFrameMs": 2882,
+      "firstExposedFinalHeroMs": null,
+      "earlyExposedBefore5_5sCount": 0,
+      "exposedBeforeFirstFrameCount": 0,
+      "keyResources": [
+        {
+          "name": "/_next/static/css/2e6636820e3295af.css",
+          "type": "link",
+          "startMs": 155,
+          "ttfbMs": 282,
+          "endMs": 423,
+          "bytes": 13515
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "type": "img",
+          "startMs": 157,
+          "ttfbMs": 283,
+          "endMs": 332,
+          "bytes": 4076
+        },
+        {
+          "name": "/assets/brain/brain-balanced.glb",
+          "type": "fetch",
+          "startMs": 5769,
+          "ttfbMs": 5889,
+          "endMs": 10276,
+          "bytes": 183510
+        },
+        {
+          "name": "/assets/brain/brain-curvature.webp",
+          "type": "img",
+          "startMs": 5769,
+          "ttfbMs": 5890,
+          "endMs": 10573,
+          "bytes": 197066
+        },
+        {
+          "name": "/assets/brain/brain-ao.webp",
+          "type": "img",
+          "startMs": 5769,
+          "ttfbMs": 6027,
+          "endMs": 10118,
+          "bytes": 170900
+        }
+      ],
+      "httpResponses": [
+        {
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "url": "/",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "len": "3776"
+        },
+        {
+          "status": 200,
+          "ct": "text/css; charset=UTF-8",
+          "url": "/_next/static/css/2e6636820e3295af.css",
+          "len": null
+        },
+        {
+          "status": 206,
+          "ct": "video/mp4",
+          "url": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+          "len": "3673935"
+        },
+        {
+          "status": 200,
+          "ct": "application/octet-stream",
+          "url": "/assets/brain/neural-network-r3.bin",
+          "len": "1934560"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-normal.webp",
+          "len": "585134"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-curvature.webp",
+          "len": "196766"
+        },
+        {
+          "status": 200,
+          "ct": "model/gltf-binary",
+          "url": "/assets/brain/brain-balanced.glb",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-ao.webp",
+          "len": "170600"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-thickness.webp",
+          "len": "122380"
+        }
+      ],
+      "portraitRequestsDuringStartup": []
+    },
+    "webkit_mobile_cold": {
+      "label": "e1_webkit_mobile_cold",
+      "browser": "webkit",
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 0,
+        "sceneReady": true,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 848,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 7,
+        "avgFrameMs": 146.43,
+        "p50FrameMs": 146.43,
+        "p95FrameMs": 146.43,
+        "particleCount": 12807,
+        "pathwayCount": 25636,
+        "tier": "mobile-high",
+        "dpr": 1.85,
+        "framebufferWidth": 722,
+        "framebufferHeight": 1561,
+        "drawCalls": 29,
+        "triangles": 57600,
+        "lines": 7392,
+        "points": 12760,
+        "warmupMs": 4,
+        "renderer": "Apple Inc. / Apple GPU"
+      },
+      "errors": [],
+      "navTiming": {
+        "domInteractive": 139,
+        "domContentLoaded": 160,
+        "responseEnd": 39,
+        "transferSize": 19853
+      },
+      "firstShieldMs": 139,
+      "shieldRemovedMs": 1860,
+      "canplayMs": 1645,
+      "playCalledMs": 1645,
+      "playResolvedMs": 1661,
+      "firstFrameMs": 1725,
+      "firstExposedFinalHeroMs": 9047,
+      "earlyExposedBefore5_5sCount": 0,
+      "exposedBeforeFirstFrameCount": 0,
+      "keyResources": [
+        {
+          "name": "/_next/static/css/2e6636820e3295af.css",
+          "type": "link",
+          "startMs": 45,
+          "ttfbMs": 110,
+          "endMs": 124,
+          "bytes": 13515
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "type": "img",
+          "startMs": 172,
+          "ttfbMs": 176,
+          "endMs": 176,
+          "bytes": 4076
+        },
+        {
+          "name": "/assets/brain/brain-ao.webp",
+          "type": "img",
+          "startMs": 3304,
+          "ttfbMs": 3314,
+          "endMs": 3316,
+          "bytes": 170900
+        },
+        {
+          "name": "/assets/brain/brain-curvature.webp",
+          "type": "img",
+          "startMs": 3304,
+          "ttfbMs": 3313,
+          "endMs": 3322,
+          "bytes": 197066
+        },
+        {
+          "name": "/assets/brain/brain-normal.webp",
+          "type": "img",
+          "startMs": 3304,
+          "ttfbMs": 3313,
+          "endMs": 3327,
+          "bytes": 585434
+        },
+        {
+          "name": "/assets/brain/brain-thickness.webp",
+          "type": "img",
+          "startMs": 3305,
+          "ttfbMs": 3315,
+          "endMs": 3324,
+          "bytes": 122680
+        },
+        {
+          "name": "/assets/brain/neural-network-r3.bin",
+          "type": "fetch",
+          "startMs": 3306,
+          "ttfbMs": 3315,
+          "endMs": 3340,
+          "bytes": 1934860
+        },
+        {
+          "name": "/assets/brain/brain-balanced.glb",
+          "type": "fetch",
+          "startMs": 3306,
+          "ttfbMs": 3327,
+          "endMs": 3344,
+          "bytes": 183510
+        },
+        {
+          "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+          "type": "img",
+          "startMs": 4424,
+          "ttfbMs": 4429,
+          "endMs": 4430,
+          "bytes": 200360
+        }
+      ],
+      "httpResponses": [
+        {
+          "status": 200,
+          "ct": "text/html; charset=utf-8",
+          "url": "/",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "text/css; charset=UTF-8",
+          "url": "/_next/static/css/2e6636820e3295af.css",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+          "len": "3776"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-normal.webp",
+          "len": "585134"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-curvature.webp",
+          "len": "196766"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-ao.webp",
+          "len": "170600"
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/brain/brain-thickness.webp",
+          "len": "122380"
+        },
+        {
+          "status": 200,
+          "ct": "application/octet-stream",
+          "url": "/assets/brain/neural-network-r3.bin",
+          "len": "1934560"
+        },
+        {
+          "status": 200,
+          "ct": "model/gltf-binary",
+          "url": "/assets/brain/brain-balanced.glb",
+          "len": null
+        },
+        {
+          "status": 200,
+          "ct": "image/webp",
+          "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+          "len": "200060"
+        }
+      ],
+      "portraitRequestsDuringStartup": []
+    }
+  },
+  "baselineComparison_e670f62": {
+    "chrome_mobile_cold": {
+      "e670f62_firstFrameMs": 812.5,
+      "gateE1_firstFrameMs": 641.7,
+      "e670f62_earlyExposed": 0,
+      "gateE1_earlyExposed": 0
+    },
+    "chrome_10mbps": {
+      "e670f62_firstFrameMs": 885,
+      "gateE1_firstFrameMs": 1182.1,
+      "e670f62_stalls": 0,
+      "gateE1_stalls": 0
+    },
+    "chrome_2mbps": {
+      "e670f62_firstFrameMs": 2859.1,
+      "gateE1_firstFrameMs": 2882,
+      "e670f62_earlyExposed": 0,
+      "gateE1_earlyExposed": 0
+    },
+    "webkit_mobile_cold": {
+      "e670f62_firstFrameMs": 1614,
+      "gateE1_firstFrameMs": 1725,
+      "e670f62_earlyExposed": 0,
+      "gateE1_earlyExposed": 0
+    }
+  }
+}

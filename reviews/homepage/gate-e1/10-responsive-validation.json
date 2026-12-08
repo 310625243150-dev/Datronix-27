@@ -1,0 +1,383 @@
+{
+  "viewports": {
+    "1366x768": {
+      "overflow": false,
+      "scrollWidth": 1351,
+      "innerWidth": 1366,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 7,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "1440x900": {
+      "overflow": false,
+      "scrollWidth": 1425,
+      "innerWidth": 1440,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 7,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "1920x1080": {
+      "overflow": false,
+      "scrollWidth": 1905,
+      "innerWidth": 1920,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 9,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "2560x1440": {
+      "overflow": false,
+      "scrollWidth": 2545,
+      "innerWidth": 2560,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 11,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "3440x1440": {
+      "overflow": false,
+      "scrollWidth": 3425,
+      "innerWidth": 3440,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 15,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "768x1024": {
+      "overflow": false,
+      "scrollWidth": 753,
+      "innerWidth": 768,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 7,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "390x844": {
+      "overflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 7,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "430x932": {
+      "overflow": false,
+      "scrollWidth": 430,
+      "innerWidth": 430,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 7,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "320x568": {
+      "overflow": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 7,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    },
+    "844x390": {
+      "overflow": false,
+      "scrollWidth": 844,
+      "innerWidth": 844,
+      "aboutOverlapsOb": false,
+      "centerScale": "1.280",
+      "centerClipped": false,
+      "visibleCardCount": 7,
+      "controlTouchSizes": [
+        {
+          "label": "Previous office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Pause office bearers carousel",
+          "w": 94,
+          "h": 44
+        },
+        {
+          "label": "Next office bearer",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "label": "Toggle full 47-member directory",
+          "w": 106,
+          "h": 44
+        }
+      ],
+      "errors": []
+    }
+  },
+  "routes": {
+    "/": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    },
+    "/events": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    },
+    "/trifecta": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    },
+    "/command-centre": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    },
+    "/dashboard": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    },
+    "/admin": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    },
+    "/registration": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    },
+    "/coordinator": {
+      "status": 200,
+      "errors": [],
+      "cssOk": true
+    }
+  },
+  "homepageSections": {
+    "the-core": true,
+    "about-datronix": true,
+    "office-bearers": true,
+    "the-arena": true,
+    "the-trifecta": true,
+    "the-command-centre": true,
+    "the-timeline": true,
+    "the-network": true,
+    "the-awakening": true
+  },
+  "longTextStress": {
+    "beforeHeight": 532.5,
+    "afterHeight": 532.5,
+    "heightPreserved": true,
+    "cardOverflowX": false
+  }
+}
