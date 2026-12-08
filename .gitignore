@@ -51,6 +51,7 @@ optix7cache.db
 /reviews/awakening/gate-b2/*.mp4
 /reviews/awakening/gate-b2/*.webm
 /reviews/awakening/gate-b2/*.wav
+/reviews/awakening/gate-c/*.mp4
 
 # typescript
 *.tsbuildinfo

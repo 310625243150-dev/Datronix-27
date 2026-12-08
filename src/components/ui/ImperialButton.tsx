@@ -6,6 +6,7 @@ type ImperialButtonVariant = "primary" | "secondary" | "ghost";
 type ImperialButtonSize = "sm" | "md" | "lg";
 
 interface BaseProps {
+  id?: string;
   variant?: ImperialButtonVariant;
   size?: ImperialButtonSize;
   className?: string;
@@ -58,6 +59,7 @@ export function ImperialButton(props: ImperialButtonProps) {
   if ("href" in props && typeof props.href === "string") {
     return (
       <Link
+        id={props.id}
         href={props.href}
         aria-label={props.ariaLabel}
         className={classes}

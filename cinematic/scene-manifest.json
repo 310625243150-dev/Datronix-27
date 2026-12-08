@@ -347,5 +347,21 @@
     "gateReport": "reviews/awakening/gate-b2/GATE_B2_REPORT.md",
     "scriptRender": "cinematic/scripts/render_awakening_gate_b2.py",
     "scriptDeliveryQA": "cinematic/scripts/build_gate_b2_delivery_and_qa.py"
+  },
+  "awakeningGateC": {
+    "status": "WEBSITE_INTEGRATION_COMPLETE_PENDING_REVIEW",
+    "branch": "feature/awakening-cinematic",
+    "approvedHeroBaseline": "02a1fc8",
+    "approvedGateB2Baseline": "092eafa",
+    "sessionStorageKey": "datronix:awakening:gate-b2:completed",
+    "runtimeManifestModule": "src/config/cinematic.ts",
+    "controllerComponent": "src/components/cinematic/CinematicHeroGateway.tsx",
+    "controlsComponent": "src/components/cinematic/AwakeningControls.tsx",
+    "publicAssetDirectory": "public/assets/cinematic/",
+    "totalTrackedMediaBytes": 8976285,
+    "importedAssetsManifest": "reviews/awakening/gate-c/03-production-asset-import.json",
+    "runtimeManifest": "reviews/awakening/gate-c/cinematic-runtime-manifest.json",
+    "gateReport": "reviews/awakening/gate-c/GATE_C_REPORT.md",
+    "qaScript": "cinematic/scripts/qa_gate_c_integration.py"
   }
 }

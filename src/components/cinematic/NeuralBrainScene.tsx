@@ -91,6 +91,7 @@ interface NeuralBrainSceneProps {
   isMobileLayout: boolean;
   isLandscapeMobile: boolean;
   isActive: boolean;
+  freezePointer?: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
   onTierDowngrade?: (nextTier: RenderQualityTier) => void;
   onTelemetry?: (telemetry: NeuralBrainTelemetry) => void;
@@ -461,6 +462,8 @@ interface NeuralBrainRigProps {
   tier: RenderQualityTier;
   isMobileLayout: boolean;
   isLandscapeMobile: boolean;
+  isActive: boolean;
+  freezePointer: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
   onTierDowngrade?: (nextTier: RenderQualityTier) => void;
   onTelemetry?: (telemetry: NeuralBrainTelemetry) => void;
@@ -474,6 +477,8 @@ function NeuralBrainRig({
   tier,
   isMobileLayout,
   isLandscapeMobile,
+  isActive,
+  freezePointer,
   pointerRef,
   onTierDowngrade,
   onTelemetry,
@@ -487,6 +492,7 @@ function NeuralBrainRig({
   const pointerWorldVec = useMemo(() => new THREE.Vector3(0, 0, 1.5), []);
   const smoothPointerRef = useRef({ x: 0, y: 0 });
   const warmupMsRef = useRef(0);
+  const stableFramesRef = useRef(0);
   const firstFrameSentRef = useRef(false);
   const rendererLabelRef = useRef("WebGL");
   const perfRef = useRef({
@@ -565,6 +571,16 @@ function NeuralBrainRig({
       gl.info.autoReset = true;
     };
   }, [camera, gl, scene]);
+
+  // Reset hysteresis accumulators across pause/resume or tier switches so inactive periods never trigger false downgrades
+  useEffect(() => {
+    const perf = perfRef.current;
+    perf.frames = 0;
+    perf.accumMs = 0;
+    perf.frameSamples = [];
+    perf.slowStreak = 0;
+    perf.lastEmitMs = performance.now();
+  }, [isActive, tier]);
 
   // Optical Fiber Ribbon Buffers
   const primaryRibbon = useMemo(
@@ -791,18 +807,13 @@ function NeuralBrainRig({
   }, -1);
 
   useFrame((state, delta) => {
-    if (!firstFrameSentRef.current) {
-      firstFrameSentRef.current = true;
-      onSceneReady?.();
-    }
-
     const dt = Math.min(delta, 0.1);
     const t = state.clock.elapsedTime;
     const dpr = gl.getPixelRatio();
     const aspect = size.width / Math.max(size.height, 1);
 
     // Ignore single resume spikes (> 250ms) from tab switches or offscreen scroll pauses
-    if (delta <= 0.25) {
+    if (isActive && delta <= 0.25) {
       const perf = perfRef.current;
       perf.frames += 1;
       perf.accumMs += delta * 1000;
@@ -815,8 +826,9 @@ function NeuralBrainRig({
     }
 
     const ptr = pointerRef.current;
-    const targetPtrX = ptr.active && !isMobileLayout ? ptr.x : 0;
-    const targetPtrY = ptr.active && !isMobileLayout ? ptr.y : 0;
+    const allowPtr = ptr.active && !isMobileLayout && !freezePointer;
+    const targetPtrX = allowPtr ? ptr.x : 0;
+    const targetPtrY = allowPtr ? ptr.y : 0;
     smoothPointerRef.current.x = THREE.MathUtils.damp(smoothPointerRef.current.x, targetPtrX, 3.2, dt);
     smoothPointerRef.current.y = THREE.MathUtils.damp(smoothPointerRef.current.y, targetPtrY, 3.2, dt);
 
@@ -961,7 +973,7 @@ function NeuralBrainRig({
     auraMaterial.uniforms.uIsMobile.value = mobileFlag;
 
     pointerWorldVec.set(smoothPointerRef.current.x * 1.5, smoothPointerRef.current.y * 1.2, 1.45);
-    const targetStrength = ptr.active && !isMobileLayout ? 1.0 : 0.0;
+    const targetStrength = ptr.active && !isMobileLayout && !freezePointer ? 1.0 : 0.0;
     const dampedStrength = THREE.MathUtils.damp(hubMaterial.uniforms.uPointerStrength.value, targetStrength, 4.5, dt);
 
     for (const mat of [anatomicalMaterial, primaryRibbonMat, branchRibbonMat, hubMaterial, surfaceParticleMat, interiorParticleMat]) {
@@ -1020,6 +1032,14 @@ function NeuralBrainRig({
   });
 
   useFrame((state) => {
+    if (!firstFrameSentRef.current) {
+      stableFramesRef.current += 1;
+      if (stableFramesRef.current >= 2) {
+        firstFrameSentRef.current = true;
+        onSceneReady?.();
+      }
+    }
+
     const perf = perfRef.current;
     const nowMs = performance.now();
     if (nowMs - perf.lastEmitMs < 1000 || perf.frames <= 0) {
@@ -1171,6 +1191,7 @@ export default function NeuralBrainScene({
   isMobileLayout,
   isLandscapeMobile,
   isActive,
+  freezePointer = false,
   pointerRef,
   onTierDowngrade,
   onTelemetry,
@@ -1355,6 +1376,8 @@ export default function NeuralBrainScene({
         tier={tier}
         isMobileLayout={isMobileLayout}
         isLandscapeMobile={isLandscapeMobile}
+        isActive={isActive}
+        freezePointer={freezePointer}
         pointerRef={pointerRef}
         onTierDowngrade={onTierDowngrade}
         onTelemetry={onTelemetry}

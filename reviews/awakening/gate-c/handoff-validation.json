@@ -1,0 +1,338 @@
+{
+  "desktopFinalHero": {
+    "fullMean": 36.57,
+    "fullRms": 47.13,
+    "brainMean": 66.61,
+    "bgMean": 24.05,
+    "clip253Pct": 0.0042
+  },
+  "mobileFinalHero": {
+    "fullMean": 46.85,
+    "fullRms": 54.54,
+    "brainMean": 84.98,
+    "bgMean": 21.7,
+    "clip253Pct": 0.0093
+  },
+  "responsiveViewports": [
+    {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.765,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 129,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": -15
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.756,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 114,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": -15
+    },
+    {
+      "viewport": [
+        2560,
+        1440
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.767,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 149,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": -15
+    },
+    {
+      "viewport": [
+        3440,
+        1440
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.789,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 136,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": -15
+    },
+    {
+      "viewport": [
+        3840,
+        2160
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.791,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 145,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": -15
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.772,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 116,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": 0
+    },
+    {
+      "viewport": [
+        430,
+        932
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.732,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 125,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": 0
+    },
+    {
+      "viewport": [
+        320,
+        568
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.77,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 131,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": 0
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "aw": {
+        "phase": "playing",
+        "sessionId": 1,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "eligible",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 1.77,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 0,
+        "videoOpacity": 1,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 115,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": 0
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "aw": {
+        "phase": "live",
+        "sessionId": 1,
+        "orientation": "desktop",
+        "layoutMode": "mobile-landscape",
+        "eligible": false,
+        "reason": "landscape-mobile-layout",
+        "assetUrl": null,
+        "videoReadyState": 0,
+        "videoCurrentTime": 0,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 0,
+        "sceneReady": false,
+        "qualityTier": "high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 0,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": null,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": false,
+        "audioEnabled": false
+      },
+      "overflowX": -14
+    }
+  ]
+}

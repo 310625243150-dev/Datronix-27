@@ -1,0 +1,98 @@
+{
+  "version": "2.0.0-gate-b2",
+  "sessionStorageKey": "datronix:awakening:gate-b2:completed",
+  "loadingBudgetsMs": {
+    "startupTimeoutMs": 2800,
+    "stallTimeoutMs": 1500,
+    "webglHoldBudgetMs": 1800,
+    "overallDeadlineMs": 12000
+  },
+  "handoffWindowSec": [
+    6.8,
+    7.5
+  ],
+  "htmlRevealWindowsSec": {
+    "compositionSettle": [
+      5.5,
+      6.2
+    ],
+    "wordmark": [
+      6.2,
+      6.8
+    ],
+    "institutionAndTagline": [
+      6.5,
+      7.0
+    ],
+    "dateAndCountdown": [
+      6.8,
+      7.3
+    ],
+    "ctas": [
+      7.0,
+      7.5
+    ],
+    "nav": [
+      7.0,
+      7.5
+    ]
+  },
+  "importedAssets": {
+    "desktop_opt_mp4": {
+      "sourceArchiveFile": "datronix-awakening-desktop-optimized.mp4",
+      "publicPath": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+      "bytes": 4681844,
+      "sha256": "746d8bc01ed47f9dcc013f13d5ffbea7c53116680755d2fb35cae3ea3d9b5c4e",
+      "hash8": "746d8bc0"
+    },
+    "mobile_opt_mp4": {
+      "sourceArchiveFile": "datronix-awakening-mobile-optimized.mp4",
+      "publicPath": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+      "bytes": 3673935,
+      "sha256": "33ca24db7230b13db648a7479ca3a0e7c1aae19f6c5f1c019436f2da55bd7e77",
+      "hash8": "33ca24db"
+    },
+    "desktop_initial_webp": {
+      "sourceArchiveFile": "datronix-awakening-desktop-initial.webp",
+      "publicPath": "/assets/cinematic/awakening-desktop-initial.ac967f3c.webp",
+      "bytes": 3776,
+      "sha256": "ac967f3c1985ed6aae0abad8874534ebd37f98c3c1ede25b3f983e76f3892d2a",
+      "hash8": "ac967f3c"
+    },
+    "mobile_initial_webp": {
+      "sourceArchiveFile": "datronix-awakening-mobile-initial.webp",
+      "publicPath": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+      "bytes": 3776,
+      "sha256": "0099c1632c06ad4a3d861acd45e415d9d05fa361081400107debc43875d69643",
+      "hash8": "0099c163"
+    },
+    "desktop_final_webp": {
+      "sourceArchiveFile": "datronix-awakening-desktop-final.webp",
+      "publicPath": "/assets/cinematic/awakening-desktop-final.52864a47.webp",
+      "bytes": 215776,
+      "sha256": "52864a47f75828b29777bb2fa4a40463f4a51f3b94decbf5850551e783f9002f",
+      "hash8": "52864a47"
+    },
+    "mobile_final_webp": {
+      "sourceArchiveFile": "datronix-awakening-mobile-final.webp",
+      "publicPath": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+      "bytes": 200060,
+      "sha256": "7538979c494cf5516460977a40c31a21b6d44afc1fd48fa0ad733d96e814bc42",
+      "hash8": "7538979c"
+    },
+    "audio_opt_webm": {
+      "sourceArchiveFile": "datronix-awakening-audio-optimized.webm",
+      "publicPath": "/assets/cinematic/awakening-audio-opt.c1e387ec.webm",
+      "bytes": 106306,
+      "sha256": "c1e387ec74ccead7070daf4af60ff0f7c827dba899d91120a864952dc713fd0d",
+      "hash8": "c1e387ec"
+    },
+    "audio_opt_m4a": {
+      "sourceArchiveFile": "datronix-awakening-audio-optimized.m4a",
+      "publicPath": "/assets/cinematic/awakening-audio-opt.0bc72508.m4a",
+      "bytes": 90812,
+      "sha256": "0bc725083e86e0b2edbf75d11f3b0c1a2c47718c1b1b8f3faeefe1063eaaec18",
+      "hash8": "0bc72508"
+    }
+  }
+}

@@ -71,11 +71,15 @@ export function FloatingNav() {
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-0 pt-[max(0.75rem,env(safe-area-inset-top))] lg:pt-5">
+    <header
+      id="floating-site-nav"
+      style={{ opacity: "var(--aw-nav, 1)" }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-0 pt-[max(0.75rem,env(safe-area-inset-top))] transition-opacity duration-200 lg:pt-5"
+    >
       <nav
         aria-label="Primary Navigation"
         className={cn(
-          "pointer-events-auto burgundy-glass grid min-h-[52px] w-[92%] grid-cols-[auto_1fr_auto] items-center rounded-full border border-[#D4AF37]/40 shadow-[0_10px_32px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(245,230,184,0.14)] transition-all duration-300 lg:flex lg:min-h-0 lg:w-[90%] lg:justify-between",
+          "awakening-nav-shell pointer-events-auto burgundy-glass grid min-h-[52px] w-[92%] grid-cols-[auto_1fr_auto] items-center rounded-full border border-[#D4AF37]/40 shadow-[0_10px_32px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(245,230,184,0.14)] transition-all duration-300 lg:flex lg:min-h-0 lg:w-[90%] lg:justify-between",
           isScrolled
             ? "px-3.5 py-1.5 shadow-[0_14px_44px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(245,230,184,0.16)] lg:px-[clamp(1rem,calc(1.65*var(--fluid-ui)),2.85rem)] lg:py-[clamp(0.45rem,calc(0.55*var(--fluid-ui)),1.05rem)]"
             : "px-3.5 py-1.5 lg:px-[clamp(1rem,calc(1.95*var(--fluid-ui)),3.2rem)] lg:py-[clamp(0.6rem,calc(0.88*var(--fluid-ui)),1.55rem)]",

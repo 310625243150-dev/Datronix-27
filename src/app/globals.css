@@ -187,6 +187,22 @@ body {
   }
 }
 
+/* Gate C Awakening synchronization: suppress standalone mobile CSS load delays when 7.5s video drives reveal */
+html[data-awakening-sync="true"] .mobile-poster-brand,
+html[data-awakening-sync="true"] .mobile-poster-info,
+html[data-awakening-sync="true"] .mobile-poster-actions {
+  animation: none !important;
+}
+
+html[data-awakening-sync="true"] .mobile-poster-sweep::after {
+  animation: none !important;
+  display: none !important;
+}
+
+html[data-awakening-nav-locked="true"] .awakening-nav-shell {
+  pointer-events: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-poster-brand,
   .mobile-poster-info,

@@ -3,22 +3,29 @@ import { cn } from "@/lib/utils";
 interface NeuralBrainFallbackProps {
   className?: string;
   label?: string;
-  /** Optional explicit override poster path */
+  /** Optional explicit single override poster path */
   posterSrc?: string;
+  /** Optional desktop poster override (defaults to approved Gate R2.1 hero poster) */
+  desktopPosterSrc?: string;
+  /** Optional mobile poster override (defaults to approved Gate R2.1 mobile hero poster) */
+  mobilePosterSrc?: string;
 }
 
 /**
- * Approved Gate R2.1 Hybrid Neural Intelligence Fallback & Initial Poster
- * Uses high-efficiency WebP captures derived directly from the approved Gate R2.1
- * desktop (1920x1080) and mobile (1080x1920) Cycles masters so loading,
- * reduced-motion, WebGL-unavailable, and context-loss states never flash
- * obsolete wireframe geometry.
+ * Approved Hybrid Neural Intelligence Fallback & Initial Poster
+ * Defaults to Gate R2.1 WebP assets and supports Gate B2 initial/final WebP overrides
+ * during Awakening cinematic startup and error recovery.
  */
 export function NeuralBrainFallback({
   className,
   label = "DATRONIX '27 Hybrid Neural Intelligence",
   posterSrc,
+  desktopPosterSrc = "/assets/brain/hero-poster-desktop.webp",
+  mobilePosterSrc = "/assets/brain/hero-poster-mobile.webp",
 }: NeuralBrainFallbackProps) {
+  const deskSrc = posterSrc ?? desktopPosterSrc;
+  const mobSrc = posterSrc ?? mobilePosterSrc;
+
   return (
     <div
       aria-label={label}
@@ -38,22 +45,14 @@ export function NeuralBrainFallback({
           />
         </>
       ) : (
-        <>
-          {/* Desktop & Tablet Landscape Approved Gate R2.1 Composition */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+        <picture className="block h-full w-full">
+          <source media="(min-width: 1024px)" srcSet={deskSrc} />
           <img
-            src="/assets/brain/hero-poster-desktop.webp"
+            src={mobSrc}
             alt={label}
-            className="hidden h-full w-full object-cover object-right lg:block"
+            className="h-full w-full object-cover object-center lg:object-right"
           />
-          {/* Mobile Portrait Immersive Poster Approved Gate R2.1 Composition */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/brain/hero-poster-mobile.webp"
-            alt={label}
-            className="block h-full w-full object-cover object-center lg:hidden"
-          />
-        </>
+        </picture>
       )}
     </div>
   );

@@ -16,7 +16,20 @@ Both the offline Blender pipeline and the live React Three Fiber scene read from
 ## Current Environment Audit Status
 - **Blender:** Verified **Blender 5.3.0** (`NVIDIA GeForce RTX 5050 Laptop GPU`, `OPTIX` backend).
 - **FFmpeg / FFprobe:** Verified **FFmpeg 9.1** & **FFprobe 9.1**.
-- **Approval Gate Status:** **Gate B2 Final Cinematic Production & Delivery Optimization Complete on `feature/awakening-cinematic`** (awaiting owner approval before Gate C website integration).
+- **Approval Gate Status:** **Gate C Seamless Cinematic Website Integration Complete on `feature/awakening-cinematic`** (awaiting owner approval before Gate D Neural Passage).
+
+## Gate C Website Integration & QA (`src/components/cinematic/CinematicHeroGateway.tsx`, `scripts/qa_gate_c_integration.py`)
+```bash
+# 1. Run TypeScript Awakening unit tests & quality gates
+npx tsc src/lib/cinematic/__tests__/awakening.test.ts --rootDir src --outDir /tmp/aw-test --module commonjs --moduleResolution node --target ES2022 --esModuleInterop --strict --skipLibCheck --noUncheckedIndexedAccess
+node --test /tmp/aw-test/lib/cinematic/__tests__/awakening.test.js
+npm run typecheck
+npm run lint
+npm run build
+
+# 2. Execute end-to-end Gate C browser, CDP network, crossfade, and 120s stability QA against `npm run start`
+python cinematic/scripts/qa_gate_c_integration.py
+```
 
 ## Gate B2 Production & Delivery Pipeline (`scripts/render_awakening_gate_b2.py`, `scripts/build_gate_b2_delivery_and_qa.py`)
 ```bash
