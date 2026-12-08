@@ -24,9 +24,11 @@ import {
 } from "@/components/cinematic/brainShaders";
 import {
   computeAdaptiveDpr,
+  isIntegratedDesktopGpu,
   QUALITY_PROFILES,
   type RenderQualityTier,
 } from "@/lib/quality-tiers";
+import { getWebGLRendererHint } from "@/lib/webgl";
 import sceneManifest from "../../../cinematic/scene-manifest.json";
 
 interface SectionSlice {
@@ -462,9 +464,11 @@ interface NeuralBrainRigProps {
   tier: RenderQualityTier;
   isMobileLayout: boolean;
   isLandscapeMobile: boolean;
+  isIntegratedGpu: boolean;
   isActive: boolean;
   freezePointer: boolean;
   pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
+  onIntegratedDetected?: () => void;
   onTierDowngrade?: (nextTier: RenderQualityTier) => void;
   onTelemetry?: (telemetry: NeuralBrainTelemetry) => void;
   onSceneReady?: () => void;
@@ -477,9 +481,11 @@ function NeuralBrainRig({
   tier,
   isMobileLayout,
   isLandscapeMobile,
+  isIntegratedGpu,
   isActive,
   freezePointer,
   pointerRef,
+  onIntegratedDetected,
   onTierDowngrade,
   onTelemetry,
   onSceneReady,
@@ -1077,10 +1083,17 @@ function NeuralBrainRig({
     }
     onTelemetry?.(payload);
 
-    // Hysteresis quality downgrade if sustained low frame rate
+    // Hysteresis optimization/downgrade if sustained low frame rate
     const t = state.clock.elapsedTime;
     const cooldownPassed = nowMs - perf.lastTransitionAt > 4000;
-    if (t > 4.0 && cooldownPassed && tier === "high" && avgMs > 38) {
+    if (t > 3.0 && !isMobileLayout && tier === "high" && !isIntegratedGpu && avgMs > 22) {
+      perf.slowStreak += 1;
+      if (perf.slowStreak >= 2) {
+        perf.slowStreak = 0;
+        perf.lastTransitionAt = nowMs;
+        onIntegratedDetected?.();
+      }
+    } else if (t > 4.0 && cooldownPassed && tier === "high" && avgMs > 38) {
       perf.slowStreak += 1;
       if (perf.slowStreak >= 3) {
         perf.slowStreak = 0;
@@ -1181,7 +1194,13 @@ function NeuralBrainRig({
       {/* Layer 6: Foreground Bokeh */}
       <points geometry={foregroundDustGeo} material={foregroundBokehMaterial} renderOrder={6} />
 
-      {profile.enableBloom ? <SelectiveBloomRig resolutionScale={profile.bloomResolutionScale} /> : <DirectRenderRig />}
+      {profile.enableBloom ? (
+        <SelectiveBloomRig
+          resolutionScale={isIntegratedGpu && tier === "high" ? 0.42 : profile.bloomResolutionScale}
+        />
+      ) : (
+        <DirectRenderRig />
+      )}
     </>
   );
 }
@@ -1202,16 +1221,51 @@ export default function NeuralBrainScene({
   const [anatomicalGeo, setAnatomicalGeo] = useState<THREE.BufferGeometry | null>(null);
   const [textures, setTextures] = useState<AnatomicalVolumeTextures | null>(null);
   const [network, setNetwork] = useState<ParsedNetworkPayload | null>(null);
-  const [adaptiveDpr, setAdaptiveDpr] = useState<number>(1);
+  const [isIntegratedGpu, setIsIntegratedGpu] = useState<boolean>(() =>
+    typeof window !== "undefined" && !isMobileLayout
+      ? isIntegratedDesktopGpu(getWebGLRendererHint())
+      : false,
+  );
+  const [adaptiveDpr, setAdaptiveDpr] = useState<number>(() =>
+    typeof window !== "undefined"
+      ? computeAdaptiveDpr(
+          tier,
+          window.innerWidth,
+          window.innerHeight,
+          window.devicePixelRatio || 1,
+          !isMobileLayout && isIntegratedDesktopGpu(getWebGLRendererHint()),
+        )
+      : 1,
+  );
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (!isMobileLayout && isIntegratedGpu) {
+      document.documentElement.setAttribute("data-gpu-tier", "integrated");
+    } else {
+      document.documentElement.setAttribute("data-gpu-tier", "discrete");
+    }
+    return () => {
+      document.documentElement.removeAttribute("data-gpu-tier");
+    };
+  }, [isIntegratedGpu, isMobileLayout]);
 
   useEffect(() => {
     const updateBudgetDpr = () => {
-      setAdaptiveDpr(computeAdaptiveDpr(tier, window.innerWidth, window.innerHeight, window.devicePixelRatio || 1));
+      setAdaptiveDpr(
+        computeAdaptiveDpr(
+          tier,
+          window.innerWidth,
+          window.innerHeight,
+          window.devicePixelRatio || 1,
+          !isMobileLayout && isIntegratedGpu,
+        ),
+      );
     };
     updateBudgetDpr();
     window.addEventListener("resize", updateBudgetDpr);
     return () => window.removeEventListener("resize", updateBudgetDpr);
-  }, [tier]);
+  }, [isIntegratedGpu, isMobileLayout, tier]);
 
   // Load Shared 4-Map Baked Atlas + Packed Neural Network Binary Once
   useEffect(() => {
@@ -1350,6 +1404,18 @@ export default function NeuralBrainScene({
       frameloop={isActive ? "always" : "demand"}
       onCreated={({ gl }) => {
         const el = gl.domElement;
+        try {
+          const rawCtx = gl.getContext();
+          const dbg = rawCtx.getExtension("WEBGL_debug_renderer_info");
+          if (dbg) {
+            const unmasked = rawCtx.getParameter(dbg.UNMASKED_RENDERER_WEBGL);
+            if (typeof unmasked === "string" && !isMobileLayout && isIntegratedDesktopGpu(unmasked)) {
+              setIsIntegratedGpu(true);
+            }
+          }
+        } catch {
+          // Ignore masked renderer extension
+        }
         const handleLost = (e: Event) => {
           e.preventDefault();
           onContextLost?.();
@@ -1376,9 +1442,13 @@ export default function NeuralBrainScene({
         tier={tier}
         isMobileLayout={isMobileLayout}
         isLandscapeMobile={isLandscapeMobile}
+        isIntegratedGpu={!isMobileLayout && isIntegratedGpu}
         isActive={isActive}
         freezePointer={freezePointer}
         pointerRef={pointerRef}
+        onIntegratedDetected={() => {
+          if (!isMobileLayout) setIsIntegratedGpu(true);
+        }}
         onTierDowngrade={onTierDowngrade}
         onTelemetry={onTelemetry}
         onSceneReady={onSceneReady}

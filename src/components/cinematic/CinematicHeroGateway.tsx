@@ -166,8 +166,14 @@ export function CinematicHeroGateway() {
 
   const phaseRef = useRef<AwakeningPhase>(awakening.phase);
   phaseRef.current = awakening.phase;
+  const isCinematicActive = isActiveCinematicPhase(awakening.phase);
+  const reasonRef = useRef(awakening.reason);
+  reasonRef.current = awakening.reason;
   const tierRef = useRef<RenderQualityTier>(tier);
   tierRef.current = tier;
+  const pauseWebglRef = useRef(pauseWebglForEarlyVideo);
+  pauseWebglRef.current = pauseWebglForEarlyVideo;
+  const tryDeferredVideoPlayRef = useRef<(() => void) | null>(null);
 
   const clearAllTimers = useCallback(() => {
     const t = timersRef.current;
@@ -467,6 +473,10 @@ export function CinematicHeroGateway() {
         orientation: decision.orientation,
       } as Parameters<typeof transitionAwakeningState>[1]);
 
+      if (typeof document !== "undefined") {
+        document.documentElement.removeAttribute("data-awakening-pending");
+      }
+
       if (!decision.eligible || !overrideUrl) {
         setVideoFirstFramePainted(false);
         setPauseWebglForEarlyVideo(false);
@@ -590,7 +600,7 @@ export function CinematicHeroGateway() {
   // Video media event listeners & frame-synchronized timeline loop
   useEffect(() => {
     const vid = videoRef.current;
-    if (!vid || !isActiveCinematicPhase(awakening.phase)) {
+    if (!vid || !isCinematicActive) {
       return;
     }
 
@@ -598,13 +608,19 @@ export function CinematicHeroGateway() {
     let cancelled = false;
     let rafHandle: number | null = null;
     let vfcHandle: number | null = null;
+    let playDelayTimer: number | null = null;
     const vidWithVfc = vid as HTMLVideoElement & {
       requestVideoFrameCallback?: (cb: () => void) => number;
       cancelVideoFrameCallback?: (id: number) => void;
     };
 
-    const attemptPlay = () => {
+    const attemptPlayNow = () => {
       if (cancelled || sid !== sessionIdRef.current) return;
+      if (playDelayTimer !== null) {
+        window.clearTimeout(playDelayTimer);
+        playDelayTimer = null;
+      }
+      if (!vid.paused || vid.ended) return;
       vid.muted = true;
       const playPromise = vid.play();
       if (playPromise && typeof playPromise.catch === "function") {
@@ -618,6 +634,35 @@ export function CinematicHeroGateway() {
       }
     };
 
+    tryDeferredVideoPlayRef.current = () => {
+      if (vid.readyState >= 3 && vid.paused && !vid.ended) {
+        attemptPlayNow();
+      }
+    };
+
+    const schedulePlayAfterWarmup = () => {
+      if (cancelled || sid !== sessionIdRef.current) return;
+      if (!vid.paused || vid.ended) return;
+      if (sceneReadyRef.current) {
+        attemptPlayNow();
+        return;
+      }
+      // Yield briefly (up to 950ms from session start) so initial WebGL shader compilation
+      // completes cleanly before video playback begins, eliminating the 650-950ms Act 1 jolt.
+      const elapsedMs = performance.now() - activeSessionDataRef.current.startedAtMs;
+      const remainingBudget = Math.max(0, Math.min(950, 950 - elapsedMs));
+      if (remainingBudget <= 25) {
+        attemptPlayNow();
+        return;
+      }
+      if (playDelayTimer === null) {
+        playDelayTimer = window.setTimeout(() => {
+          playDelayTimer = null;
+          attemptPlayNow();
+        }, remainingBudget);
+      }
+    };
+
     const onCanPlay = () => {
       if (cancelled || sid !== sessionIdRef.current) return;
       if (timersRef.current.startup !== null) {
@@ -628,7 +673,7 @@ export function CinematicHeroGateway() {
         dispatch({ type: "MEDIA_READY", sessionId: sid });
       }
       if (vid.paused && !vid.ended) {
-        attemptPlay();
+        schedulePlayAfterWarmup();
       }
     };
 
@@ -730,7 +775,8 @@ export function CinematicHeroGateway() {
       const vidEnded = vid.ended;
       const readyNow = sceneReadyRef.current && !contextLostRef.current;
 
-      if (curT >= AWAKENING_LOADING_BUDGETS.webglWakeupTimeSec && pauseWebglForEarlyVideo) {
+      if ((curT >= AWAKENING_LOADING_BUDGETS.webglWakeupTimeSec || vidEnded) && pauseWebglRef.current) {
+        pauseWebglRef.current = false;
         setPauseWebglForEarlyVideo(false);
       }
 
@@ -781,7 +827,7 @@ export function CinematicHeroGateway() {
         dispatch({ type: "BEGIN_CROSSFADE", sessionId: sid });
       }
 
-      updateDebugSnapshot(phaseRef.current, awakening.reason, xfade.weight, xfade.videoOpacity);
+      updateDebugSnapshot(phaseRef.current, reasonRef.current, xfade.weight, xfade.videoOpacity);
 
       if (xfade.completed) {
         finalizeCinematicSession({ type: "FINISH", sid });
@@ -812,6 +858,8 @@ export function CinematicHeroGateway() {
 
     return () => {
       cancelled = true;
+      tryDeferredVideoPlayRef.current = null;
+      if (playDelayTimer !== null) window.clearTimeout(playDelayTimer);
       if (rafHandle !== null) window.cancelAnimationFrame(rafHandle);
       if (vfcHandle !== null && typeof vidWithVfc.cancelVideoFrameCallback === "function") {
         vidWithVfc.cancelVideoFrameCallback(vfcHandle);
@@ -827,11 +875,9 @@ export function CinematicHeroGateway() {
       vid.removeEventListener("error", onError);
     };
   }, [
-    awakening.phase,
-    awakening.reason,
     awakening.sessionId,
+    isCinematicActive,
     finalizeCinematicSession,
-    pauseWebglForEarlyVideo,
     syncDomReveals,
     updateDebugSnapshot,
   ]);
@@ -958,7 +1004,6 @@ export function CinematicHeroGateway() {
     pointerRef.current.active = false;
   }, []);
 
-  const isCinematicActive = isActiveCinematicPhase(awakening.phase);
   const freezePointer =
     isCinematicActive &&
     (awakening.phase === "crossfading" || awakening.phase === "handoff-pending");
@@ -973,6 +1018,8 @@ export function CinematicHeroGateway() {
   );
 
   const showInitialPoster = isCinematicActive && !videoFirstFramePainted;
+  const showPausedBridgePoster =
+    isCinematicActive && videoFirstFramePainted && pauseWebglForEarlyVideo && sceneReady && !contextLost;
   const fallbackDesktopPoster = showInitialPoster
     ? AWAKENING_CINEMATIC_MANIFEST.posters.desktopInitial.url
     : AWAKENING_CINEMATIC_MANIFEST.posters.desktopFinal.url;
@@ -981,7 +1028,11 @@ export function CinematicHeroGateway() {
     : AWAKENING_CINEMATIC_MANIFEST.posters.mobileFinal.url;
 
   const showFallbackLayer =
-    showInitialPoster || tier === "fallback" || contextLost || (!sceneReady && !isCinematicActive);
+    showInitialPoster ||
+    showPausedBridgePoster ||
+    tier === "fallback" ||
+    contextLost ||
+    (!sceneReady && !isCinematicActive);
 
   const canReplay =
     !isCinematicActive &&
@@ -1047,7 +1098,9 @@ export function CinematicHeroGateway() {
                   isActiveCinematicPhase(phaseRef.current) &&
                   curVidT < AWAKENING_LOADING_BUDGETS.webglWakeupTimeSec
                 ) {
+                  pauseWebglRef.current = true;
                   setPauseWebglForEarlyVideo(true);
+                  tryDeferredVideoPlayRef.current?.();
                 }
               }}
               onContextLost={() => {
@@ -1257,13 +1310,14 @@ export function CinematicHeroGateway() {
                 {/* Desktop Institutional Header */}
                 <p
                   ref={metaWrapRef}
+                  data-awakening-reveal="true"
                   className="hidden font-[family-name:var(--font-space)] text-[clamp(0.70rem,calc(0.92*var(--fluid-ui)),1.72rem)] font-medium uppercase tracking-[0.14em] text-[#F5E6B8]/90 lg:mb-[clamp(0.5rem,calc(0.85*var(--fluid-ui)),1.65rem)] lg:block"
                 >
                   {SITE_CONFIG.institution} &bull; {SITE_CONFIG.department}
                 </p>
 
                 {/* Mobile Split Institutional Header */}
-                <div ref={mobMetaWrapRef} className="flex flex-col items-center gap-0.5 lg:hidden">
+                <div ref={mobMetaWrapRef} data-awakening-reveal="true" className="flex flex-col items-center gap-0.5 lg:hidden">
                   <p className="font-[family-name:var(--font-space)] text-[clamp(0.68rem,2.45vw,0.88rem)] font-medium uppercase tracking-[0.16em] text-[#FFF5ED]/90">
                     {SITE_CONFIG.institution}
                   </p>
@@ -1275,6 +1329,7 @@ export function CinematicHeroGateway() {
                 {/* Approved Transparent Full Wordmark (3:1 aspect ratio preserved, restrained light sweep) */}
                 <div
                   ref={wordmarkWrapRef}
+                  data-awakening-reveal="true"
                   className="mobile-poster-sweep relative -my-1 flex w-full justify-center overflow-hidden drop-shadow-[0_14px_42px_rgba(0,0,0,0.92)] lg:my-1.5 lg:w-auto lg:justify-start"
                 >
                   <BrandLogo variant="wordmark-transparent" size="hero" priority />
@@ -1298,6 +1353,7 @@ export function CinematicHeroGateway() {
                 {/* Desktop Inline Tagline + Date */}
                 <p
                   ref={mobTaglineWrapRef}
+                  data-awakening-reveal="true"
                   className="mt-0.5 font-[family-name:var(--font-space)] text-[clamp(0.82rem,3.1vw,1.08rem)] font-normal tracking-[0.06em] text-[#FFF5ED]/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] lg:mt-[clamp(0.8rem,calc(1.25*var(--fluid-ui)),2.25rem)] lg:max-w-[60rem] lg:text-[clamp(0.88rem,calc(1.26*var(--fluid-ui)),2.35rem)] lg:tracking-wide lg:text-[#FFF5ED] lg:drop-shadow-none"
                 >
                   Where Intelligence Converges
@@ -1322,6 +1378,7 @@ export function CinematicHeroGateway() {
                 {/* Mobile Event Date & Countdown */}
                 <div
                   ref={countdownWrapRef}
+                  data-awakening-reveal="true"
                   className="mobile-poster-info flex w-full max-w-[440px] flex-col items-center lg:max-w-none lg:items-start"
                 >
                   <div className="mb-[clamp(0.45rem,1.2dvh,0.75rem)] flex w-full items-center justify-center gap-3 lg:hidden">
@@ -1340,6 +1397,7 @@ export function CinematicHeroGateway() {
                 {/* Action Buttons & Scroll Indicator */}
                 <div
                   ref={ctaWrapRef}
+                  data-awakening-reveal="true"
                   className={`mobile-poster-actions ${revealInteractionClass} mt-[clamp(0.4rem,1.3dvh,0.95rem)] flex w-full max-w-[440px] flex-col items-center lg:mt-[clamp(1.25rem,calc(2.1*var(--fluid-ui)),3.8rem)] lg:w-auto lg:max-w-none lg:items-start`}
                 >
                   <div className="grid w-full grid-cols-2 gap-[10px] sm:gap-3 lg:flex lg:w-auto lg:flex-nowrap lg:items-center lg:justify-start lg:gap-[clamp(0.6rem,calc(1.15*var(--fluid-ui)),2.1rem)]">

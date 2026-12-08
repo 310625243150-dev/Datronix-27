@@ -142,15 +142,27 @@ export const QUALITY_PROFILES: Record<RenderQualityTier, QualityTierProfile> = {
   },
 };
 
+export function isIntegratedDesktopGpu(rendererLabel: string): boolean {
+  if (!rendererLabel) return false;
+  return /intel\(|uhd graphics|iris\(|hd graphics|llvmpipe|swiftshader|microsoft basic/i.test(
+    rendererLabel,
+  );
+}
+
 export function computeAdaptiveDpr(
   tier: RenderQualityTier,
   viewportWidth: number,
   viewportHeight: number,
   deviceDpr: number,
+  isIntegratedGpu = false,
 ): number {
   const profile = QUALITY_PROFILES[tier];
   const area = Math.max(viewportWidth * viewportHeight, 1);
-  const budgetDpr = Math.sqrt(profile.pixelBudget / area);
+  // Integrated desktop GPUs (e.g. Intel UHD on default Windows ANGLE D3D11) run full HDR bloom at >30ms at 1080p+;
+  // capping the effective fragment budget to ~0.86M pixels keeps high-tier geometry/bloom at <=16.67ms without losing particles or pathways.
+  const effectivePixelBudget =
+    isIntegratedGpu && tier === "high" ? 860_000 : profile.pixelBudget;
+  const budgetDpr = Math.sqrt(effectivePixelBudget / area);
   const raw = Math.min(deviceDpr, profile.maxDpr, budgetDpr);
   return Number(Math.max(0.55, raw).toFixed(2));
 }

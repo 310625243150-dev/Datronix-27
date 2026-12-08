@@ -1,0 +1,2128 @@
+{
+  "chrome_default": {
+    "name": "chrome_default",
+    "url": "http://localhost:3000/",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "awFinal": {
+      "phase": "live",
+      "sessionId": 1,
+      "orientation": "desktop",
+      "layoutMode": "desktop",
+      "eligible": true,
+      "reason": "overall-timeout",
+      "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+      "videoReadyState": 0,
+      "videoCurrentTime": 0,
+      "videoDuration": 7.5,
+      "bufferedEndSec": 0,
+      "sceneReady": true,
+      "qualityTier": "high",
+      "crossfadeWeight": 1,
+      "videoOpacity": 0,
+      "canvasCount": 1,
+      "videoElementCount": 1,
+      "audioElementCount": 0,
+      "startupMs": 258,
+      "stallCount": 2,
+      "droppedFrames": 0,
+      "sessionCompleted": true,
+      "audioEnabled": false
+    },
+    "perfFinal": {
+      "fps": 22,
+      "avgFrameMs": 45.7,
+      "p50FrameMs": 43.7,
+      "p95FrameMs": 54,
+      "particleCount": 19091,
+      "pathwayCount": 30486,
+      "tier": "high",
+      "dpr": 1,
+      "framebufferWidth": 1905,
+      "framebufferHeight": 1080,
+      "drawCalls": 29,
+      "triangles": 68492,
+      "lines": 10296,
+      "points": 19044,
+      "warmupMs": 12.1,
+      "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "errors": [],
+    "longTasks": [
+      {
+        "tMs": 69,
+        "durMs": 90,
+        "name": "self"
+      },
+      {
+        "tMs": 290,
+        "durMs": 355,
+        "name": "self"
+      },
+      {
+        "tMs": 1113,
+        "durMs": 83,
+        "name": "self"
+      },
+      {
+        "tMs": 1197,
+        "durMs": 882,
+        "name": "self"
+      },
+      {
+        "tMs": 11912,
+        "durMs": 58,
+        "name": "self"
+      },
+      {
+        "tMs": 12097,
+        "durMs": 83,
+        "name": "self"
+      },
+      {
+        "tMs": 12461,
+        "durMs": 92,
+        "name": "self"
+      },
+      {
+        "tMs": 12557,
+        "durMs": 52,
+        "name": "self"
+      },
+      {
+        "tMs": 12612,
+        "durMs": 67,
+        "name": "self"
+      },
+      {
+        "tMs": 12896,
+        "durMs": 3476,
+        "name": "self"
+      },
+      {
+        "tMs": 17403,
+        "durMs": 621,
+        "name": "self"
+      }
+    ],
+    "overallStats": {
+      "samples": 1161,
+      "medianMs": 6.1,
+      "p95Ms": 48.3,
+      "p99Ms": 93.26,
+      "p99_9Ms": 903.89,
+      "maxMs": 3617.6,
+      "gt16_67ms": 290,
+      "gt33_33ms": 104,
+      "gt50ms": 34,
+      "gt100ms": 10,
+      "gt250ms": 4,
+      "topSpikes": [
+        {
+          "tMs": 16513,
+          "dt": 3617.6,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 2075,
+          "dt": 957.2,
+          "phase": "playing",
+          "vTime": 1.22,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 3
+        },
+        {
+          "tMs": 18021,
+          "dt": 624,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 494,
+          "dt": 333.3,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 16822,
+          "dt": 248.2,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12890,
+          "dt": 194,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 657,
+          "dt": 163.5,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 12357,
+          "dt": 145.6,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 18161,
+          "dt": 127,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12096,
+          "dt": 109,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 12551,
+          "dt": 97.2,
+          "phase": "playing",
+          "vTime": 6.197,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 154,
+          "dt": 96.8,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 748,
+          "dt": 90.9,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 12696,
+          "dt": 90.7,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12175,
+          "dt": 78.8,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        }
+      ]
+    },
+    "intro0to8s": {
+      "samples": 806,
+      "medianMs": 6.1,
+      "p95Ms": 18.3,
+      "p99Ms": 53.9,
+      "p99_9Ms": 454.96,
+      "maxMs": 957.2,
+      "gt16_67ms": 70,
+      "gt33_33ms": 19,
+      "gt50ms": 9,
+      "gt100ms": 3,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 2075,
+          "dt": 957.2,
+          "phase": "playing",
+          "vTime": 1.22,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 3
+        },
+        {
+          "tMs": 494,
+          "dt": 333.3,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 657,
+          "dt": 163.5,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 154,
+          "dt": 96.8,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 748,
+          "dt": 90.9,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 2154,
+          "dt": 66.7,
+          "phase": "playing",
+          "vTime": 1.22,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 3
+        },
+        {
+          "tMs": 905,
+          "dt": 60.4,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 6977,
+          "dt": 54.5,
+          "phase": "buffering",
+          "vTime": 5.889,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 4
+        },
+        {
+          "tMs": 7401,
+          "dt": 54.5,
+          "phase": "buffering",
+          "vTime": 5.889,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 6
+        }
+      ]
+    },
+    "handoff5to9s": {
+      "samples": 357,
+      "medianMs": 6.1,
+      "p95Ms": 36.2,
+      "p99Ms": 54.39,
+      "p99_9Ms": 54.56,
+      "maxMs": 54.6,
+      "gt16_67ms": 89,
+      "gt33_33ms": 19,
+      "gt50ms": 5,
+      "gt100ms": 0,
+      "gt250ms": 0,
+      "topSpikes": [
+        {
+          "tMs": 8970,
+          "dt": 54.6,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 6
+        },
+        {
+          "tMs": 6977,
+          "dt": 54.5,
+          "phase": "buffering",
+          "vTime": 5.889,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 4
+        },
+        {
+          "tMs": 7401,
+          "dt": 54.5,
+          "phase": "buffering",
+          "vTime": 5.889,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 6
+        },
+        {
+          "tMs": 8043,
+          "dt": 54.5,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 6
+        },
+        {
+          "tMs": 8867,
+          "dt": 54.3,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 6
+        }
+      ]
+    },
+    "live8sPlus": {
+      "samples": 355,
+      "medianMs": 18.2,
+      "p95Ms": 54.6,
+      "p99Ms": 167.86,
+      "p99_9Ms": 2557.87,
+      "maxMs": 3617.6,
+      "gt16_67ms": 220,
+      "gt33_33ms": 85,
+      "gt50ms": 25,
+      "gt100ms": 7,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 16513,
+          "dt": 3617.6,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 18021,
+          "dt": 624,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 16822,
+          "dt": 248.2,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12890,
+          "dt": 194,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12357,
+          "dt": 145.6,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 18161,
+          "dt": 127,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12096,
+          "dt": 109,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 12551,
+          "dt": 97.2,
+          "phase": "playing",
+          "vTime": 6.197,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 12696,
+          "dt": 90.7,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12175,
+          "dt": 78.8,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 19149,
+          "dt": 66.8,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 18331,
+          "dt": 60.7,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 11908,
+          "dt": 60.6,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        },
+        {
+          "tMs": 18476,
+          "dt": 60.6,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 11969,
+          "dt": 60.5,
+          "phase": "buffering",
+          "vTime": 6.074,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 8
+        }
+      ]
+    }
+  },
+  "edge_default": {
+    "name": "edge_default",
+    "url": "http://localhost:3000/",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "awFinal": {
+      "phase": "live",
+      "sessionId": 1,
+      "orientation": "desktop",
+      "layoutMode": "desktop",
+      "eligible": true,
+      "reason": "overall-timeout",
+      "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+      "videoReadyState": 0,
+      "videoCurrentTime": 0,
+      "videoDuration": 7.5,
+      "bufferedEndSec": 0,
+      "sceneReady": true,
+      "qualityTier": "high",
+      "crossfadeWeight": 1,
+      "videoOpacity": 0,
+      "canvasCount": 1,
+      "videoElementCount": 1,
+      "audioElementCount": 0,
+      "startupMs": 237,
+      "stallCount": 4,
+      "droppedFrames": 0,
+      "sessionCompleted": true,
+      "audioEnabled": false
+    },
+    "perfFinal": {
+      "fps": 24,
+      "avgFrameMs": 41.29,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 35.7,
+      "particleCount": 19091,
+      "pathwayCount": 30486,
+      "tier": "high",
+      "dpr": 1,
+      "framebufferWidth": 1905,
+      "framebufferHeight": 1080,
+      "drawCalls": 29,
+      "triangles": 68492,
+      "lines": 10296,
+      "points": 19044,
+      "warmupMs": 7.6,
+      "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "errors": [],
+    "longTasks": [
+      {
+        "tMs": 21,
+        "durMs": 86,
+        "name": "self"
+      },
+      {
+        "tMs": 236,
+        "durMs": 236,
+        "name": "self"
+      },
+      {
+        "tMs": 858,
+        "durMs": 72,
+        "name": "self"
+      },
+      {
+        "tMs": 930,
+        "durMs": 647,
+        "name": "self"
+      }
+    ],
+    "overallStats": {
+      "samples": 1134,
+      "medianMs": 6.1,
+      "p95Ms": 30.2,
+      "p99Ms": 62.74,
+      "p99_9Ms": 663.56,
+      "maxMs": 3090.0,
+      "gt16_67ms": 205,
+      "gt33_33ms": 32,
+      "gt50ms": 15,
+      "gt100ms": 7,
+      "gt250ms": 4,
+      "topSpikes": [
+        {
+          "tMs": 15764,
+          "dt": 3090,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 1574,
+          "dt": 714.8,
+          "phase": "playing",
+          "vTime": 0.907,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 1
+        },
+        {
+          "tMs": 16093,
+          "dt": 329.5,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 423,
+          "dt": 278.7,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 144,
+          "dt": 127.3,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 12564,
+          "dt": 115,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 598,
+          "dt": 109,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 12668,
+          "dt": 96.7,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12310,
+          "dt": 90.9,
+          "phase": "playing",
+          "vTime": 6.796,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 7
+        },
+        {
+          "tMs": 7311,
+          "dt": 72.6,
+          "phase": "buffering",
+          "vTime": 6.235,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 3
+        },
+        {
+          "tMs": 489,
+          "dt": 66.7,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 8560,
+          "dt": 66.7,
+          "phase": "buffering",
+          "vTime": 6.475,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 7427,
+          "dt": 54.7,
+          "phase": "buffering",
+          "vTime": 6.235,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 8445,
+          "dt": 54.7,
+          "phase": "buffering",
+          "vTime": 6.475,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 1634,
+          "dt": 54.5,
+          "phase": "playing",
+          "vTime": 0.907,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 1
+        }
+      ]
+    },
+    "intro0to8s": {
+      "samples": 890,
+      "medianMs": 6.1,
+      "p95Ms": 18.3,
+      "p99Ms": 43.07,
+      "p99_9Ms": 327.11,
+      "maxMs": 714.8,
+      "gt16_67ms": 62,
+      "gt33_33ms": 16,
+      "gt50ms": 8,
+      "gt100ms": 4,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 1574,
+          "dt": 714.8,
+          "phase": "playing",
+          "vTime": 0.907,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 1
+        },
+        {
+          "tMs": 423,
+          "dt": 278.7,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 144,
+          "dt": 127.3,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 598,
+          "dt": 109,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 7311,
+          "dt": 72.6,
+          "phase": "buffering",
+          "vTime": 6.235,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 3
+        },
+        {
+          "tMs": 489,
+          "dt": 66.7,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 7427,
+          "dt": 54.7,
+          "phase": "buffering",
+          "vTime": 6.235,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 1634,
+          "dt": 54.5,
+          "phase": "playing",
+          "vTime": 0.907,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 1
+        }
+      ]
+    },
+    "handoff5to9s": {
+      "samples": 353,
+      "medianMs": 6.1,
+      "p95Ms": 30.3,
+      "p99Ms": 51.58,
+      "p99_9Ms": 70.52,
+      "maxMs": 72.6,
+      "gt16_67ms": 82,
+      "gt33_33ms": 12,
+      "gt50ms": 4,
+      "gt100ms": 0,
+      "gt250ms": 0,
+      "topSpikes": [
+        {
+          "tMs": 7311,
+          "dt": 72.6,
+          "phase": "buffering",
+          "vTime": 6.235,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 3
+        },
+        {
+          "tMs": 8560,
+          "dt": 66.7,
+          "phase": "buffering",
+          "vTime": 6.475,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 7427,
+          "dt": 54.7,
+          "phase": "buffering",
+          "vTime": 6.235,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 8445,
+          "dt": 54.7,
+          "phase": "buffering",
+          "vTime": 6.475,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        }
+      ]
+    },
+    "live8sPlus": {
+      "samples": 244,
+      "medianMs": 18.2,
+      "p95Ms": 36.4,
+      "p99Ms": 107.13,
+      "p99_9Ms": 2419.2,
+      "maxMs": 3090.0,
+      "gt16_67ms": 143,
+      "gt33_33ms": 16,
+      "gt50ms": 7,
+      "gt100ms": 3,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 15764,
+          "dt": 3090,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 16093,
+          "dt": 329.5,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12564,
+          "dt": 115,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12668,
+          "dt": 96.7,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12310,
+          "dt": 90.9,
+          "phase": "playing",
+          "vTime": 6.796,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 7
+        },
+        {
+          "tMs": 8560,
+          "dt": 66.7,
+          "phase": "buffering",
+          "vTime": 6.475,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 8445,
+          "dt": 54.7,
+          "phase": "buffering",
+          "vTime": 6.475,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        }
+      ]
+    }
+  },
+  "chromium_d3d11": {
+    "name": "chromium_d3d11",
+    "url": "http://localhost:3000/",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "awFinal": {
+      "phase": "live",
+      "sessionId": 1,
+      "orientation": "desktop",
+      "layoutMode": "desktop",
+      "eligible": true,
+      "reason": "overall-timeout",
+      "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+      "videoReadyState": 0,
+      "videoCurrentTime": 0,
+      "videoDuration": 7.5,
+      "bufferedEndSec": 0,
+      "sceneReady": true,
+      "qualityTier": "high",
+      "crossfadeWeight": 1,
+      "videoOpacity": 0,
+      "canvasCount": 1,
+      "videoElementCount": 1,
+      "audioElementCount": 0,
+      "startupMs": 205,
+      "stallCount": 3,
+      "droppedFrames": 0,
+      "sessionCompleted": true,
+      "audioEnabled": false
+    },
+    "perfFinal": {
+      "fps": 13,
+      "avgFrameMs": 75.12,
+      "p50FrameMs": 12.4,
+      "p95FrameMs": 115.6,
+      "particleCount": 19091,
+      "pathwayCount": 30486,
+      "tier": "high",
+      "dpr": 1,
+      "framebufferWidth": 1905,
+      "framebufferHeight": 1080,
+      "drawCalls": 29,
+      "triangles": 68492,
+      "lines": 10296,
+      "points": 19044,
+      "warmupMs": 7.1,
+      "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "errors": [],
+    "longTasks": [
+      {
+        "tMs": 25,
+        "durMs": 129,
+        "name": "self"
+      },
+      {
+        "tMs": 273,
+        "durMs": 226,
+        "name": "self"
+      },
+      {
+        "tMs": 865,
+        "durMs": 67,
+        "name": "self"
+      },
+      {
+        "tMs": 933,
+        "durMs": 711,
+        "name": "self"
+      },
+      {
+        "tMs": 9710,
+        "durMs": 107,
+        "name": "self"
+      },
+      {
+        "tMs": 9825,
+        "durMs": 87,
+        "name": "self"
+      },
+      {
+        "tMs": 9935,
+        "durMs": 114,
+        "name": "self"
+      },
+      {
+        "tMs": 10135,
+        "durMs": 66,
+        "name": "self"
+      },
+      {
+        "tMs": 10213,
+        "durMs": 86,
+        "name": "self"
+      },
+      {
+        "tMs": 10311,
+        "durMs": 83,
+        "name": "self"
+      },
+      {
+        "tMs": 10708,
+        "durMs": 53,
+        "name": "self"
+      },
+      {
+        "tMs": 10766,
+        "durMs": 56,
+        "name": "self"
+      },
+      {
+        "tMs": 11027,
+        "durMs": 80,
+        "name": "self"
+      },
+      {
+        "tMs": 11137,
+        "durMs": 100,
+        "name": "self"
+      },
+      {
+        "tMs": 11294,
+        "durMs": 93,
+        "name": "self"
+      },
+      {
+        "tMs": 11439,
+        "durMs": 71,
+        "name": "self"
+      },
+      {
+        "tMs": 12388,
+        "durMs": 106,
+        "name": "self"
+      },
+      {
+        "tMs": 12498,
+        "durMs": 113,
+        "name": "self"
+      },
+      {
+        "tMs": 12764,
+        "durMs": 4052,
+        "name": "self"
+      }
+    ],
+    "overallStats": {
+      "samples": 1174,
+      "medianMs": 6.1,
+      "p95Ms": 24.2,
+      "p99Ms": 103.06,
+      "p99_9Ms": 686.52,
+      "maxMs": 4047.1,
+      "gt16_67ms": 130,
+      "gt33_33ms": 38,
+      "gt50ms": 30,
+      "gt100ms": 15,
+      "gt250ms": 3,
+      "topSpikes": [
+        {
+          "tMs": 16811,
+          "dt": 4047.1,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 1639,
+          "dt": 769.3,
+          "phase": "playing",
+          "vTime": 0.987,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 1
+        },
+        {
+          "tMs": 446,
+          "dt": 290.8,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 12115,
+          "dt": 151.4,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 149,
+          "dt": 133.4,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 11855,
+          "dt": 133.2,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 12751,
+          "dt": 133.2,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 9655,
+          "dt": 115.1,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 12606,
+          "dt": 114.6,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 10043,
+          "dt": 109.2,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 12285,
+          "dt": 109,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 12491,
+          "dt": 103.5,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 11237,
+          "dt": 102.9,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 9813,
+          "dt": 102.8,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 11667,
+          "dt": 102.8,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        }
+      ]
+    },
+    "intro0to8s": {
+      "samples": 933,
+      "medianMs": 6.1,
+      "p95Ms": 18.1,
+      "p99Ms": 24.4,
+      "p99_9Ms": 323.34,
+      "maxMs": 769.3,
+      "gt16_67ms": 52,
+      "gt33_33ms": 7,
+      "gt50ms": 6,
+      "gt100ms": 3,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 1639,
+          "dt": 769.3,
+          "phase": "playing",
+          "vTime": 0.987,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 1
+        },
+        {
+          "tMs": 446,
+          "dt": 290.8,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 149,
+          "dt": 133.4,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 616,
+          "dt": 96.9,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 7535,
+          "dt": 78.8,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 519,
+          "dt": 72.8,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        }
+      ]
+    },
+    "handoff5to9s": {
+      "samples": 445,
+      "medianMs": 6.1,
+      "p95Ms": 18.28,
+      "p99Ms": 24.3,
+      "p99_9Ms": 57.22,
+      "maxMs": 78.8,
+      "gt16_67ms": 57,
+      "gt33_33ms": 1,
+      "gt50ms": 1,
+      "gt100ms": 0,
+      "gt250ms": 0,
+      "topSpikes": [
+        {
+          "tMs": 7535,
+          "dt": 78.8,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        }
+      ]
+    },
+    "live8sPlus": {
+      "samples": 241,
+      "medianMs": 12.1,
+      "p95Ms": 97.2,
+      "p99Ms": 133.2,
+      "p99_9Ms": 3112.13,
+      "maxMs": 4047.1,
+      "gt16_67ms": 78,
+      "gt33_33ms": 31,
+      "gt50ms": 24,
+      "gt100ms": 12,
+      "gt250ms": 1,
+      "topSpikes": [
+        {
+          "tMs": 16811,
+          "dt": 4047.1,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 12115,
+          "dt": 151.4,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 11855,
+          "dt": 133.2,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 12751,
+          "dt": 133.2,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 9655,
+          "dt": 115.1,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 12606,
+          "dt": 114.6,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 10043,
+          "dt": 109.2,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 12285,
+          "dt": 109,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 12491,
+          "dt": 103.5,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 0
+        },
+        {
+          "tMs": 11237,
+          "dt": 102.9,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 9813,
+          "dt": 102.8,
+          "phase": "buffering",
+          "vTime": 6.211,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 3
+        },
+        {
+          "tMs": 11667,
+          "dt": 102.8,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 10988,
+          "dt": 97.2,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 10661,
+          "dt": 96.8,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        },
+        {
+          "tMs": 11382,
+          "dt": 90.8,
+          "phase": "buffering",
+          "vTime": 6.421,
+          "sceneReady": true,
+          "tier": "high",
+          "drawCalls": 29,
+          "dropped": 5
+        }
+      ]
+    }
+  },
+  "chromium_vulkan": {
+    "name": "chromium_vulkan",
+    "url": "http://localhost:3000/",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "awFinal": {
+      "phase": "live",
+      "sessionId": 1,
+      "orientation": "desktop",
+      "layoutMode": "desktop",
+      "eligible": true,
+      "reason": "completed",
+      "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+      "videoReadyState": 4,
+      "videoCurrentTime": 7.5,
+      "videoDuration": 7.5,
+      "bufferedEndSec": 7.5,
+      "sceneReady": true,
+      "qualityTier": "high",
+      "crossfadeWeight": 1,
+      "videoOpacity": 0,
+      "canvasCount": 1,
+      "videoElementCount": 1,
+      "audioElementCount": 0,
+      "startupMs": 189,
+      "stallCount": 0,
+      "droppedFrames": 0,
+      "sessionCompleted": true,
+      "audioEnabled": false
+    },
+    "perfFinal": {
+      "fps": 159,
+      "avgFrameMs": 6.28,
+      "p50FrameMs": 6.2,
+      "p95FrameMs": 7.8,
+      "particleCount": 19091,
+      "pathwayCount": 30486,
+      "tier": "high",
+      "dpr": 1,
+      "framebufferWidth": 1905,
+      "framebufferHeight": 1080,
+      "drawCalls": 29,
+      "triangles": 68492,
+      "lines": 10296,
+      "points": 19044,
+      "warmupMs": 19.3,
+      "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)"
+    },
+    "errors": [],
+    "longTasks": [
+      {
+        "tMs": 166,
+        "durMs": 401,
+        "name": "self"
+      },
+      {
+        "tMs": 896,
+        "durMs": 71,
+        "name": "self"
+      },
+      {
+        "tMs": 967,
+        "durMs": 219,
+        "name": "self"
+      }
+    ],
+    "overallStats": {
+      "samples": 2480,
+      "medianMs": 6.1,
+      "p95Ms": 6.1,
+      "p99Ms": 6.4,
+      "p99_9Ms": 81.89,
+      "maxMs": 526.7,
+      "gt16_67ms": 8,
+      "gt33_33ms": 5,
+      "gt50ms": 3,
+      "gt100ms": 3,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 527,
+          "dt": 526.7,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1185,
+          "dt": 284.7,
+          "phase": "playing",
+          "vTime": 0.463,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 755,
+          "dt": 111.2,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        }
+      ]
+    },
+    "intro0to8s": {
+      "samples": 1140,
+      "medianMs": 6.1,
+      "p95Ms": 6.2,
+      "p99Ms": 12.16,
+      "p99_9Ms": 260.58,
+      "maxMs": 526.7,
+      "gt16_67ms": 8,
+      "gt33_33ms": 5,
+      "gt50ms": 3,
+      "gt100ms": 3,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 527,
+          "dt": 526.7,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1185,
+          "dt": 284.7,
+          "phase": "playing",
+          "vTime": 0.463,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 755,
+          "dt": 111.2,
+          "phase": "loading",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        }
+      ]
+    },
+    "handoff5to9s": {
+      "samples": 642,
+      "medianMs": 6.1,
+      "p95Ms": 6.2,
+      "p99Ms": 12.1,
+      "p99_9Ms": 16.51,
+      "maxMs": 24.2,
+      "gt16_67ms": 1,
+      "gt33_33ms": 0,
+      "gt50ms": 0,
+      "gt100ms": 0,
+      "gt250ms": 0,
+      "topSpikes": []
+    },
+    "live8sPlus": {
+      "samples": 1340,
+      "medianMs": 6.1,
+      "p95Ms": 6.1,
+      "p99Ms": 6.2,
+      "p99_9Ms": 12.1,
+      "maxMs": 12.1,
+      "gt16_67ms": 0,
+      "gt33_33ms": 0,
+      "gt50ms": 0,
+      "gt100ms": 0,
+      "gt250ms": 0,
+      "topSpikes": []
+    }
+  },
+  "chrome_default_bypassed": {
+    "name": "chrome_default_bypassed",
+    "url": "http://localhost:3000/",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "awFinal": {
+      "phase": "live",
+      "sessionId": 1,
+      "orientation": "desktop",
+      "layoutMode": "desktop",
+      "eligible": false,
+      "reason": "session-completed",
+      "assetUrl": null,
+      "videoReadyState": 0,
+      "videoCurrentTime": 0,
+      "videoDuration": 7.5,
+      "bufferedEndSec": 0,
+      "sceneReady": false,
+      "qualityTier": "high",
+      "crossfadeWeight": 1,
+      "videoOpacity": 0,
+      "canvasCount": 0,
+      "videoElementCount": 1,
+      "audioElementCount": 0,
+      "startupMs": null,
+      "stallCount": 0,
+      "droppedFrames": 0,
+      "sessionCompleted": true,
+      "audioEnabled": false
+    },
+    "perfFinal": {
+      "fps": 32,
+      "avgFrameMs": 31.42,
+      "p50FrameMs": 30.4,
+      "p95FrameMs": 36.5,
+      "particleCount": 19091,
+      "pathwayCount": 30486,
+      "tier": "high",
+      "dpr": 1,
+      "framebufferWidth": 1905,
+      "framebufferHeight": 1080,
+      "drawCalls": 29,
+      "triangles": 68492,
+      "lines": 10296,
+      "points": 19044,
+      "warmupMs": 11.3,
+      "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "errors": [],
+    "longTasks": [
+      {
+        "tMs": 16,
+        "durMs": 87,
+        "name": "self"
+      },
+      {
+        "tMs": 228,
+        "durMs": 251,
+        "name": "self"
+      },
+      {
+        "tMs": 515,
+        "durMs": 50,
+        "name": "self"
+      },
+      {
+        "tMs": 953,
+        "durMs": 81,
+        "name": "self"
+      },
+      {
+        "tMs": 1035,
+        "durMs": 623,
+        "name": "self"
+      }
+    ],
+    "overallStats": {
+      "samples": 479,
+      "medianMs": 30.3,
+      "p95Ms": 36.5,
+      "p99Ms": 62.59,
+      "p99_9Ms": 502.73,
+      "maxMs": 696.7,
+      "gt16_67ms": 412,
+      "gt33_33ms": 67,
+      "gt50ms": 7,
+      "gt100ms": 4,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 1653,
+          "dt": 696.7,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 405,
+          "dt": 290.9,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1756,
+          "dt": 103,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 114,
+          "dt": 102.9,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 496,
+          "dt": 90.9,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1908,
+          "dt": 54.6,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1853,
+          "dt": 54.4,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        }
+      ]
+    },
+    "intro0to8s": {
+      "samples": 275,
+      "medianMs": 30.2,
+      "p95Ms": 36.63,
+      "p99Ms": 102.93,
+      "p99_9Ms": 585.51,
+      "maxMs": 696.7,
+      "gt16_67ms": 208,
+      "gt33_33ms": 38,
+      "gt50ms": 7,
+      "gt100ms": 4,
+      "gt250ms": 2,
+      "topSpikes": [
+        {
+          "tMs": 1653,
+          "dt": 696.7,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 405,
+          "dt": 290.9,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1756,
+          "dt": 103,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 114,
+          "dt": 102.9,
+          "phase": null,
+          "vTime": null,
+          "sceneReady": null,
+          "tier": null,
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 496,
+          "dt": 90.9,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1908,
+          "dt": 54.6,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        },
+        {
+          "tMs": 1853,
+          "dt": 54.4,
+          "phase": "live",
+          "vTime": 0,
+          "sceneReady": false,
+          "tier": "high",
+          "drawCalls": null,
+          "dropped": 0
+        }
+      ]
+    },
+    "handoff5to9s": {
+      "samples": 131,
+      "medianMs": 30.3,
+      "p95Ms": 36.4,
+      "p99Ms": 42.3,
+      "p99_9Ms": 42.3,
+      "maxMs": 42.3,
+      "gt16_67ms": 131,
+      "gt33_33ms": 13,
+      "gt50ms": 0,
+      "gt100ms": 0,
+      "gt250ms": 0,
+      "topSpikes": []
+    },
+    "live8sPlus": {
+      "samples": 204,
+      "medianMs": 30.3,
+      "p95Ms": 36.4,
+      "p99Ms": 36.6,
+      "p99_9Ms": 42.54,
+      "maxMs": 42.6,
+      "gt16_67ms": 204,
+      "gt33_33ms": 29,
+      "gt50ms": 0,
+      "gt100ms": 0,
+      "gt250ms": 0,
+      "topSpikes": []
+    }
+  }
+}

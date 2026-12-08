@@ -16,7 +16,16 @@ Both the offline Blender pipeline and the live React Three Fiber scene read from
 ## Current Environment Audit Status
 - **Blender:** Verified **Blender 5.3.0** (`NVIDIA GeForce RTX 5050 Laptop GPU`, `OPTIX` backend).
 - **FFmpeg / FFprobe:** Verified **FFmpeg 9.1** & **FFprobe 9.1**.
-- **Approval Gate Status:** **Gate C Seamless Cinematic Website Integration Complete on `feature/awakening-cinematic`** (awaiting owner approval before Gate D Neural Passage).
+- **Approval Gate Status:** **Gate C + Gate C.1 Desktop Runtime Stability Recovery Complete on `feature/awakening-cinematic`** (awaiting owner approval before Gate D Neural Passage).
+
+## Gate C.1 Desktop Runtime Stability & Frame-Pacing QA (`scripts/diag_gate_c1.py`, `scripts/verify_gate_c1_after_fix.py`)
+```bash
+# 1. Reproduce & compare desktop frame pacing across Chrome, Edge, D3D11, Vulkan
+python cinematic/scripts/diag_gate_c1.py
+
+# 2. Verify full post-fix matrix, 180s desktop / 120s mobile stability, context loss & 8 routes
+python cinematic/scripts/verify_gate_c1_after_fix.py --stage all
+```
 
 ## Gate C Website Integration & QA (`src/components/cinematic/CinematicHeroGateway.tsx`, `scripts/qa_gate_c_integration.py`)
 ```bash

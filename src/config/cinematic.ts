@@ -45,8 +45,8 @@ export const AWAKENING_LOADING_BUDGETS = {
   webglHoldBudgetMs: 1800,
   /** Hard cap across entire eligible intro lifecycle */
   overallDeadlineMs: 12000,
-  /** Seconds prior to 6.80s handoff when live WebGL resumes active ticks */
-  webglWakeupTimeSec: 5.6,
+  /** Seconds near the completion of the 7.50s handoff when live WebGL resumes continuous ticks (avoids D3D11 GPU decode+composer contention during 5.6s–7.4s) */
+  webglWakeupTimeSec: 7.42,
 } as const;
 
 export const AWAKENING_TIMING = {

@@ -203,6 +203,29 @@ html[data-awakening-nav-locked="true"] .awakening-nav-shell {
   pointer-events: none !important;
 }
 
+/* Pre-hydration zero-flash shield for initial desktop/mobile Awakening visit (failsafe removed by gateway/script) */
+html[data-awakening-pending="true"] [data-awakening-reveal],
+html[data-awakening-pending="true"] .awakening-nav-shell {
+  opacity: 0 !important;
+}
+
+html[data-awakening-pending="true"] [data-testid="awakening-video-layer"] {
+  display: block !important;
+  opacity: 1 !important;
+  background-color: #0D0809 !important;
+}
+
+/* Avoid costly multi-pass DWM Gaussian backdrop blurs on integrated desktop GPUs over animated WebGL */
+html[data-gpu-tier="integrated"] .burgundy-glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: linear-gradient(
+    145deg,
+    rgba(36, 16, 21, 0.94) 0%,
+    rgba(13, 8, 9, 0.97) 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-poster-brand,
   .mobile-poster-info,

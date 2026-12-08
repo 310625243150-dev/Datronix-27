@@ -363,5 +363,19 @@
     "runtimeManifest": "reviews/awakening/gate-c/cinematic-runtime-manifest.json",
     "gateReport": "reviews/awakening/gate-c/GATE_C_REPORT.md",
     "qaScript": "cinematic/scripts/qa_gate_c_integration.py"
+  },
+  "awakeningGateC_1": {
+    "status": "DESKTOP_STABILITY_RECOVERY_COMPLETE_PENDING_REVIEW",
+    "branch": "feature/awakening-cinematic",
+    "approvedHeroBaseline": "02a1fc8",
+    "regressionGateCBaseline": "880a822",
+    "webglWakeupTimeSec": 7.42,
+    "integratedGpuPixelBudget": 860000,
+    "integratedGpuBloomScale": 0.42,
+    "diagScript": "cinematic/scripts/diag_gate_c1.py",
+    "verifyScript": "cinematic/scripts/verify_gate_c1_after_fix.py",
+    "gateReport": "reviews/awakening/gate-c-1/GATE_C_1_REPORT.md",
+    "framePacingMetrics": "reviews/awakening/gate-c-1/frame-pacing-metrics.json",
+    "stabilityResults": "reviews/awakening/gate-c-1/stability-test-results.json"
   }
 }

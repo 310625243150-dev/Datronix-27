@@ -52,7 +52,16 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${cinzel.variable} ${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var p=location.pathname==='/',q=location.search||'',h=location.hash||'',r=matchMedia('(prefers-reduced-motion:reduce)').matches,l=innerWidth<1024&&innerHeight<540&&innerWidth>innerHeight,s=sessionStorage.getItem('datronix:awakening:gate-b2:completed')==='true';if(p&&!r&&!l&&!h&&q.indexOf('fallback=')===-1&&(!s||q.indexOf('intro=replay')!==-1||q.indexOf('intro=force')!==-1)){document.documentElement.setAttribute('data-awakening-pending','true');setTimeout(function(){document.documentElement.removeAttribute('data-awakening-pending')},1500);}}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-[#0D0809] text-[#FFF5ED] antialiased">
         <a
           href="#main-content"
