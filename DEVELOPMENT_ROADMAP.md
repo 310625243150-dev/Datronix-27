@@ -78,11 +78,15 @@
 - [~] **Gate D — Neural Passage Scroll Choreography (`EXPLICITLY SKIPPED BY PROJECT OWNER`):** Reversible scroll-driven camera traversal intentionally omitted in favor of natural scrolling directly into Phase 2.3
 
 ## Phase 2.3 — Homepage Expansion (Revised Gates)
-- [x] **Gate E1 — Identity & Leadership (`COMPLETE ON feature/awakening-cinematic — AWAITING OWNER VISUAL REVIEW`):**
+- [x] **Gate E1 — Identity & Leadership (`COMPLETE AT 7a5cb9f — REFINED IN GATE E1.1`):**
   - [x] Centralized `ABOUT_DATRONIX_CONTENT` & hide-when-unconfirmed `AboutStatisticConfig` (`src/data/about-datronix.ts`) + refined wide asymmetric editorial layout & natural obsidian-crimson hero transition (`AboutDatronixSection.tsx`) over frozen hero `e670f62`
   - [x] Upgraded `OfficeBearersCarousel.tsx` & `src/data/office-bearers.ts` with configurable title `"The Minds Behind Datronix"`, 47 typed placeholder records (`id`, `name`, `designation`, `portrait`, `displayOrder`), `IntersectionObserver` viewport deferral, proximity-scoped lazy `<Image>` mounting (`0` portrait requests during hero startup), compositor-friendly opacity/transform spotlight (`1.28x`, `1.8s` hold, `1.3s` transition, no hover pause), `>=44px` controls, swipe/keyboard/reduced-motion accessibility, and portrait guide (`14-office-bearer-data-guide.md`)
   - [x] Verified `17/17` unit tests, `typecheck`, `lint`, `build`, 10 viewports, 8 routes, carousel telemetry, mobile startup regression, desktop GPU regression (`Intel` & `RTX 5050 Vulkan`), and full visual/video evidence in `reviews/homepage/gate-e1/GATE_E1_REPORT.md`
-- [ ] **Gate E2 — Events and Trifecta Pass (`PENDING OWNER GATE E1 APPROVAL`)**
+- [x] **Gate E1.1 — Editorial Refinement, Neighbor Visibility & Navigation Stacking Recovery (`COMPLETE — AWAITING OWNER VISUAL & PHYSICAL DEVICE SIGN-OFF`):**
+  - [x] Diagnosed and fixed the confirmed desktop navigation stacking conflict (`FloatingNav` `z-50 -> z-[100]`, `#office-bearers isolate z-10`, bounded local card `zIndex <= 35`), verified by `elementFromPoint()` hit-testing across all `10` viewports, all carousel states, and open mobile drawer (`27-navigation-stacking-validation.json`, `24`/`25` comparisons, `26-navigation-stacking-validation.mp4`)
+  - [x] Replaced sparse node diagram with deterministic `10.7 KB` inline SVG `IntelligenceNexusArtwork`, removed internal/developer terminology in favor of concise visitor-facing prose (`22-public-content-review.md`), refined mobile About top padding (`pt-14 pb-16`, `scroll-mt-20`), replaced `145.7S CYCLE` with `47 STUDENT LEADERS`, switched card designations to Inter, calibrated neighbor opacity hierarchy (`1.00 / 0.72 / 0.44 / 0.20`), and tuned portrait mobile card dimensions (`71.9% x 54.7%` on `390x844`)
+  - [x] Proven `07-full-page-mobile.png` repeated hero was a Chromium `16,384 px` `full_page=True` texture clamp artifact (`heroCount === 1`, clean footer at bottom in `21-mobile-capture-investigation.md`), and verified `18/18` unit tests, `typecheck`, `lint`, `build`, 10 viewports, 8 routes, mobile startup parity, and `180s` `Intel D3D11` & `RTX 5050 Vulkan` scroll-lifecycle stability (`reviews/homepage/gate-e1-1/GATE_E1_1_REPORT.md`)
+- [ ] **Gate E2 — Events and Trifecta Pass (`PENDING OWNER GATE E1.1 APPROVAL`)**
 - [ ] **Gate E3 — Command Centre and Information (`PENDING`)**
 - [ ] **Gate E4 — Homepage Finalization (`PENDING`)**
 

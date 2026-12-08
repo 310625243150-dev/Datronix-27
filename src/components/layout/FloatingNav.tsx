@@ -74,7 +74,7 @@ export function FloatingNav() {
     <header
       id="floating-site-nav"
       style={{ opacity: "var(--aw-nav, 1)" }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-0 pt-[max(0.75rem,env(safe-area-inset-top))] transition-opacity duration-200 lg:pt-5"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center px-0 pt-[max(0.75rem,env(safe-area-inset-top))] transition-opacity duration-200 lg:pt-5"
     >
       <nav
         aria-label="Primary Navigation"
@@ -194,7 +194,7 @@ export function FloatingNav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="pointer-events-auto burgundy-glass absolute inset-x-4 top-20 rounded-sm border border-[#D4AF37]/35 p-5 lg:hidden"
+            className="pointer-events-auto burgundy-glass absolute inset-x-4 top-20 z-[110] rounded-sm border border-[#D4AF37]/35 p-5 lg:hidden"
           >
             <div className="space-y-2">
               {PRIMARY_NAV_ITEMS.map((item) => (

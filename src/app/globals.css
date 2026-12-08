@@ -242,3 +242,30 @@ html[data-gpu-tier="integrated"] .burgundy-glass {
     display: none !important;
   }
 }
+
+/* Lightweight opacity-only pulse for The Intelligence Nexus decorative hubs */
+@keyframes nexusCorePulse {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+
+@keyframes nexusHubPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="intelligence-nexus-artwork"] * {
+    animation: none !important;
+  }
+}

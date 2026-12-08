@@ -8,6 +8,7 @@ import { GoldHairlineDivider } from "@/components/ui/GoldHairlineDivider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
+  computeCardOpacity,
   getCircularRelativeOffset,
   OFFICE_BEARERS_CONFIG,
   OFFICE_BEARERS_PLACEHOLDERS,
@@ -57,7 +58,6 @@ export function OfficeBearersCarousel({
 
   const count = activeRecords.length;
   const stepDuration = holdSeconds + transitionSeconds;
-  const totalLoopDuration = count * stepDuration;
 
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -73,6 +73,7 @@ export function OfficeBearersCarousel({
   const metricsRef = useRef({
     viewportWidth: 1200,
     cardWidth: 244,
+    cardHeight: 404,
     slotStride: 288,
     visibleRadius: 5.5,
   });
@@ -82,6 +83,9 @@ export function OfficeBearersCarousel({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const lastPortraitCenterRef = useRef<number>(-1);
 
+  const [cardDims, setCardDims] = useState<{ width: number; height: number } | null>(
+    null,
+  );
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasEnteredProximity, setHasEnteredProximity] = useState(false);
@@ -167,17 +171,19 @@ export function OfficeBearersCarousel({
       card.style.visibility = "visible";
       card.style.pointerEvents = "auto";
 
-      // Smooth focus curve peaking at exact horizontal center (rel === 0)
+      // Smooth focus curve peaking cleanly at center (rel === 0)
       const focus = 1 - smoothstep(0, 1.15, absRel);
       const scale = 0.88 + (centerScale - 0.88) * focus;
-      const opacity = 0.46 + 0.54 * focus;
-      const zIndex = Math.round(50 - absRel * 8);
+      const opacity = computeCardOpacity(absRel);
+      // Local z-index stays bounded inside carousel's isolated stacking context (never overlaps nav)
+      const zIndex = Math.round(35 - absRel * 5);
       const xPx = centerOriginX + rel * slotStride;
 
       card.style.transform = `translate3d(${xPx.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)})`;
       card.style.opacity = opacity.toFixed(3);
       card.style.zIndex = String(zIndex);
       card.dataset.cardScale = scale.toFixed(3);
+      card.dataset.cardOpacity = opacity.toFixed(3);
 
       const glow = glowRefs.current[i];
       if (glow) {
@@ -186,12 +192,12 @@ export function OfficeBearersCarousel({
 
       const highlightBorder = highlightBorderRefs.current[i];
       if (highlightBorder) {
-        highlightBorder.style.opacity = focus.toFixed(3);
+        highlightBorder.style.opacity = (0.18 + 0.82 * focus).toFixed(3);
       }
 
       const scrim = scrimRefs.current[i];
       if (scrim) {
-        scrim.style.opacity = ((1 - focus) * 0.36).toFixed(3);
+        scrim.style.opacity = ((1 - focus) * 0.14).toFixed(3);
       }
     }
   }, [centerScale, count, hasEnteredProximity, markWindowPortraits]);
@@ -208,14 +214,14 @@ export function OfficeBearersCarousel({
     });
 
     for (let k = 0; k < count; k++) {
-      // Equal center hold at card k
+      // Equal 1.8s observation dwell at card k
       tl.to(animStateRef.current, {
         virtualIndex: k,
         duration: holdSeconds,
         ease: "none",
       });
 
-      // Smooth leftward transition to card k + 1
+      // Smooth 1.3s leftward transition to card k + 1
       tl.to(animStateRef.current, {
         virtualIndex: k + 1,
         duration: transitionSeconds,
@@ -268,16 +274,29 @@ export function OfficeBearersCarousel({
 
     const measure = () => {
       const w = viewport.clientWidth;
-      const cardW = w < 640 ? 204 : 244;
-      const gap = w < 640 ? 28 : 44;
+      const isCompactPortrait = w < 640;
+      const cardW = isCompactPortrait
+        ? Math.round(Math.max(196, Math.min(242, (w * 0.72) / centerScale)))
+        : 244;
+      const cardH = isCompactPortrait
+        ? Math.round(Math.max(316, Math.min(396, cardW * 1.65)))
+        : 404;
+      const gap = isCompactPortrait ? 32 : 44;
       const stride = cardW + gap;
       const radius = Math.max(3.2, w / stride / 2 + 1.5);
+
       metricsRef.current = {
         viewportWidth: w,
         cardWidth: cardW,
+        cardHeight: cardH,
         slotStride: stride,
         visibleRadius: radius,
       };
+      setCardDims((prev) =>
+        prev && prev.width === cardW && prev.height === cardH
+          ? prev
+          : { width: cardW, height: cardH },
+      );
       updateCardTransforms();
     };
 
@@ -285,7 +304,7 @@ export function OfficeBearersCarousel({
     const ro = new ResizeObserver(measure);
     ro.observe(viewport);
     return () => ro.disconnect();
-  }, [updateCardTransforms]);
+  }, [centerScale, updateCardTransforms]);
 
   // Reduced-motion media query listener (does not build timeline on initial hero load)
   useEffect(() => {
@@ -368,7 +387,6 @@ export function OfficeBearersCarousel({
 
     if (userPausedRef.current || tl.paused()) {
       userPausedRef.current = false;
-      // Allow manual Play even if OS reduced motion was enabled only via explicit button action
       if (reducedMotionRef.current) {
         tl.play();
         setIsPlaying(true);
@@ -467,7 +485,7 @@ export function OfficeBearersCarousel({
       data-user-paused="false"
       data-timeline-initialized="false"
       aria-labelledby="office-bearers-heading"
-      className="relative overflow-x-clip bg-[#0D0809] py-24 lg:py-28"
+      className="relative isolate z-10 scroll-mt-20 overflow-x-clip bg-[#0D0809] py-16 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -483,7 +501,7 @@ export function OfficeBearersCarousel({
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge
               status="upcoming"
-              label={`${count} Members · ${totalLoopDuration.toFixed(1)}s Cycle`}
+              label={OFFICE_BEARERS_CONFIG.memberCountBadge}
             />
 
             {/* Explicit Accessibility Controls (Min 44px height for touch ergonomics) */}
@@ -552,7 +570,7 @@ export function OfficeBearersCarousel({
         </div>
       </div>
 
-      {/* Carousel Viewport — Generous vertical clearance (96px desktop) prevents 128% center card clipping */}
+      {/* Carousel Viewport — Isolated stacking context keeps enlarged 128% cards safely below FloatingNav */}
       {/* IMPORTANT: Never attach hover pause/slow handlers to this viewport or its cards */}
       <div
         ref={viewportRef}
@@ -564,16 +582,16 @@ export function OfficeBearersCarousel({
         onKeyDown={handleViewportKeyDown}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative mt-6 w-full touch-pan-y overflow-x-hidden overflow-y-visible py-16 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#F5E6B8] sm:py-24"
+        className="relative isolate z-0 mt-4 w-full touch-pan-y overflow-x-hidden overflow-y-visible py-16 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#F5E6B8] sm:mt-6 sm:py-24"
       >
-        {/* Edge vignette fades */}
+        {/* Soft edge vignette fades kept restrained so immediate neighbors remain clearly visible */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-[60] w-14 bg-gradient-to-r from-[#0D0809] via-[#0D0809]/75 to-transparent sm:w-32 lg:w-44"
+          className="pointer-events-none absolute inset-y-0 left-0 z-[40] w-10 bg-gradient-to-r from-[#0D0809] via-[#0D0809]/45 to-transparent sm:w-24 lg:w-32"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-[60] w-14 bg-gradient-to-l from-[#0D0809] via-[#0D0809]/75 to-transparent sm:w-32 lg:w-44"
+          className="pointer-events-none absolute inset-y-0 right-0 z-[40] w-10 bg-gradient-to-l from-[#0D0809] via-[#0D0809]/45 to-transparent sm:w-24 lg:w-32"
         />
 
         {/* Track positioned strictly via GPU translate3d + scale */}
@@ -582,7 +600,8 @@ export function OfficeBearersCarousel({
           data-hold-seconds={holdSeconds}
           data-transition-seconds={transitionSeconds}
           data-center-scale={centerScale}
-          className="relative h-[360px] w-full sm:h-[416px]"
+          className="relative h-[360px] w-full sm:h-[404px]"
+          style={cardDims ? { height: `${cardDims.height}px` } : undefined}
         >
           {activeRecords.map((record, index) => {
             const portraitUrl = record.portrait ?? record.photoUrl;
@@ -601,10 +620,12 @@ export function OfficeBearersCarousel({
                 data-card-index={index}
                 data-ob-id={record.id}
                 className={cn(
-                  "absolute top-0 left-0 flex h-[360px] w-[204px] flex-col overflow-hidden rounded-sm border border-[#D4AF37]/25 bg-[#1B0B10] will-change-transform sm:h-[416px] sm:w-[244px]",
+                  "absolute top-0 left-0 flex h-[360px] w-[216px] flex-col overflow-hidden rounded-sm border border-[#D4AF37]/30 bg-[#1B0B10] will-change-transform sm:h-[404px] sm:w-[244px]",
                 )}
                 style={{
                   transformOrigin: "center center",
+                  width: cardDims ? `${cardDims.width}px` : undefined,
+                  height: cardDims ? `${cardDims.height}px` : undefined,
                 }}
               >
                 {/* GPU-composited center gold spotlight halo & border highlight */}
@@ -613,16 +634,16 @@ export function OfficeBearersCarousel({
                     glowRefs.current[index] = el;
                   }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-20 opacity-0 shadow-[inset_0_0_28px_rgba(212,175,55,0.22),0_0_46px_rgba(212,175,55,0.28)]"
+                  className="pointer-events-none absolute inset-0 z-20 opacity-0 shadow-[inset_0_0_26px_rgba(212,175,55,0.22),0_0_40px_rgba(212,175,55,0.26)]"
                 />
                 <div
                   ref={(el) => {
                     highlightBorderRefs.current[index] = el;
                   }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-20 rounded-sm border border-[#F5E6B8]/75 opacity-0"
+                  className="pointer-events-none absolute inset-0 z-20 rounded-sm border border-[#F5E6B8]/70 opacity-0"
                 />
-                {/* Depth scrim for peripheral cards without expensive CSS filter repaints */}
+                {/* Restrained depth scrim preserves neighbor readability */}
                 <div
                   ref={(el) => {
                     scrimRefs.current[index] = el;
@@ -631,14 +652,14 @@ export function OfficeBearersCarousel({
                   className="pointer-events-none absolute inset-0 z-10 bg-[#0D0809] opacity-0"
                 />
 
-                {/* Consistent 3:4 Portrait Area */}
-                <div className="relative aspect-[3/4] w-full shrink-0 overflow-hidden border-b border-[#D4AF37]/25 bg-[#0D0809]">
+                {/* Flexible Portrait Area filling available upper frame cleanly */}
+                <div className="relative min-h-0 flex-1 overflow-hidden border-b border-[#D4AF37]/25 bg-[#0D0809]">
                   {/* Lightweight base placeholder always present without network cost */}
-                  <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_35%,rgba(155,27,48,0.26),rgba(13,8,9,0.96)_72%)] px-4 text-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#D4AF37]/45 bg-[#241015]/85 font-[family-name:var(--font-cinzel)] text-lg font-semibold text-[#F5E6B8]">
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_38%,rgba(155,27,48,0.28),rgba(13,8,9,0.96)_74%)] px-4 text-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#D4AF37]/45 bg-[#241015]/85 font-[family-name:var(--font-cinzel)] text-base font-semibold text-[#F5E6B8] sm:h-16 sm:w-16 sm:text-lg">
                       {String(record.displayOrder).padStart(2, "0")}
                     </div>
-                    <span className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.22em] text-[#D4AF37]/75">
+                    <span className="mt-2.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]/80">
                       {portraitUrl ? "Loading Portrait" : "Portrait Pending"}
                     </span>
                   </div>
@@ -650,7 +671,7 @@ export function OfficeBearersCarousel({
                       fill
                       loading="lazy"
                       decoding="async"
-                      sizes="(max-width: 640px) 220px, 320px"
+                      sizes="(max-width: 640px) 280px, 320px"
                       onError={() => {
                         setFailedPortraits((prev) => {
                           if (prev.has(record.id)) {
@@ -670,12 +691,12 @@ export function OfficeBearersCarousel({
                   </span>
                 </div>
 
-                {/* Card Text Hierarchy — supports 2-line wrapping for long names & designations */}
-                <div className="relative z-10 flex flex-1 flex-col justify-center bg-gradient-to-b from-[#241015] to-[#160A0D] px-3.5 py-2.5 text-center sm:px-4">
-                  <h3 className="line-clamp-2 font-[family-name:var(--font-space)] text-[13px] font-semibold leading-tight tracking-wide text-[#FFF5ED] sm:text-[15px]">
+                {/* Card Caption Area — Inter sans-serif keeps long designations crisp & scannable */}
+                <div className="relative z-10 flex h-[86px] shrink-0 flex-col justify-center bg-gradient-to-b from-[#241015] to-[#160A0D] px-3.5 py-2 text-center sm:h-[94px] sm:px-4">
+                  <h3 className="line-clamp-2 font-[family-name:var(--font-space)] text-sm font-semibold leading-tight tracking-wide text-[#FFF5ED] sm:text-[15px]">
                     {record.name}
                   </h3>
-                  <p className="mt-1 line-clamp-2 font-[family-name:var(--font-mono)] text-[10px] leading-snug uppercase tracking-[0.12em] text-[#D4AF37] sm:text-[11px]">
+                  <p className="mt-1 line-clamp-2 font-[family-name:var(--font-inter)] text-[11px] font-medium leading-snug tracking-wide text-[#D4AF37] sm:text-xs">
                     {record.designation}
                   </p>
                 </div>
@@ -694,11 +715,11 @@ export function OfficeBearersCarousel({
           <GoldHairlineDivider className="mb-6" />
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <p className="font-[family-name:var(--font-mono)] text-xs uppercase tracking-[0.2em] text-[#D4AF37]">
-              Leadership Directory ({count} Records)
+              Leadership Directory ({count} Members)
             </p>
             {reducedMotion ? (
-              <span className="font-[family-name:var(--font-mono)] text-[11px] text-[#FFF5ED]/65">
-                Auto-scroll paused for prefers-reduced-motion
+              <span className="font-[family-name:var(--font-inter)] text-xs text-[#FFF5ED]/65">
+                Automatic rotation paused to respect reduced-motion settings
               </span>
             ) : null}
           </div>
@@ -714,7 +735,7 @@ export function OfficeBearersCarousel({
                   <p className="truncate font-[family-name:var(--font-space)] text-xs font-medium text-[#FFF5ED]">
                     {record.name}
                   </p>
-                  <p className="truncate font-[family-name:var(--font-mono)] text-[10px] text-[#D4AF37]">
+                  <p className="truncate font-[family-name:var(--font-inter)] text-[11px] text-[#D4AF37]">
                     {record.designation}
                   </p>
                 </div>

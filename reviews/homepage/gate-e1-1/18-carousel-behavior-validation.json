@@ -1,0 +1,112 @@
+{
+  "recordCount": 47,
+  "badgeAndLabelUpdates": {
+    "has47StudentLeadersBadge": true,
+    "removed145_7sCycleLabel": true
+  },
+  "viewportDeferral": {
+    "beforeScroll": {
+      "viewportActive": "false",
+      "timelineInitialized": "false",
+      "virtualIndex": "0.000",
+      "portraitImgsMountedAtHero": 0,
+      "totalCards": 47,
+      "docHeightBefore": 6282,
+      "badgeText": true,
+      "oldCycleLabelRemoved": true
+    },
+    "afterScrollViewportActive": "true",
+    "afterScrollTimelineInitialized": "true",
+    "scrolledAwayState": "false"
+  },
+  "measuredOpacityHierarchy": {
+    "card_44": {
+      "computedOpacity": 0.262,
+      "dataOpacity": 0.262,
+      "scale": 0.88,
+      "zIndex": "20"
+    },
+    "card_45": {
+      "computedOpacity": 0.44,
+      "dataOpacity": 0.44,
+      "scale": 0.88,
+      "zIndex": "25"
+    },
+    "card_46": {
+      "computedOpacity": 0.72,
+      "dataOpacity": 0.72,
+      "scale": 0.899,
+      "zIndex": "30"
+    },
+    "card_0": {
+      "computedOpacity": 1,
+      "dataOpacity": 1,
+      "scale": 1.28,
+      "zIndex": "35"
+    },
+    "card_1": {
+      "computedOpacity": 0.72,
+      "dataOpacity": 0.72,
+      "scale": 0.899,
+      "zIndex": "30"
+    },
+    "card_2": {
+      "computedOpacity": 0.44,
+      "dataOpacity": 0.44,
+      "scale": 0.88,
+      "zIndex": "25"
+    },
+    "card_3": {
+      "computedOpacity": 0.262,
+      "dataOpacity": 0.262,
+      "scale": 0.88,
+      "zIndex": "20"
+    }
+  },
+  "measuredGeometry": {
+    "maxCenterScaleAttr": 1.28,
+    "leftwardTravelPx": {
+      "start": 556.3,
+      "moved": 339
+    },
+    "docHeightStableDuringAnimation": true
+  },
+  "measuredTiming": {
+    "computedCycle1To2Sec": 3.18,
+    "configuredHoldSeconds": 1.8,
+    "configuredTransitionSeconds": 1.3
+  },
+  "hoverNoPause": {
+    "vBeforeHover": 2,
+    "vAfter2_4sHover": 3,
+    "advancedWhileHovered": true
+  },
+  "manualPauseAndResume": {
+    "frozenWhilePaused": true,
+    "preservedAfterReenter": true,
+    "resumedMoving": true
+  },
+  "wrapBoundary47To01": {
+    "seekedIndex": 46,
+    "wrappedIndex": 0,
+    "cleanWrap": true
+  },
+  "keyboardNavigation": {
+    "afterRight": 1,
+    "afterLeft": 0
+  },
+  "touchSwipeMobile": {
+    "before": 0,
+    "after": 1,
+    "resumedVirtualIndex": 2,
+    "autoResumed": true
+  },
+  "reducedMotion": {
+    "directoryVisible": true,
+    "directoryRecordCount": 47,
+    "isPausePressed": "true",
+    "vIdx0": "0.000",
+    "motionPaused": true
+  },
+  "errors": []
+}

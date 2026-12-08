@@ -1,0 +1,900 @@
+{
+  "artworkMetrics": {
+    "renderedHtmlBytes": 10992,
+    "svgPathCount": 32,
+    "svgCircleCount": 36,
+    "usesWebGLOrCanvas": false,
+    "usesSvgBlurFilter": false
+  },
+  "backends": {
+    "chrome_default": {
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 1272,
+        "stallCount": 0,
+        "droppedFrames": 3,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 44,
+        "avgFrameMs": 22.95,
+        "p50FrameMs": 23.4,
+        "p95FrameMs": 31.6,
+        "particleCount": 19091,
+        "pathwayCount": 30486,
+        "tier": "high",
+        "dpr": 0.64,
+        "framebufferWidth": 1219,
+        "framebufferHeight": 691,
+        "drawCalls": 29,
+        "triangles": 68492,
+        "lines": 10296,
+        "points": 19044,
+        "warmupMs": 6.6,
+        "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "overall": {
+        "samples": 1389,
+        "medianMs": 6.1,
+        "p95Ms": 24.3,
+        "p99Ms": 36.3,
+        "p99_9Ms": 233.97,
+        "maxMs": 727.1,
+        "gt16_67ms": 211,
+        "gt33_33ms": 15,
+        "gt50ms": 6,
+        "gt100ms": 4,
+        "gt250ms": 1,
+        "topSpikes": [
+          {
+            "tMs": 1746,
+            "dt": 727.1,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 619,
+            "dt": 236.3,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 383,
+            "dt": 230.3,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 147,
+            "dt": 121.4,
+            "phase": null,
+            "vTime": null,
+            "sceneReady": null,
+            "tier": null,
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 704,
+            "dt": 84.7,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 8053,
+            "dt": 66.7,
+            "phase": "playing",
+            "vTime": 6.214,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 1
+          }
+        ]
+      },
+      "live8sPlus": {
+        "samples": 334,
+        "medianMs": 18.15,
+        "p95Ms": 30.4,
+        "p99Ms": 36.47,
+        "p99_9Ms": 56.64,
+        "maxMs": 66.7,
+        "gt16_67ms": 199,
+        "gt33_33ms": 8,
+        "gt50ms": 1,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": [
+          {
+            "tMs": 8053,
+            "dt": 66.7,
+            "phase": "playing",
+            "vTime": 6.214,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 1
+          }
+        ]
+      },
+      "post2sLongTasksCount": 0
+    },
+    "edge_default": {
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 1270,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 43,
+        "avgFrameMs": 23.52,
+        "p50FrameMs": 24.3,
+        "p95FrameMs": 36.8,
+        "particleCount": 19091,
+        "pathwayCount": 30486,
+        "tier": "high",
+        "dpr": 0.64,
+        "framebufferWidth": 1219,
+        "framebufferHeight": 691,
+        "drawCalls": 29,
+        "triangles": 68492,
+        "lines": 10296,
+        "points": 19044,
+        "warmupMs": 16,
+        "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "overall": {
+        "samples": 1400,
+        "medianMs": 6.1,
+        "p95Ms": 30.0,
+        "p99Ms": 36.4,
+        "p99_9Ms": 201.22,
+        "maxMs": 727.1,
+        "gt16_67ms": 204,
+        "gt33_33ms": 25,
+        "gt50ms": 6,
+        "gt100ms": 4,
+        "gt250ms": 1,
+        "topSpikes": [
+          {
+            "tMs": 1750,
+            "dt": 727.1,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 592,
+            "dt": 218.1,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 199,
+            "dt": 175.8,
+            "phase": null,
+            "vTime": null,
+            "sceneReady": null,
+            "tier": null,
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 374,
+            "dt": 175.7,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 671,
+            "dt": 78.9,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 8063,
+            "dt": 66.7,
+            "phase": "playing",
+            "vTime": 6.229,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          }
+        ]
+      },
+      "live8sPlus": {
+        "samples": 329,
+        "medianMs": 18.2,
+        "p95Ms": 36.0,
+        "p99Ms": 36.5,
+        "p99_9Ms": 58.76,
+        "maxMs": 66.7,
+        "gt16_67ms": 192,
+        "gt33_33ms": 18,
+        "gt50ms": 1,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": [
+          {
+            "tMs": 8063,
+            "dt": 66.7,
+            "phase": "playing",
+            "vTime": 6.229,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          }
+        ]
+      },
+      "post2sLongTasksCount": 0
+    },
+    "chromium_intel_d3d11": {
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 1276,
+        "stallCount": 0,
+        "droppedFrames": 1,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 40,
+        "avgFrameMs": 24.9,
+        "p50FrameMs": 24.7,
+        "p95FrameMs": 31.9,
+        "particleCount": 19091,
+        "pathwayCount": 30486,
+        "tier": "high",
+        "dpr": 0.64,
+        "framebufferWidth": 1219,
+        "framebufferHeight": 691,
+        "drawCalls": 29,
+        "triangles": 68492,
+        "lines": 10296,
+        "points": 19044,
+        "warmupMs": 8.8,
+        "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "errors": [],
+      "overall": {
+        "samples": 1391,
+        "medianMs": 6.1,
+        "p95Ms": 24.4,
+        "p99Ms": 36.3,
+        "p99_9Ms": 230.56,
+        "maxMs": 781.5,
+        "gt16_67ms": 203,
+        "gt33_33ms": 16,
+        "gt50ms": 7,
+        "gt100ms": 4,
+        "gt250ms": 1,
+        "topSpikes": [
+          {
+            "tMs": 1732,
+            "dt": 781.5,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 605,
+            "dt": 242.3,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 363,
+            "dt": 212.2,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 150,
+            "dt": 121.1,
+            "phase": null,
+            "vTime": null,
+            "sceneReady": null,
+            "tier": null,
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 696,
+            "dt": 90.9,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 8106,
+            "dt": 72.8,
+            "phase": "playing",
+            "vTime": 6.231,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 1786,
+            "dt": 54.7,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          }
+        ]
+      },
+      "live8sPlus": {
+        "samples": 335,
+        "medianMs": 18.1,
+        "p95Ms": 30.43,
+        "p99Ms": 36.37,
+        "p99_9Ms": 60.64,
+        "maxMs": 72.8,
+        "gt16_67ms": 194,
+        "gt33_33ms": 9,
+        "gt50ms": 1,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": [
+          {
+            "tMs": 8106,
+            "dt": 72.8,
+            "phase": "playing",
+            "vTime": 6.231,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          }
+        ]
+      },
+      "post2sLongTasksCount": 0
+    },
+    "chromium_nvidia_vulkan": {
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 894,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 156,
+        "avgFrameMs": 6.4,
+        "p50FrameMs": 6.1,
+        "p95FrameMs": 10.3,
+        "particleCount": 19091,
+        "pathwayCount": 30486,
+        "tier": "high",
+        "dpr": 1,
+        "framebufferWidth": 1905,
+        "framebufferHeight": 1080,
+        "drawCalls": 29,
+        "triangles": 68492,
+        "lines": 10296,
+        "points": 19044,
+        "warmupMs": 38.7,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)"
+      },
+      "errors": [],
+      "overall": {
+        "samples": 1922,
+        "medianMs": 6.1,
+        "p95Ms": 6.2,
+        "p99Ms": 18.2,
+        "p99_9Ms": 165.0,
+        "maxMs": 713.5,
+        "gt16_67ms": 28,
+        "gt33_33ms": 6,
+        "gt50ms": 5,
+        "gt100ms": 3,
+        "gt250ms": 2,
+        "topSpikes": [
+          {
+            "tMs": 714,
+            "dt": 713.5,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 1563,
+            "dt": 448.3,
+            "phase": "ready",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 988,
+            "dt": 140.7,
+            "phase": "ready",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 847,
+            "dt": 66.7,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          },
+          {
+            "tMs": 780,
+            "dt": 66.6,
+            "phase": "loading",
+            "vTime": 0,
+            "sceneReady": false,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 0
+          }
+        ]
+      },
+      "live8sPlus": {
+        "samples": 845,
+        "medianMs": 6.1,
+        "p95Ms": 12.1,
+        "p99Ms": 18.2,
+        "p99_9Ms": 24.33,
+        "maxMs": 24.5,
+        "gt16_67ms": 20,
+        "gt33_33ms": 0,
+        "gt50ms": 0,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": []
+      },
+      "post2sLongTasksCount": 0
+    }
+  },
+  "stability180s_scrollLifecycle": {
+    "intel_d3d11_180s": {
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 1284,
+        "stallCount": 0,
+        "droppedFrames": 3,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 43,
+        "avgFrameMs": 23.27,
+        "p50FrameMs": 23.7,
+        "p95FrameMs": 32.2,
+        "particleCount": 19091,
+        "pathwayCount": 30486,
+        "tier": "high",
+        "dpr": 0.64,
+        "framebufferWidth": 1219,
+        "framebufferHeight": 691,
+        "drawCalls": 29,
+        "triangles": 68492,
+        "lines": 10296,
+        "points": 19044,
+        "warmupMs": 9.9,
+        "renderer": "Google Inc. (Intel) / ANGLE (Intel, Intel(R) UHD Graphics (0x0000A78B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "offscreenCarouselDuringHero": {
+        "viewportActive": "false",
+        "timelineInitialized": "false"
+      },
+      "heroActive_8to59s": {
+        "samples": 2411,
+        "medianMs": 24.1,
+        "p95Ms": 30.5,
+        "p99Ms": 36.49,
+        "p99_9Ms": 49.68,
+        "maxMs": 121.2,
+        "gt16_67ms": 1963,
+        "gt33_33ms": 72,
+        "gt50ms": 3,
+        "gt100ms": 1,
+        "gt250ms": 0,
+        "topSpikes": [
+          {
+            "tMs": 24408,
+            "dt": 121.2,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 3
+          },
+          {
+            "tMs": 8067,
+            "dt": 78.7,
+            "phase": "playing",
+            "vTime": 6.23,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 2
+          },
+          {
+            "tMs": 9255,
+            "dt": 54.6,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": null,
+            "dropped": 3
+          }
+        ]
+      },
+      "aboutAndCarouselActive_62to140s": {
+        "samples": 10553,
+        "medianMs": 6.1,
+        "p95Ms": 18.1,
+        "p99Ms": 18.5,
+        "p99_9Ms": 24.5,
+        "maxMs": 108.9,
+        "gt16_67ms": 649,
+        "gt33_33ms": 4,
+        "gt50ms": 1,
+        "gt100ms": 1,
+        "gt250ms": 0,
+        "topSpikes": [
+          {
+            "tMs": 76059,
+            "dt": 108.9,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 3
+          }
+        ]
+      },
+      "reenterAndLate_142to180s": {
+        "samples": 3701,
+        "medianMs": 6.1,
+        "p95Ms": 30.2,
+        "p99Ms": 36.3,
+        "p99_9Ms": 42.4,
+        "maxMs": 42.5,
+        "gt16_67ms": 795,
+        "gt33_33ms": 48,
+        "gt50ms": 0,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": []
+      },
+      "post2sLongTasksCount": 0,
+      "errors": []
+    },
+    "nvidia_vulkan_180s": {
+      "awFinal": {
+        "phase": "live",
+        "sessionId": 2,
+        "orientation": "desktop",
+        "layoutMode": "desktop",
+        "eligible": true,
+        "reason": "completed",
+        "assetUrl": "/assets/cinematic/awakening-desktop-opt.746d8bc0.mp4",
+        "videoReadyState": 4,
+        "videoCurrentTime": 7.5,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 7.5,
+        "sceneReady": true,
+        "qualityTier": "high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 1,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": 798,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "perfFinal": {
+        "fps": 165,
+        "avgFrameMs": 6.06,
+        "p50FrameMs": 6,
+        "p95FrameMs": 7.5,
+        "particleCount": 19091,
+        "pathwayCount": 30486,
+        "tier": "high",
+        "dpr": 1,
+        "framebufferWidth": 1905,
+        "framebufferHeight": 1080,
+        "drawCalls": 29,
+        "triangles": 68492,
+        "lines": 10296,
+        "points": 19044,
+        "warmupMs": 27.8,
+        "renderer": "Google Inc. (NVIDIA) / ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8)), NVIDIA)"
+      },
+      "offscreenCarouselDuringHero": {
+        "viewportActive": "false",
+        "timelineInitialized": "false"
+      },
+      "heroActive_8to59s": {
+        "samples": 8021,
+        "medianMs": 6.1,
+        "p95Ms": 6.2,
+        "p99Ms": 18.1,
+        "p99_9Ms": 30.2,
+        "maxMs": 36.4,
+        "gt16_67ms": 102,
+        "gt33_33ms": 4,
+        "gt50ms": 0,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": []
+      },
+      "aboutAndCarouselActive_62to140s": {
+        "samples": 11282,
+        "medianMs": 6.1,
+        "p95Ms": 12.1,
+        "p99Ms": 30.2,
+        "p99_9Ms": 42.5,
+        "maxMs": 78.9,
+        "gt16_67ms": 381,
+        "gt33_33ms": 60,
+        "gt50ms": 6,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": [
+          {
+            "tMs": 76075,
+            "dt": 78.9,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 0
+          },
+          {
+            "tMs": 93391,
+            "dt": 72.7,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 0
+          },
+          {
+            "tMs": 69974,
+            "dt": 60.6,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 0
+          },
+          {
+            "tMs": 75941,
+            "dt": 54.5,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 0
+          },
+          {
+            "tMs": 94281,
+            "dt": 54.5,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 0
+          },
+          {
+            "tMs": 96026,
+            "dt": 54.5,
+            "phase": "live",
+            "vTime": 7.5,
+            "sceneReady": true,
+            "tier": "high",
+            "drawCalls": 29,
+            "dropped": 0
+          }
+        ]
+      },
+      "reenterAndLate_142to180s": {
+        "samples": 6269,
+        "medianMs": 6.1,
+        "p95Ms": 6.1,
+        "p99Ms": 6.2,
+        "p99_9Ms": 6.2,
+        "maxMs": 12.1,
+        "gt16_67ms": 0,
+        "gt33_33ms": 0,
+        "gt50ms": 0,
+        "gt100ms": 0,
+        "gt250ms": 0,
+        "topSpikes": []
+      },
+      "post2sLongTasksCount": 0,
+      "errors": []
+    }
+  },
+  "comparisonVsBaselines": {
+    "chrome_default_liveMedianMs": {
+      "e670f62": 24.4,
+      "7a5cb9f": 18.1,
+      "gateE1_1": 18.15
+    },
+    "edge_default_liveMedianMs": {
+      "e670f62": 18.1,
+      "7a5cb9f": 18.1,
+      "gateE1_1": 18.2
+    },
+    "nvidia_vulkan_liveMedianMs": {
+      "e670f62": 6.1,
+      "7a5cb9f": 6.1,
+      "gateE1_1": 6.1
+    },
+    "intel_d3d11_180s_heroMedianMs": {
+      "e670f62_180s": 18.2,
+      "gateE1_1_hero": 24.1
+    }
+  }
+}

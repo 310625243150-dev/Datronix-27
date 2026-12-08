@@ -1,0 +1,473 @@
+{
+  "rootCause": {
+    "before7a5cb9f": {
+      "idx": 1,
+      "targetScroll": 2426.472993469238,
+      "navHeaderZIndex": "50",
+      "obSectionZIndex": "auto",
+      "obSectionIsolation": "auto",
+      "cardZIndex": "50",
+      "centerPointHitInsideNav": false,
+      "centerPointHitTag": "DIV",
+      "centerPointHitInsideObCard": true,
+      "linkHits": [
+        {
+          "text": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitTag": "SPAN",
+          "hitClass": "whitespace-nowrap font-[family-name:var(--font-cinzel)] text"
+        },
+        {
+          "text": "Home",
+          "hitInsideNav": true,
+          "hitTag": "A",
+          "hitClass": "relative whitespace-nowrap rounded-full px-[clamp(0.45rem,ca"
+        },
+        {
+          "text": "About",
+          "hitInsideNav": true,
+          "hitTag": "A",
+          "hitClass": "relative whitespace-nowrap rounded-full px-[clamp(0.45rem,ca"
+        },
+        {
+          "text": "Events",
+          "hitInsideNav": false,
+          "hitTag": "DIV",
+          "hitClass": "flex h-full w-full flex-col items-center justify-center bg-["
+        },
+        {
+          "text": "Trifecta Pass",
+          "hitInsideNav": false,
+          "hitTag": "DIV",
+          "hitClass": "flex h-full w-full flex-col items-center justify-center bg-["
+        },
+        {
+          "text": "Schedule",
+          "hitInsideNav": true,
+          "hitTag": "A",
+          "hitClass": "relative whitespace-nowrap rounded-full px-[clamp(0.45rem,ca"
+        },
+        {
+          "text": "Command Centre",
+          "hitInsideNav": true,
+          "hitTag": "SPAN",
+          "hitClass": ""
+        },
+        {
+          "text": "Portal",
+          "hitInsideNav": true,
+          "hitTag": "SPAN",
+          "hitClass": ""
+        }
+      ],
+      "cardRectTop": 47,
+      "navRectBottom": 80
+    },
+    "summary": "#floating-site-nav header used z-50 before <main>, while #office-bearers lacked an isolated stacking context and rendered center cards at zIndex=50 (plus vignettes at z-60) later in DOM order, causing cards to paint above nav links.",
+    "fix": "Promoted #floating-site-nav to z-[100] (mobile drawer z-[110]), wrapped #office-bearers in `isolate z-10` + stage `isolate z-0`, bounded card zIndex <= 35 and vignettes to z-[40] locally."
+  },
+  "afterViewports": {
+    "1366x768": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Home",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "About",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Events",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Trifecta Pass",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Schedule",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Command Centre",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Portal",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "1440x900": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Home",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "About",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Events",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Trifecta Pass",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Schedule",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Command Centre",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Portal",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "1920x1080": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Home",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "About",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Events",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Trifecta Pass",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Schedule",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Command Centre",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Portal",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "2560x1440": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Home",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "About",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Events",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Trifecta Pass",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Schedule",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Command Centre",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Portal",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "3440x1440": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Home",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "About",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Events",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Trifecta Pass",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Schedule",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Command Centre",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Portal",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "768x1024": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "DATRONIX '27",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Open navigation menu",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "390x844": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "DATRONIX '27",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Open navigation menu",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "430x932": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "DATRONIX '27",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Open navigation menu",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "320x568": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "DATRONIX '27",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Open navigation menu",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    },
+    "844x390": {
+      "navZIndex": "100",
+      "obSectionZIndex": "10",
+      "obSectionIsolation": "isolate",
+      "cardLocalZIndex": "35",
+      "allNavControlsClickable": true,
+      "details": [
+        {
+          "label": "DATRONIX '27EEC \u2022 AI & DS",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "DATRONIX '27",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        },
+        {
+          "label": "Open navigation menu",
+          "hitInsideNav": true,
+          "hitInsideObCard": false
+        }
+      ]
+    }
+  },
+  "carouselStatesHitTest": {
+    "cycling_holding": {
+      "state": "holding",
+      "centerHitNav": true,
+      "allLinksOk": true,
+      "vIdx": "0.000"
+    },
+    "transitioning": {
+      "state": "transitioning",
+      "centerHitNav": true,
+      "allLinksOk": true,
+      "vIdx": "0.647"
+    },
+    "paused": {
+      "state": "paused",
+      "centerHitNav": true,
+      "allLinksOk": true,
+      "vIdx": "0.810"
+    },
+    "resuming": {
+      "state": "resuming",
+      "centerHitNav": true,
+      "allLinksOk": true,
+      "vIdx": "1.000"
+    },
+    "wrap_boundary": {
+      "state": "wrap_boundary",
+      "centerHitNav": true,
+      "allLinksOk": true,
+      "vIdx": "46.206"
+    }
+  },
+  "mobileMenuTest": {
+    "open": true,
+    "linkCount": 7,
+    "allDrawerLinksClickableAboveCarousel": true
+  }
+}

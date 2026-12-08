@@ -2,9 +2,10 @@ import type { OfficeBearerInput, OfficeBearerRecord } from "../types/domain";
 
 export interface OfficeBearersSectionConfig {
   eyebrow: string;
-  /** Working title specified for Gate E1, kept easily configurable */
+  /** Working title specified for Gate E1/E1.1, kept easily configurable */
   title: string;
   description: string;
+  memberCountBadge: string;
   holdSeconds: number;
   transitionSeconds: number;
   centerScale: number;
@@ -15,7 +16,8 @@ export const OFFICE_BEARERS_CONFIG: OfficeBearersSectionConfig = {
   eyebrow: "04 // Office Bearers",
   title: "The Minds Behind Datronix",
   description:
-    "Department of Artificial Intelligence and Data Science organizing leadership steering DATRONIX '27. Automatic rotation spotlights each of the 47 members equally; hover never interrupts motion.",
+    "Behind Datronix '27 is a team of 47 dedicated student leaders, united by a shared passion for technology, creativity and collaboration. Meet the people working together to bring this experience to life.",
+  memberCountBadge: "47 STUDENT LEADERS",
   holdSeconds: 1.8,
   transitionSeconds: 1.3,
   centerScale: 1.28,
@@ -23,7 +25,7 @@ export const OFFICE_BEARERS_CONFIG: OfficeBearersSectionConfig = {
 };
 
 /**
- * Authoritative 47-record placeholder roster for Gate E1.
+ * Authoritative 47-record placeholder roster for Gate E1 / E1.1.
  * Replace each entry's `name`, `designation`, `portrait` (e.g. "/assets/office-bearers/ob-01.webp"),
  * and set `isPlaceholder: false` once official department office-bearer details arrive.
  * Detailed instructions: reviews/homepage/gate-e1/14-office-bearer-data-guide.md
@@ -37,7 +39,7 @@ export const OFFICE_BEARERS_SOURCE: readonly OfficeBearerInput[] = Array.from(
     return {
       id: `ob-placeholder-${padded}`,
       name: `Office Bearer ${padded}`,
-      designation: "Department Organizing Committee · Role TBA",
+      designation: "Student Organizing Committee · Role Pending",
       portrait: null,
       displayOrder: order,
       department: "Artificial Intelligence & Data Science",
@@ -87,4 +89,29 @@ export function getCircularRelativeOffset(
     rel -= total;
   }
   return rel;
+}
+
+function unitSmoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Gate E1.1 Opacity Hierarchy:
+ * - Center card (absRel = 0): 1.00
+ * - Immediate neighbors (absRel = 1): 0.72 (target 0.65 - 0.80)
+ * - Second neighbors (absRel = 2): 0.44 (target 0.35 - 0.55)
+ * - Peripheral cards (absRel >= 3.5): 0.20 (target 0.10 - 0.30)
+ */
+export function computeCardOpacity(absRel: number): number {
+  if (absRel <= 1.0) {
+    return 1.0 - 0.28 * unitSmoothstep(0, 1.0, absRel);
+  }
+  if (absRel <= 2.0) {
+    return 0.72 - 0.28 * unitSmoothstep(1.0, 2.0, absRel);
+  }
+  if (absRel <= 3.5) {
+    return 0.44 - 0.24 * unitSmoothstep(2.0, 3.5, absRel);
+  }
+  return 0.2 - 0.06 * unitSmoothstep(3.5, 6.0, absRel);
 }
