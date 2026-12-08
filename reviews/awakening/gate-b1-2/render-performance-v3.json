@@ -1,0 +1,113 @@
+{
+  "pipelineVersion": "1.2.0-gate-b1-2",
+  "hardware": "NVIDIA GeForce RTX 5050 Laptop GPU (8 GiB VRAM, OptiX)",
+  "finalTwoSecondsDesktop": {
+    "composition": "desktop",
+    "frameRange": [
+      166,
+      225
+    ],
+    "framesTotal": 60,
+    "framesRendered": 60,
+    "framesSkippedExisting": 0,
+    "elapsedSec": 1282.69,
+    "secPerFrame": 21.378,
+    "peakVramMiB": 4513,
+    "dependencyHash": "7cca2f107d046d81",
+    "settings": {
+      "samples": 64,
+      "threshold": 0.02,
+      "denoiser": "OPENIMAGEDENOISE",
+      "filterWidth": 1.25,
+      "motionBlur": true
+    }
+  },
+  "finalTwoSecondsMobile": {
+    "composition": "mobile",
+    "frameRange": [
+      166,
+      225
+    ],
+    "framesTotal": 60,
+    "framesRendered": 60,
+    "framesSkippedExisting": 0,
+    "elapsedSec": 1293.13,
+    "secPerFrame": 21.552,
+    "peakVramMiB": 4501,
+    "dependencyHash": "b352fb75ff9bcf9f",
+    "settings": {
+      "samples": 64,
+      "threshold": 0.02,
+      "denoiser": "OPENIMAGEDENOISE",
+      "filterWidth": 1.25,
+      "motionBlur": true
+    }
+  },
+  "encodedOutputs": {
+    "desktopH264": {
+      "file": "20-desktop-revelation-2s-calibrated-h264.mp4",
+      "codec": "h264",
+      "sizeBytes": 5489732,
+      "sizeMB": 5.235,
+      "width": 1920,
+      "height": 1080,
+      "fps": "30/1",
+      "nbFrames": 60,
+      "durationSec": 2.0,
+      "colorSpace": "bt709",
+      "colorRange": "tv",
+      "colorPrimaries": "bt709",
+      "colorTransfer": null
+    },
+    "desktopVp9": {
+      "file": "21-desktop-revelation-2s-calibrated-vp9.webm",
+      "codec": "vp9",
+      "sizeBytes": 8929986,
+      "sizeMB": 8.516,
+      "width": 1920,
+      "height": 1080,
+      "fps": "30/1",
+      "nbFrames": 0,
+      "durationSec": 2.0,
+      "colorSpace": "bt709",
+      "colorRange": "tv",
+      "colorPrimaries": "bt709",
+      "colorTransfer": null
+    },
+    "mobileH264": {
+      "file": "22-mobile-revelation-2s-calibrated-h264.mp4",
+      "codec": "h264",
+      "sizeBytes": 5010238,
+      "sizeMB": 4.778,
+      "width": 1080,
+      "height": 1920,
+      "fps": "30/1",
+      "nbFrames": 60,
+      "durationSec": 2.0,
+      "colorSpace": "bt709",
+      "colorRange": "tv",
+      "colorPrimaries": "bt709",
+      "colorTransfer": null
+    },
+    "mobileVp9": {
+      "file": "23-mobile-revelation-2s-calibrated-vp9.webm",
+      "codec": "vp9",
+      "sizeBytes": 8176498,
+      "sizeMB": 7.798,
+      "width": 1080,
+      "height": 1920,
+      "fps": "30/1",
+      "nbFrames": 0,
+      "durationSec": 2.0,
+      "colorSpace": "bt709",
+      "colorRange": "tv",
+      "colorPrimaries": "bt709",
+      "colorTransfer": null
+    }
+  },
+  "estimatedGateB2Full225FramesSec": {
+    "desktopMin": 80.2,
+    "mobileMin": 80.8,
+    "combinedHours": 2.68
+  }
+}

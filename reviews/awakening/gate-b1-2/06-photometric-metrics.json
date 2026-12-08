@@ -1,0 +1,501 @@
+{
+  "stageBBaseline": {
+    "desktop": {
+      "headedHigh_gl0001": {
+        "full": {
+          "pixelSharePct": 100.0,
+          "mean": 34.87,
+          "p5": 7.03,
+          "p25": 10.58,
+          "p50": 16.65,
+          "p75": 36.51,
+          "p95": 140.6,
+          "p99": 233.33,
+          "p95MinusP5": 133.57,
+          "rmsContrast": 46.02,
+          "clip253Pct": 0.0117
+        },
+        "brain": {
+          "pixelSharePct": 23.77,
+          "mean": 80.74,
+          "p5": 25.72,
+          "p25": 36.98,
+          "p50": 53.16,
+          "p75": 99.71,
+          "p95": 225.16,
+          "p99": 245.77,
+          "p95MinusP5": 199.44,
+          "rmsContrast": 62.72,
+          "clip253Pct": 0.0446
+        },
+        "bg": {
+          "pixelSharePct": 76.23,
+          "mean": 20.57,
+          "p5": 6.6,
+          "p25": 9.66,
+          "p50": 13.01,
+          "p75": 20.22,
+          "p95": 58.27,
+          "p99": 152.5,
+          "p95MinusP5": 51.67,
+          "rmsContrast": 26.29,
+          "clip253Pct": 0.0015
+        }
+      },
+      "headedHigh_gl0060": {
+        "full": {
+          "pixelSharePct": 100.0,
+          "mean": 35.84,
+          "p5": 6.6,
+          "p25": 10.16,
+          "p50": 16.64,
+          "p75": 39.0,
+          "p95": 143.46,
+          "p99": 235.18,
+          "p95MinusP5": 136.85,
+          "rmsContrast": 47.22,
+          "clip253Pct": 0.0149
+        },
+        "brain": {
+          "pixelSharePct": 23.77,
+          "mean": 86.3,
+          "p5": 26.7,
+          "p25": 40.8,
+          "p50": 60.34,
+          "p75": 109.0,
+          "p95": 228.89,
+          "p99": 246.35,
+          "p95MinusP5": 202.19,
+          "rmsContrast": 63.22,
+          "clip253Pct": 0.0617
+        },
+        "bg": {
+          "pixelSharePct": 76.23,
+          "mean": 20.1,
+          "p5": 6.32,
+          "p25": 8.74,
+          "p50": 12.8,
+          "p75": 20.22,
+          "p95": 57.55,
+          "p99": 139.91,
+          "p95MinusP5": 51.23,
+          "rmsContrast": 25.25,
+          "clip253Pct": 0.0003
+        }
+      },
+      "gateB1_1_F180": {
+        "full": {
+          "pixelSharePct": 100.0,
+          "mean": 28.29,
+          "p5": 9.65,
+          "p25": 10.08,
+          "p50": 11.0,
+          "p75": 19.08,
+          "p95": 135.85,
+          "p99": 207.3,
+          "p95MinusP5": 126.2,
+          "rmsContrast": 42.08,
+          "clip253Pct": 0.0021
+        },
+        "brain": {
+          "pixelSharePct": 23.77,
+          "mean": 69.79,
+          "p5": 8.47,
+          "p25": 20.8,
+          "p50": 44.09,
+          "p75": 107.98,
+          "p95": 199.07,
+          "p99": 227.05,
+          "p95MinusP5": 190.6,
+          "rmsContrast": 61.95,
+          "clip253Pct": 0.0063
+        },
+        "bg": {
+          "pixelSharePct": 76.23,
+          "mean": 15.35,
+          "p5": 9.79,
+          "p25": 10.0,
+          "p50": 10.79,
+          "p75": 11.22,
+          "p95": 43.56,
+          "p99": 120.43,
+          "p95MinusP5": 33.77,
+          "rmsContrast": 20.55,
+          "clip253Pct": 0.0008
+        }
+      },
+      "brokenStage4_gl0017": {
+        "full": {
+          "pixelSharePct": 100.0,
+          "mean": 11.24,
+          "p5": 2.35,
+          "p25": 2.99,
+          "p50": 3.7,
+          "p75": 5.55,
+          "p95": 45.69,
+          "p99": 187.35,
+          "p95MinusP5": 43.34,
+          "rmsContrast": 30.3,
+          "clip253Pct": 0.0804
+        },
+        "brain": {
+          "pixelSharePct": 23.77,
+          "mean": 29.46,
+          "p5": 2.7,
+          "p25": 4.84,
+          "p50": 7.05,
+          "p75": 18.45,
+          "p95": 164.13,
+          "p99": 239.03,
+          "p95MinusP5": 161.43,
+          "rmsContrast": 52.47,
+          "clip253Pct": 0.3072
+        },
+        "bg": {
+          "pixelSharePct": 76.23,
+          "mean": 5.56,
+          "p5": 2.35,
+          "p25": 2.77,
+          "p50": 3.27,
+          "p75": 4.12,
+          "p95": 8.33,
+          "p99": 52.34,
+          "p95MinusP5": 5.98,
+          "rmsContrast": 14.49,
+          "clip253Pct": 0.0097
+        }
+      }
+    },
+    "mobile": {
+      "headedMobileHigh_gl0001": {
+        "full": {
+          "pixelSharePct": 100.0,
+          "mean": 46.69,
+          "p5": 11.08,
+          "p25": 15.84,
+          "p50": 24.04,
+          "p75": 55.6,
+          "p95": 181.61,
+          "p99": 239.26,
+          "p95MinusP5": 170.53,
+          "rmsContrast": 52.1,
+          "clip253Pct": 0.0218
+        },
+        "brain": {
+          "pixelSharePct": 23.16,
+          "mean": 115.57,
+          "p5": 49.33,
+          "p25": 65.41,
+          "p50": 93.24,
+          "p75": 158.95,
+          "p95": 235.97,
+          "p99": 248.28,
+          "p95MinusP5": 186.64,
+          "rmsContrast": 61.41,
+          "clip253Pct": 0.0908
+        },
+        "bg": {
+          "pixelSharePct": 76.84,
+          "mean": 25.93,
+          "p5": 10.79,
+          "p25": 14.21,
+          "p50": 19.48,
+          "p75": 28.97,
+          "p95": 58.54,
+          "p99": 132.9,
+          "p95MinusP5": 47.75,
+          "rmsContrast": 23.13,
+          "clip253Pct": 0.0011
+        }
+      },
+      "headedMobileHigh_gl0060": {
+        "full": {
+          "pixelSharePct": 100.0,
+          "mean": 46.0,
+          "p5": 11.08,
+          "p25": 15.84,
+          "p50": 23.33,
+          "p75": 53.05,
+          "p95": 181.75,
+          "p99": 239.98,
+          "p95MinusP5": 170.68,
+          "rmsContrast": 51.98,
+          "clip253Pct": 0.0334
+        },
+        "brain": {
+          "pixelSharePct": 23.16,
+          "mean": 115.23,
+          "p5": 45.85,
+          "p25": 63.55,
+          "p50": 92.23,
+          "p75": 162.0,
+          "p95": 237.11,
+          "p99": 248.99,
+          "p95MinusP5": 191.26,
+          "rmsContrast": 62.96,
+          "clip253Pct": 0.1424
+        },
+        "bg": {
+          "pixelSharePct": 76.84,
+          "mean": 25.13,
+          "p5": 10.79,
+          "p25": 14.21,
+          "p50": 19.48,
+          "p75": 27.89,
+          "p95": 56.78,
+          "p99": 116.24,
+          "p95MinusP5": 45.99,
+          "rmsContrast": 21.0,
+          "clip253Pct": 0.0006
+        }
+      },
+      "gateB1_1_F180": {
+        "full": {
+          "pixelSharePct": 100.0,
+          "mean": 27.45,
+          "p5": 9.79,
+          "p25": 10.08,
+          "p50": 10.86,
+          "p75": 14.21,
+          "p95": 139.17,
+          "p99": 206.3,
+          "p95MinusP5": 129.38,
+          "rmsContrast": 42.64,
+          "clip253Pct": 0.0021
+        },
+        "brain": {
+          "pixelSharePct": 23.16,
+          "mean": 72.81,
+          "p5": 8.18,
+          "p25": 20.06,
+          "p50": 47.23,
+          "p75": 117.85,
+          "p95": 199.58,
+          "p99": 226.52,
+          "p95MinusP5": 191.4,
+          "rmsContrast": 63.48,
+          "clip253Pct": 0.0019
+        },
+        "bg": {
+          "pixelSharePct": 76.84,
+          "mean": 13.77,
+          "p5": 9.79,
+          "p25": 10.08,
+          "p50": 10.22,
+          "p75": 11.0,
+          "p95": 16.28,
+          "p99": 119.08,
+          "p95MinusP5": 6.49,
+          "rmsContrast": 18.55,
+          "clip253Pct": 0.0022
+        }
+      }
+    }
+  },
+  "stageHFinalCorrected": {
+    "desktop": {
+      "mp4": {
+        "file": "24-desktop-crossfade-corrected.mp4",
+        "codec": "h264",
+        "sizeBytes": 8614012,
+        "sizeMB": 8.215,
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "nbFrames": 99,
+        "durationSec": 3.3,
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "colorPrimaries": null,
+        "colorTransfer": null
+      },
+      "startXfadeFullMean": 36.65,
+      "midXfadeFullMean": 38.72,
+      "endXfadeFullMean": 35.05,
+      "webglTailMean": 35.37,
+      "maxStepLumaDelta": 0.57,
+      "finalFramePhotometric": {
+        "blenderF225Full": {
+          "pixelSharePct": 100.0,
+          "mean": 36.2,
+          "p5": 12.63,
+          "p25": 13.56,
+          "p50": 15.56,
+          "p75": 33.06,
+          "p95": 154.89,
+          "p99": 230.97,
+          "p95MinusP5": 142.26,
+          "rmsContrast": 47.2,
+          "clip253Pct": 0.01
+        },
+        "blenderF225Brain": {
+          "pixelSharePct": 23.77,
+          "mean": 88.71,
+          "p5": 24.64,
+          "p25": 40.84,
+          "p50": 63.43,
+          "p75": 119.35,
+          "p95": 227.26,
+          "p99": 241.55,
+          "p95MinusP5": 202.62,
+          "rmsContrast": 64.14,
+          "clip253Pct": 0.042
+        },
+        "blenderF225Bg": {
+          "pixelSharePct": 76.23,
+          "mean": 19.83,
+          "p5": 12.56,
+          "p25": 13.35,
+          "p50": 13.77,
+          "p75": 17.41,
+          "p95": 36.96,
+          "p99": 147.6,
+          "p95MinusP5": 24.4,
+          "rmsContrast": 22.64,
+          "clip253Pct": 0.0
+        },
+        "webglFull": {
+          "pixelSharePct": 100.0,
+          "mean": 35.05,
+          "p5": 7.32,
+          "p25": 10.87,
+          "p50": 16.23,
+          "p75": 36.94,
+          "p95": 141.56,
+          "p99": 233.39,
+          "p95MinusP5": 134.24,
+          "rmsContrast": 46.18,
+          "clip253Pct": 0.0137
+        },
+        "webglBrain": {
+          "pixelSharePct": 23.77,
+          "mean": 81.43,
+          "p5": 25.5,
+          "p25": 37.44,
+          "p50": 54.13,
+          "p75": 100.56,
+          "p95": 225.28,
+          "p99": 245.62,
+          "p95MinusP5": 199.78,
+          "rmsContrast": 62.84,
+          "clip253Pct": 0.0528
+        },
+        "webglBg": {
+          "pixelSharePct": 76.23,
+          "mean": 20.59,
+          "p5": 7.03,
+          "p25": 9.67,
+          "p50": 13.29,
+          "p75": 19.59,
+          "p95": 58.86,
+          "p99": 151.4,
+          "p95MinusP5": 51.83,
+          "rmsContrast": 26.2,
+          "clip253Pct": 0.0016
+        }
+      }
+    },
+    "mobile": {
+      "mp4": {
+        "file": "25-mobile-crossfade-corrected.mp4",
+        "codec": "h264",
+        "sizeBytes": 7096332,
+        "sizeMB": 6.768,
+        "width": 1080,
+        "height": 1920,
+        "fps": "30/1",
+        "nbFrames": 99,
+        "durationSec": 3.3,
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "colorPrimaries": null,
+        "colorTransfer": null
+      },
+      "startXfadeFullMean": 47.9,
+      "midXfadeFullMean": 49.76,
+      "endXfadeFullMean": 47.85,
+      "webglTailMean": 47.35,
+      "maxStepLumaDelta": 0.311,
+      "finalFramePhotometric": {
+        "blenderF225Full": {
+          "pixelSharePct": 100.0,
+          "mean": 47.2,
+          "p5": 17.89,
+          "p25": 18.32,
+          "p50": 23.39,
+          "p75": 47.68,
+          "p95": 186.2,
+          "p99": 239.84,
+          "p95MinusP5": 168.31,
+          "rmsContrast": 52.42,
+          "clip253Pct": 0.092
+        },
+        "blenderF225Brain": {
+          "pixelSharePct": 23.16,
+          "mean": 116.15,
+          "p5": 43.1,
+          "p25": 63.8,
+          "p50": 95.02,
+          "p75": 161.93,
+          "p95": 238.04,
+          "p99": 249.49,
+          "p95MinusP5": 194.95,
+          "rmsContrast": 64.04,
+          "clip253Pct": 0.39
+        },
+        "blenderF225Bg": {
+          "pixelSharePct": 76.84,
+          "mean": 26.41,
+          "p5": 17.39,
+          "p25": 18.18,
+          "p50": 19.96,
+          "p75": 26.38,
+          "p95": 47.15,
+          "p99": 160.88,
+          "p95MinusP5": 29.76,
+          "rmsContrast": 21.78,
+          "clip253Pct": 0.0022
+        },
+        "webglFull": {
+          "pixelSharePct": 100.0,
+          "mean": 47.85,
+          "p5": 11.08,
+          "p25": 15.84,
+          "p50": 24.04,
+          "p75": 58.09,
+          "p95": 186.34,
+          "p99": 241.12,
+          "p95MinusP5": 175.27,
+          "rmsContrast": 53.46,
+          "clip253Pct": 0.0382
+        },
+        "webglBrain": {
+          "pixelSharePct": 23.16,
+          "mean": 119.72,
+          "p5": 51.28,
+          "p25": 68.58,
+          "p50": 98.32,
+          "p75": 165.09,
+          "p95": 238.11,
+          "p99": 249.14,
+          "p95MinusP5": 186.84,
+          "rmsContrast": 61.66,
+          "clip253Pct": 0.158
+        },
+        "webglBg": {
+          "pixelSharePct": 76.84,
+          "mean": 26.18,
+          "p5": 10.79,
+          "p25": 14.21,
+          "p50": 19.48,
+          "p75": 29.11,
+          "p95": 61.45,
+          "p99": 132.37,
+          "p95MinusP5": 50.66,
+          "rmsContrast": 23.37,
+          "clip253Pct": 0.0021
+        }
+      }
+    }
+  }
+}

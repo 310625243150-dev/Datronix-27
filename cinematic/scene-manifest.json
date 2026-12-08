@@ -287,5 +287,36 @@
     "scriptDiagnostics": "cinematic/stage1_alignment_diagnostics.py",
     "scriptRig": "cinematic/build_awakening_gate_b1_1.py",
     "scriptDeliverables": "cinematic/build_gate_b1_1_diagnostics_and_handoff.py"
+  },
+  "awakeningGateB1_2": {
+    "status": "CALIBRATION_AND_VALIDATION_COMPLETE_PENDING_REVIEW",
+    "branch": "feature/awakening-cinematic",
+    "approvedHeroBaseline": "02a1fc8",
+    "productionFps": 30,
+    "totalFrames": 225,
+    "durationSeconds": 7.5,
+    "desktopProductionResolution": [1920, 1080],
+    "mobileProductionResolution": [1080, 1920],
+    "cyclesPreset": {
+      "samples": 64,
+      "adaptiveThreshold": 0.02,
+      "denoiser": "OPENIMAGEDENOISE",
+      "pixelFilter": "BLACKMAN_HARRIS",
+      "filterWidth": 1.25,
+      "motionBlurShutter": "0.30 -> 0.03 (Revelation taper)"
+    },
+    "encodingPreset": {
+      "h264": { "crf": 18, "preset": "slow", "profile": "high", "level": "4.1" },
+      "vp9": { "crf": 22, "cpuUsed": 2 },
+      "colorPipeline": "scale=in_range=full:out_range=tv:out_color_matrix=bt709 + bt709 tags"
+    },
+    "handoffManifest": "reviews/awakening/gate-b1-2/handoff-manifest-v3.json",
+    "performanceReport": "reviews/awakening/gate-b1-2/render-performance-v3.json",
+    "dependencyManifest": "reviews/awakening/gate-b1-2/render-dependency-manifest.json",
+    "photometricMetrics": "reviews/awakening/gate-b1-2/06-photometric-metrics.json",
+    "productionSettings": "reviews/awakening/gate-b1-2/production-render-settings.json",
+    "compressionBenchmark": "reviews/awakening/gate-b1-2/compression-benchmark.json",
+    "scriptRig": "cinematic/build_awakening_gate_b1_2.py",
+    "scriptDeliverables": "cinematic/build_gate_b1_2_diagnostics_and_handoff.py"
   }
 }
