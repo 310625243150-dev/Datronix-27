@@ -1,0 +1,618 @@
+{
+  "chrome_mobile_cold": {
+    "navTiming": {
+      "domInteractive": 200,
+      "domContentLoaded": 200,
+      "responseEnd": 55,
+      "transferSize": 18274
+    },
+    "keyResources": [
+      {
+        "name": "/_next/static/css/377774a3ae65c73e.css",
+        "type": "link",
+        "startMs": 63,
+        "ttfbMs": 105,
+        "endMs": 106,
+        "bytes": 12799
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "type": "img",
+        "startMs": 63,
+        "ttfbMs": 105,
+        "endMs": 107,
+        "bytes": 200360
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "type": "img",
+        "startMs": 707,
+        "ttfbMs": 713,
+        "endMs": 714,
+        "bytes": 4076
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "type": "video",
+        "startMs": 721,
+        "ttfbMs": 726,
+        "endMs": 781,
+        "bytes": 3674235
+      },
+      {
+        "name": "/assets/brain/neural-network-r3.bin",
+        "type": "fetch",
+        "startMs": 889,
+        "ttfbMs": 896,
+        "endMs": 912,
+        "bytes": 1934860
+      },
+      {
+        "name": "/assets/brain/brain-balanced.glb",
+        "type": "fetch",
+        "startMs": 890,
+        "ttfbMs": 899,
+        "endMs": 907,
+        "bytes": 183510
+      },
+      {
+        "name": "/assets/brain/brain-normal.webp",
+        "type": "img",
+        "startMs": 891,
+        "ttfbMs": 897,
+        "endMs": 904,
+        "bytes": 585434
+      },
+      {
+        "name": "/assets/brain/brain-curvature.webp",
+        "type": "img",
+        "startMs": 891,
+        "ttfbMs": 899,
+        "endMs": 902,
+        "bytes": 197066
+      },
+      {
+        "name": "/assets/brain/brain-ao.webp",
+        "type": "img",
+        "startMs": 892,
+        "ttfbMs": 900,
+        "endMs": 901,
+        "bytes": 170900
+      },
+      {
+        "name": "/assets/brain/brain-thickness.webp",
+        "type": "img",
+        "startMs": 892,
+        "ttfbMs": 905,
+        "endMs": 906,
+        "bytes": 122680
+      }
+    ],
+    "httpResponses": [
+      {
+        "status": 200,
+        "ct": "text/html; charset=utf-8",
+        "url": "/",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "len": "200060"
+      },
+      {
+        "status": 200,
+        "ct": "text/css; charset=UTF-8",
+        "url": "/_next/static/css/377774a3ae65c73e.css",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "len": "3776"
+      },
+      {
+        "status": 206,
+        "ct": "video/mp4",
+        "url": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "len": "3673935"
+      },
+      {
+        "status": 200,
+        "ct": "application/octet-stream",
+        "url": "/assets/brain/neural-network-r3.bin",
+        "len": "1934560"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-normal.webp",
+        "len": "585134"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-curvature.webp",
+        "len": "196766"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-ao.webp",
+        "len": "170600"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-thickness.webp",
+        "len": "122380"
+      },
+      {
+        "status": 200,
+        "ct": "model/gltf-binary",
+        "url": "/assets/brain/brain-balanced.glb",
+        "len": null
+      }
+    ]
+  },
+  "chrome_mobile_wifi_8mbps_80ms": {
+    "navTiming": {
+      "domInteractive": 369,
+      "domContentLoaded": 370,
+      "responseEnd": 120,
+      "transferSize": 18274
+    },
+    "keyResources": [
+      {
+        "name": "/_next/static/css/377774a3ae65c73e.css",
+        "type": "link",
+        "startMs": 125,
+        "ttfbMs": 215,
+        "endMs": 268,
+        "bytes": 12799
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "type": "img",
+        "startMs": 126,
+        "ttfbMs": 216,
+        "endMs": 827,
+        "bytes": 200360
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "type": "img",
+        "startMs": 1131,
+        "ttfbMs": 1213,
+        "endMs": 1247,
+        "bytes": 4076
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "type": "video",
+        "startMs": 1149,
+        "ttfbMs": 1407,
+        "endMs": 8793,
+        "bytes": 3674235
+      },
+      {
+        "name": "/assets/brain/neural-network-r3.bin",
+        "type": "fetch",
+        "startMs": 1625,
+        "ttfbMs": 1705,
+        "endMs": 6992,
+        "bytes": 1934860
+      },
+      {
+        "name": "/assets/brain/brain-balanced.glb",
+        "type": "fetch",
+        "startMs": 1626,
+        "ttfbMs": 1707,
+        "endMs": 2815,
+        "bytes": 183510
+      },
+      {
+        "name": "/assets/brain/brain-normal.webp",
+        "type": "img",
+        "startMs": 1627,
+        "ttfbMs": 1708,
+        "endMs": 4266,
+        "bytes": 585434
+      },
+      {
+        "name": "/assets/brain/brain-ao.webp",
+        "type": "img",
+        "startMs": 1628,
+        "ttfbMs": 1807,
+        "endMs": 2846,
+        "bytes": 170900
+      },
+      {
+        "name": "/assets/brain/brain-curvature.webp",
+        "type": "img",
+        "startMs": 1628,
+        "ttfbMs": 1709,
+        "endMs": 2878,
+        "bytes": 197066
+      },
+      {
+        "name": "/assets/brain/brain-thickness.webp",
+        "type": "img",
+        "startMs": 1628,
+        "ttfbMs": 2895,
+        "endMs": 3489,
+        "bytes": 122680
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "type": "img",
+        "startMs": 7879,
+        "ttfbMs": 7960,
+        "endMs": 8389,
+        "bytes": 200360
+      }
+    ],
+    "httpResponses": [
+      {
+        "status": 200,
+        "ct": "text/html; charset=utf-8",
+        "url": "/",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "text/css; charset=UTF-8",
+        "url": "/_next/static/css/377774a3ae65c73e.css",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "len": "200060"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "len": "3776"
+      },
+      {
+        "status": 206,
+        "ct": "video/mp4",
+        "url": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "len": "3673935"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-normal.webp",
+        "len": "585134"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-curvature.webp",
+        "len": "196766"
+      },
+      {
+        "status": 200,
+        "ct": "application/octet-stream",
+        "url": "/assets/brain/neural-network-r3.bin",
+        "len": "1934560"
+      },
+      {
+        "status": 200,
+        "ct": "model/gltf-binary",
+        "url": "/assets/brain/brain-balanced.glb",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-ao.webp",
+        "len": "170600"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-thickness.webp",
+        "len": "122380"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "len": "200060"
+      }
+    ]
+  },
+  "chrome_mobile_2mbps_120ms": {
+    "navTiming": {
+      "domInteractive": 594,
+      "domContentLoaded": 595,
+      "responseEnd": 200,
+      "transferSize": 18274
+    },
+    "keyResources": [
+      {
+        "name": "/_next/static/css/377774a3ae65c73e.css",
+        "type": "link",
+        "startMs": 147,
+        "ttfbMs": 275,
+        "endMs": 447,
+        "bytes": 12799
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "type": "img",
+        "startMs": 150,
+        "ttfbMs": 277,
+        "endMs": 3162,
+        "bytes": 200360
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "type": "img",
+        "startMs": 3191,
+        "ttfbMs": 3312,
+        "endMs": 3427,
+        "bytes": 4076
+      },
+      {
+        "name": "/assets/brain/brain-balanced.glb",
+        "type": "fetch",
+        "startMs": 4913,
+        "ttfbMs": 5034,
+        "endMs": 9433,
+        "bytes": 183510
+      },
+      {
+        "name": "/assets/brain/brain-curvature.webp",
+        "type": "img",
+        "startMs": 4913,
+        "ttfbMs": 5035,
+        "endMs": 9693,
+        "bytes": 197066
+      },
+      {
+        "name": "/assets/brain/brain-ao.webp",
+        "type": "img",
+        "startMs": 4913,
+        "ttfbMs": 5337,
+        "endMs": 9433,
+        "bytes": 170900
+      },
+      {
+        "name": "/assets/brain/brain-thickness.webp",
+        "type": "img",
+        "startMs": 4913,
+        "ttfbMs": 9553,
+        "endMs": 11854,
+        "bytes": 122680
+      }
+    ],
+    "httpResponses": [
+      {
+        "status": 200,
+        "ct": "text/html; charset=utf-8",
+        "url": "/",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "text/css; charset=UTF-8",
+        "url": "/_next/static/css/377774a3ae65c73e.css",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "len": "200060"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "len": "3776"
+      },
+      {
+        "status": 206,
+        "ct": "video/mp4",
+        "url": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "len": "3673935"
+      },
+      {
+        "status": 200,
+        "ct": "application/octet-stream",
+        "url": "/assets/brain/neural-network-r3.bin",
+        "len": "1934560"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-normal.webp",
+        "len": "585134"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-curvature.webp",
+        "len": "196766"
+      },
+      {
+        "status": 200,
+        "ct": "model/gltf-binary",
+        "url": "/assets/brain/brain-balanced.glb",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-ao.webp",
+        "len": "170600"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-thickness.webp",
+        "len": "122380"
+      }
+    ]
+  },
+  "webkit_mobile_cold": {
+    "navTiming": {
+      "domInteractive": 78,
+      "domContentLoaded": 125,
+      "responseEnd": 10,
+      "transferSize": 18274
+    },
+    "keyResources": [
+      {
+        "name": "/_next/static/css/377774a3ae65c73e.css",
+        "type": "link",
+        "startMs": 18,
+        "ttfbMs": 24,
+        "endMs": 25,
+        "bytes": 12799
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "type": "img",
+        "startMs": 39,
+        "ttfbMs": 47,
+        "endMs": 48,
+        "bytes": 200360
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "type": "img",
+        "startMs": 1285,
+        "ttfbMs": 1290,
+        "endMs": 1290,
+        "bytes": 4076
+      },
+      {
+        "name": "/assets/brain/brain-curvature.webp",
+        "type": "img",
+        "startMs": 2308,
+        "ttfbMs": 2314,
+        "endMs": 2317,
+        "bytes": 197066
+      },
+      {
+        "name": "/assets/brain/brain-normal.webp",
+        "type": "img",
+        "startMs": 2308,
+        "ttfbMs": 2314,
+        "endMs": 2320,
+        "bytes": 585434
+      },
+      {
+        "name": "/assets/brain/brain-thickness.webp",
+        "type": "img",
+        "startMs": 2309,
+        "ttfbMs": 2315,
+        "endMs": 2316,
+        "bytes": 122680
+      },
+      {
+        "name": "/assets/brain/brain-ao.webp",
+        "type": "img",
+        "startMs": 2309,
+        "ttfbMs": 2316,
+        "endMs": 2320,
+        "bytes": 170900
+      },
+      {
+        "name": "/assets/brain/neural-network-r3.bin",
+        "type": "fetch",
+        "startMs": 2313,
+        "ttfbMs": 2319,
+        "endMs": 2328,
+        "bytes": 1934860
+      },
+      {
+        "name": "/assets/brain/brain-balanced.glb",
+        "type": "fetch",
+        "startMs": 2315,
+        "ttfbMs": 2321,
+        "endMs": 2330,
+        "bytes": 183510
+      },
+      {
+        "name": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "type": "img",
+        "startMs": 3477,
+        "ttfbMs": 0,
+        "endMs": 3477,
+        "bytes": 0
+      }
+    ],
+    "httpResponses": [
+      {
+        "status": 200,
+        "ct": "text/html; charset=utf-8",
+        "url": "/",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "text/css; charset=UTF-8",
+        "url": "/_next/static/css/377774a3ae65c73e.css",
+        "len": null
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-final.7538979c.webp",
+        "len": "200060"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/cinematic/awakening-mobile-initial.0099c163.webp",
+        "len": "3776"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-normal.webp",
+        "len": "585134"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-curvature.webp",
+        "len": "196766"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-thickness.webp",
+        "len": "122380"
+      },
+      {
+        "status": 200,
+        "ct": "image/webp",
+        "url": "/assets/brain/brain-ao.webp",
+        "len": "170600"
+      },
+      {
+        "status": 200,
+        "ct": "application/octet-stream",
+        "url": "/assets/brain/neural-network-r3.bin",
+        "len": "1934560"
+      },
+      {
+        "status": 200,
+        "ct": "model/gltf-binary",
+        "url": "/assets/brain/brain-balanced.glb",
+        "len": null
+      }
+    ]
+  }
+}

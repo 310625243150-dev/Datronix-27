@@ -1,0 +1,171 @@
+{
+  "viewports": {
+    "320x568": {
+      "awPhase": "live",
+      "awReason": "completed",
+      "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+      "fps": 110,
+      "tier": "mobile-high",
+      "overflow": false,
+      "earlyExposed": 0,
+      "errors": []
+    },
+    "390x844": {
+      "awPhase": "live",
+      "awReason": "completed",
+      "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+      "fps": 68,
+      "tier": "mobile-high",
+      "overflow": false,
+      "earlyExposed": 0,
+      "errors": []
+    },
+    "430x932": {
+      "awPhase": "live",
+      "awReason": "completed",
+      "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+      "fps": 60,
+      "tier": "mobile-high",
+      "overflow": false,
+      "earlyExposed": 0,
+      "errors": []
+    },
+    "768x1024": {
+      "awPhase": "live",
+      "awReason": "completed",
+      "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+      "fps": 41,
+      "tier": "high",
+      "overflow": false,
+      "earlyExposed": 0,
+      "errors": []
+    },
+    "844x390": {
+      "awPhase": "live",
+      "awReason": "landscape-mobile-layout",
+      "assetUrl": null,
+      "fps": 92,
+      "tier": "high",
+      "overflow": false,
+      "earlyExposed": 38,
+      "errors": []
+    }
+  },
+  "sessionLifecycle": {
+    "sameTabReload": {
+      "phase": "live",
+      "reason": "session-completed"
+    },
+    "returnFromEvents": {
+      "phase": "live",
+      "reason": "session-completed"
+    },
+    "backNavigation": {
+      "phase": "live",
+      "reason": "session-completed"
+    },
+    "blockedStoragePlay": {
+      "phase": "live",
+      "reason": "completed"
+    }
+  },
+  "routesAndCss": {
+    "/": {
+      "status": 200,
+      "errors": []
+    },
+    "carouselPauseBtn": 1,
+    "/events": {
+      "status": 200,
+      "errors": []
+    },
+    "/registration": {
+      "status": 200,
+      "errors": []
+    },
+    "/trifecta": {
+      "status": 200,
+      "errors": []
+    },
+    "/dashboard": {
+      "status": 200,
+      "errors": []
+    },
+    "/coordinator": {
+      "status": 200,
+      "errors": []
+    },
+    "/admin": {
+      "status": 200,
+      "errors": []
+    },
+    "/command-centre": {
+      "status": 200,
+      "errors": []
+    },
+    "stylesheets": [
+      {
+        "url": "/_next/static/css/e6baaece1c645d88.css",
+        "status": 200,
+        "ct": "text/css; charset=UTF-8"
+      },
+      {
+        "url": "/_next/static/css/e6baaece1c645d88.css",
+        "status": 200,
+        "ct": "text/css; charset=UTF-8"
+      },
+      {
+        "url": "/_next/static/css/e6baaece1c645d88.css",
+        "status": 200,
+        "ct": "text/css; charset=UTF-8"
+      },
+      {
+        "url": "/_next/static/css/e6baaece1c645d88.css",
+        "status": 200,
+        "ct": "text/css; charset=UTF-8"
+      },
+      {
+        "url": "/_next/static/css/e6baaece1c645d88.css",
+        "status": 200,
+        "ct": "text/css; charset=UTF-8"
+      }
+    ]
+  },
+  "skipAndLateEvent": {
+    "skipDuringPrep": {
+      "immediately": "skipped",
+      "after6s": "skipped",
+      "reasonAfter6s": "user-skipped"
+    },
+    "lateMediaEventProtection": {
+      "aw": {
+        "phase": "fallback",
+        "sessionId": 2,
+        "orientation": "mobile",
+        "layoutMode": "mobile-portrait",
+        "eligible": true,
+        "reason": "startup-timeout",
+        "assetUrl": "/assets/cinematic/awakening-mobile-opt.33ca24db.mp4",
+        "videoReadyState": 0,
+        "videoCurrentTime": 0,
+        "videoDuration": 7.5,
+        "bufferedEndSec": 0,
+        "sceneReady": false,
+        "qualityTier": "mobile-high",
+        "crossfadeWeight": 1,
+        "videoOpacity": 0,
+        "canvasCount": 0,
+        "videoElementCount": 1,
+        "audioElementCount": 0,
+        "startupMs": null,
+        "stallCount": 0,
+        "droppedFrames": 0,
+        "sessionCompleted": true,
+        "audioEnabled": false
+      },
+      "vPaused": true,
+      "vSrc": null,
+      "vCt": 0
+    }
+  }
+}

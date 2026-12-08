@@ -1,0 +1,48 @@
+{
+  "suite": "src/lib/cinematic/__tests__/awakening.test.ts",
+  "runner": "node --test (Node v24.18.1, tsc commonjs target es2022)",
+  "totalSuites": 4,
+  "totalTests": 12,
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "Awakening State Machine",
+      "tests": [
+        "runs clean happy-path lifecycle from idle to live",
+        "rejects stale callbacks from previous sessionIds",
+        "rejects invalid transitions cleanly",
+        "handles skip, replay, timeout, media error, and late WebGL readiness"
+      ]
+    },
+    {
+      "name": "Playback Timeline & Smoothstep Crossfade",
+      "tests": [
+        "keeps video opacity at 1.0 before 6.80s and hits exact 0 at 7.50s / ended",
+        "synchronizes HTML reveal boundaries deterministically"
+      ]
+    },
+    {
+      "name": "Responsive Media Policy & Bypass Rules",
+      "tests": [
+        "selects single desktop or mobile asset properly",
+        "bypasses reduced motion, save-data, lower-tier, landscape mobile, deep links, and session replay",
+        "applies height-locked framing on ultrawide and right-biased cover on 16:10 desktops"
+      ]
+    },
+    {
+      "name": "Gate C.2 Startup Shield, First-Frame Readiness & Late-Event Protection",
+      "tests": [
+        "tracks startup shield visibility until actual first video frame presentation",
+        "never reopens bypassed/skipped/timed-out sessions from late media or scene events",
+        "handles skip before playback, orientation mismatch, repeated readiness, and explicit replay after bypass"
+      ]
+    }
+  ],
+  "buildChecks": {
+    "typecheck": "passed (0 errors)",
+    "lint": "passed (0 errors, 0 warnings)",
+    "build": "passed (11/11 static pages)"
+  }
+}

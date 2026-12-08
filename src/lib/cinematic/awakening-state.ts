@@ -118,7 +118,14 @@ export function isActiveCinematicPhase(phase: AwakeningPhase): boolean {
 }
 
 export function isTerminalResolvedPhase(phase: AwakeningPhase): boolean {
-  return phase === "live" || phase === "fallback" || phase === "skipped";
+  return phase === "live" || phase === "fallback" || phase === "skipped" || phase === "error";
+}
+
+export function isWaitingForFirstVideoFrame(
+  phase: AwakeningPhase,
+  firstFramePresented: boolean,
+): boolean {
+  return isActiveCinematicPhase(phase) && !firstFramePresented;
 }
 
 export function transitionAwakeningState(
@@ -165,6 +172,11 @@ export function transitionAwakeningState(
 
   if (event.type === "SCENE_READY_UPDATE") {
     return prev.sceneReady === event.ready ? prev : { ...prev, sceneReady: event.ready };
+  }
+
+  // Once terminal/bypassed state is committed for a session, never reopen cinematic playback from late media events
+  if (isTerminalResolvedPhase(prev.phase)) {
+    return prev;
   }
 
   switch (event.type) {

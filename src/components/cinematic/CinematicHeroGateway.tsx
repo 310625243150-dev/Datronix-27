@@ -139,6 +139,7 @@ export function CinematicHeroGateway() {
   const [contextLost, setContextLost] = useState(false);
   const contextLostRef = useRef(false);
   const [isMobileLayout, setIsMobileLayout] = useState(false);
+  const isMobileLayoutRef = useRef(false);
   const [isLandscapeMobile, setIsLandscapeMobile] = useState(false);
   const [viewportDims, setViewportDims] = useState({ w: 1440, h: 900 });
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -147,6 +148,8 @@ export function CinematicHeroGateway() {
   const [showDebugTelemetry, setShowDebugTelemetry] = useState(false);
   const [telemetry, setTelemetry] = useState<NeuralBrainTelemetry | null>(null);
   const [videoFirstFramePainted, setVideoFirstFramePainted] = useState(false);
+  const [mobileWebglMountReady, setMobileWebglMountReady] = useState(false);
+  const mobileWebglMountReadyRef = useRef(false);
   const [pauseWebglForEarlyVideo, setPauseWebglForEarlyVideo] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [liveStatusAnnouncement, setLiveStatusAnnouncement] = useState("");
@@ -174,6 +177,7 @@ export function CinematicHeroGateway() {
   const pauseWebglRef = useRef(pauseWebglForEarlyVideo);
   pauseWebglRef.current = pauseWebglForEarlyVideo;
   const tryDeferredVideoPlayRef = useRef<(() => void) | null>(null);
+  const cancelActiveMediaRef = useRef<(() => void) | null>(null);
 
   const clearAllTimers = useCallback(() => {
     const t = timersRef.current;
@@ -306,8 +310,15 @@ export function CinematicHeroGateway() {
           },
     ) => {
       if (action.sid !== sessionIdRef.current) return;
+      // Invalidate session immediately so no queued rVFC, timer, or late media event can reactivate this intro
+      sessionIdRef.current += 1;
       clearAllTimers();
+      tryDeferredVideoPlayRef.current = null;
+      cancelActiveMediaRef.current?.();
+      cancelActiveMediaRef.current = null;
       setPauseWebglForEarlyVideo(false);
+      mobileWebglMountReadyRef.current = true;
+      setMobileWebglMountReady(true);
       stopAudio();
 
       const skipFocused =
@@ -319,8 +330,8 @@ export function CinematicHeroGateway() {
       if (vid) {
         try {
           vid.pause();
-          // Abort stalled/incomplete downloads cleanly on timeout or error while keeping warm cache on normal completion/skip
-          if (action.type === "TIMEOUT_OR_FAIL") {
+          // Detach incomplete or aborted streams on skip/timeout/failure so late media buffers never play
+          if (action.type === "TIMEOUT_OR_FAIL" || action.type === "SKIP") {
             vid.removeAttribute("src");
             vid.load();
           }
@@ -379,6 +390,7 @@ export function CinematicHeroGateway() {
     const landscapeMob = w < 1024 && h < 540 && w > h;
 
     setViewportDims({ w, h });
+    isMobileLayoutRef.current = mobile;
     setIsMobileLayout(mobile);
     setIsLandscapeMobile(landscapeMob);
     setPrefersReducedMotion(reduced);
@@ -473,13 +485,16 @@ export function CinematicHeroGateway() {
         orientation: decision.orientation,
       } as Parameters<typeof transitionAwakeningState>[1]);
 
-      if (typeof document !== "undefined") {
-        document.documentElement.removeAttribute("data-awakening-pending");
+      if (typeof window !== "undefined") {
+        (window as Window & { __DATRONIX_AWAKENING_HYDRATED__?: boolean }).__DATRONIX_AWAKENING_HYDRATED__ =
+          true;
       }
 
       if (!decision.eligible || !overrideUrl) {
         setVideoFirstFramePainted(false);
         setPauseWebglForEarlyVideo(false);
+        mobileWebglMountReadyRef.current = true;
+        setMobileWebglMountReady(true);
         syncDomReveals(AWAKENING_TIMING.durationSec, true);
 
         if (decision.preferLiveHeroOnBypass) {
@@ -492,12 +507,16 @@ export function CinematicHeroGateway() {
         return;
       }
 
-      // Eligible cinematic session — prepare synchronized initial darkness & video load
+      // Eligible cinematic session — keep obsidian shield active until first presented video frame
       if (typeof document !== "undefined") {
         document.documentElement.setAttribute("data-awakening-sync", "true");
         document.documentElement.setAttribute("data-awakening-nav-locked", "true");
       }
       setVideoFirstFramePainted(false);
+      // Mobile plays intro immediately with zero WebGL HTTP/GPU startup competition; WebGL loads quietly after Act 1 starts
+      const deferMobileWebgl = caps.mobile;
+      mobileWebglMountReadyRef.current = !deferMobileWebgl;
+      setMobileWebglMountReady(!deferMobileWebgl);
       setPauseWebglForEarlyVideo(sceneReadyRef.current);
       syncDomReveals(0, false);
 
@@ -543,6 +562,13 @@ export function CinematicHeroGateway() {
       updateDebugSnapshot,
     ],
   );
+
+  // Clear the pre-hydration CSS attribute only AFTER React commits its policy-resolved DOM state
+  useEffect(() => {
+    if (awakening.phase !== "idle" && typeof document !== "undefined") {
+      document.documentElement.removeAttribute("data-awakening-pending");
+    }
+  }, [awakening.phase]);
 
   // Run synchronous policy check before initial paint on `/` to prevent bright flash or premature HTML copy
   useLayoutEffect(() => {
@@ -643,12 +669,13 @@ export function CinematicHeroGateway() {
     const schedulePlayAfterWarmup = () => {
       if (cancelled || sid !== sessionIdRef.current) return;
       if (!vid.paused || vid.ended) return;
-      if (sceneReadyRef.current) {
+      // Mobile decoupled startup: never block video playback waiting for WebGL compilation
+      if (isMobileLayoutRef.current || sceneReadyRef.current) {
         attemptPlayNow();
         return;
       }
-      // Yield briefly (up to 950ms from session start) so initial WebGL shader compilation
-      // completes cleanly before video playback begins, eliminating the 650-950ms Act 1 jolt.
+      // Desktop Gate C.1 protection: yield briefly (up to 950ms) so initial WebGL shader compilation
+      // finishes before Act 1 playback starts, preventing desktop GPU compile jolts.
       const elapsedMs = performance.now() - activeSessionDataRef.current.startedAtMs;
       const remainingBudget = Math.max(0, Math.min(950, 950 - elapsedMs));
       if (remainingBudget <= 25) {
@@ -660,6 +687,47 @@ export function CinematicHeroGateway() {
           playDelayTimer = null;
           attemptPlayNow();
         }, remainingBudget);
+      }
+    };
+
+    let firstFrameScheduled = false;
+    let firstFrameVfcId: number | null = null;
+    const confirmFirstFramePresented = () => {
+      if (cancelled || sid !== sessionIdRef.current) return;
+      if (activeSessionDataRef.current.firstFrameAtMs === null) {
+        activeSessionDataRef.current.firstFrameAtMs = performance.now();
+      }
+      setVideoFirstFramePainted(true);
+    };
+
+    const scheduleFirstFrameConfirmation = () => {
+      if (cancelled || sid !== sessionIdRef.current || firstFrameScheduled) return;
+      firstFrameScheduled = true;
+      if (typeof vidWithVfc.requestVideoFrameCallback === "function") {
+        firstFrameVfcId = vidWithVfc.requestVideoFrameCallback(() => {
+          firstFrameVfcId = null;
+          confirmFirstFramePresented();
+        });
+      }
+    };
+
+    cancelActiveMediaRef.current = () => {
+      cancelled = true;
+      if (playDelayTimer !== null) {
+        window.clearTimeout(playDelayTimer);
+        playDelayTimer = null;
+      }
+      if (rafHandle !== null) {
+        window.cancelAnimationFrame(rafHandle);
+        rafHandle = null;
+      }
+      if (vfcHandle !== null && typeof vidWithVfc.cancelVideoFrameCallback === "function") {
+        vidWithVfc.cancelVideoFrameCallback(vfcHandle);
+        vfcHandle = null;
+      }
+      if (firstFrameVfcId !== null && typeof vidWithVfc.cancelVideoFrameCallback === "function") {
+        vidWithVfc.cancelVideoFrameCallback(firstFrameVfcId);
+        firstFrameVfcId = null;
       }
     };
 
@@ -687,10 +755,10 @@ export function CinematicHeroGateway() {
         window.clearTimeout(timersRef.current.stall);
         timersRef.current.stall = null;
       }
-      if (activeSessionDataRef.current.firstFrameAtMs === null) {
-        activeSessionDataRef.current.firstFrameAtMs = performance.now();
+      scheduleFirstFrameConfirmation();
+      if (typeof vidWithVfc.requestVideoFrameCallback !== "function" && vid.readyState >= 2 && vid.currentTime > 0.01) {
+        confirmFirstFramePresented();
       }
-      setVideoFirstFramePainted(true);
       if (phaseRef.current === "buffering") {
         dispatch({ type: "PLAYBACK_RESUMED", sessionId: sid });
       } else if (
@@ -774,6 +842,22 @@ export function CinematicHeroGateway() {
       const curT = vid.currentTime;
       const vidEnded = vid.ended;
       const readyNow = sceneReadyRef.current && !contextLostRef.current;
+      const bufEnd =
+        vid.buffered && vid.buffered.length > 0
+          ? vid.buffered.end(vid.buffered.length - 1)
+          : 0;
+
+      if (
+        !mobileWebglMountReadyRef.current &&
+        (curT >= 1.2 || vidEnded || bufEnd >= AWAKENING_TIMING.durationSec - 0.3)
+      ) {
+        mobileWebglMountReadyRef.current = true;
+        setMobileWebglMountReady(true);
+      }
+
+      if (!vid.paused && vid.readyState >= 2 && vid.currentTime > 0.01) {
+        confirmFirstFramePresented();
+      }
 
       if ((curT >= AWAKENING_LOADING_BUDGETS.webglWakeupTimeSec || vidEnded) && pauseWebglRef.current) {
         pauseWebglRef.current = false;
@@ -858,11 +942,15 @@ export function CinematicHeroGateway() {
 
     return () => {
       cancelled = true;
+      cancelActiveMediaRef.current = null;
       tryDeferredVideoPlayRef.current = null;
       if (playDelayTimer !== null) window.clearTimeout(playDelayTimer);
       if (rafHandle !== null) window.cancelAnimationFrame(rafHandle);
       if (vfcHandle !== null && typeof vidWithVfc.cancelVideoFrameCallback === "function") {
         vidWithVfc.cancelVideoFrameCallback(vfcHandle);
+      }
+      if (firstFrameVfcId !== null && typeof vidWithVfc.cancelVideoFrameCallback === "function") {
+        vidWithVfc.cancelVideoFrameCallback(firstFrameVfcId);
       }
       vid.removeEventListener("loadeddata", onCanPlay);
       vid.removeEventListener("canplay", onCanPlay);
@@ -1017,7 +1105,11 @@ export function CinematicHeroGateway() {
     viewportDims.h,
   );
 
-  const showInitialPoster = isCinematicActive && !videoFirstFramePainted;
+  const showInitialPoster =
+    awakening.phase === "idle" || (isCinematicActive && !videoFirstFramePainted);
+  const showStartupShield = isCinematicActive && !videoFirstFramePainted;
+  const shouldMountWebglScene =
+    tier !== "fallback" && (!isMobileLayout || !isCinematicActive || mobileWebglMountReady);
   const showPausedBridgePoster =
     isCinematicActive && videoFirstFramePainted && pauseWebglForEarlyVideo && sceneReady && !contextLost;
   const fallbackDesktopPoster = showInitialPoster
@@ -1028,11 +1120,10 @@ export function CinematicHeroGateway() {
     : AWAKENING_CINEMATIC_MANIFEST.posters.mobileFinal.url;
 
   const showFallbackLayer =
-    showInitialPoster ||
     showPausedBridgePoster ||
     tier === "fallback" ||
     contextLost ||
-    (!sceneReady && !isCinematicActive);
+    (!sceneReady && !isCinematicActive && awakening.phase !== "idle");
 
   const canReplay =
     !isCinematicActive &&
@@ -1072,7 +1163,7 @@ export function CinematicHeroGateway() {
       >
         {/* Bottom Stack: Persistent Opaque WebGL Scene + Calibrated Static Poster Fallback */}
         <div aria-hidden="true" className="absolute inset-0 bg-[#0D0809]">
-          {tier !== "fallback" ? (
+          {shouldMountWebglScene ? (
             <NeuralBrainScene
               tier={tier}
               isMobileLayout={isMobileLayout}
@@ -1159,6 +1250,7 @@ export function CinematicHeroGateway() {
             preload="auto"
             aria-hidden="true"
             tabIndex={-1}
+            {...({ "webkit-playsinline": "true", "x-webkit-airplay": "deny" } as Record<string, string>)}
             className={
               framingSpec.mode === "height-locked-ultrawide"
                 ? "absolute top-0 right-0 h-full w-auto max-w-none select-none"
@@ -1174,6 +1266,34 @@ export function CinematicHeroGateway() {
                 : undefined,
             }}
           />
+        </div>
+
+        {/* Lightweight Pre-Hydration & Pre-First-Frame Obsidian Spark Shield (no fonts/images/timers blocking FCP) */}
+        <div
+          id="awakening-startup-shield"
+          data-testid="awakening-startup-shield"
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-[30] flex-col items-center justify-center bg-[#0D0809] ${
+            showStartupShield ? "flex opacity-100" : "hidden opacity-0"
+          }`}
+          style={{
+            background:
+              "radial-gradient(circle at 50% 48%, rgba(155, 27, 48, 0.16) 0%, rgba(13, 8, 9, 0.98) 54%, #0D0809 100%)",
+          }}
+        >
+          <span
+            className="h-3.5 w-3.5 rounded-full"
+            style={{
+              background: "radial-gradient(circle, #FFF5ED 0%, #F5E6B8 38%, rgba(212, 175, 55, 0) 75%)",
+              boxShadow: "0 0 28px 6px rgba(212, 175, 55, 0.42)",
+            }}
+          />
+          <span
+            className="mt-5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.26em] text-[#D4AF37]"
+            style={{ animation: "c2ShieldHintFade 1s linear both" }}
+          >
+            Initializing Intelligence
+          </span>
         </div>
 
         {/* Seamless atmospheric legibility fade */}

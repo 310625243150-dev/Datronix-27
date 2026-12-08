@@ -4,6 +4,8 @@ import { AWAKENING_TIMING } from "../../../config/cinematic";
 import {
   createInitialAwakeningState,
   isActiveCinematicPhase,
+  isTerminalResolvedPhase,
+  isWaitingForFirstVideoFrame,
   transitionAwakeningState,
 } from "../awakening-state";
 import {
@@ -276,5 +278,80 @@ describe("Responsive Media Policy & Bypass Rules", () => {
     assert.equal(getVideoFramingSpec("desktop", 3440, 1440).mode, "height-locked-ultrawide");
     assert.equal(getVideoFramingSpec("desktop", 1440, 900).objectPosition, "72% center");
     assert.equal(getVideoFramingSpec("mobile", 390, 844).objectPosition, "center");
+  });
+});
+
+describe("Gate C.2 Startup Shield, First-Frame Readiness & Late-Event Protection", () => {
+  it("tracks startup shield visibility until actual first video frame presentation", () => {
+    let s = createInitialAwakeningState();
+    assert.equal(isWaitingForFirstVideoFrame(s.phase, false), false);
+    s = transitionAwakeningState(s, { type: "START_POLICY_CHECK", sessionId: 1, orientation: "mobile" });
+    s = transitionAwakeningState(s, { type: "ELIGIBLE_SHOW_POSTER", sessionId: 1 });
+    s = transitionAwakeningState(s, { type: "BEGIN_LOADING", sessionId: 1 });
+    assert.equal(isWaitingForFirstVideoFrame(s.phase, false), true);
+    s = transitionAwakeningState(s, { type: "MEDIA_READY", sessionId: 1 });
+    // Even after canplay/ready, shield holds until first presented frame arrives
+    assert.equal(isWaitingForFirstVideoFrame(s.phase, false), true);
+    s = transitionAwakeningState(s, { type: "PLAYBACK_STARTED", sessionId: 1 });
+    assert.equal(isWaitingForFirstVideoFrame(s.phase, true), false);
+  });
+
+  it("never reopens bypassed/skipped/timed-out sessions from late media or scene events", () => {
+    for (const bypassEvent of [
+      { type: "TIMEOUT" as const, sessionId: 1, reason: "startup-timeout" as const, preferLiveHero: true },
+      { type: "SKIP" as const, sessionId: 1, hasWebglScene: true },
+      { type: "FAILURE" as const, sessionId: 1, reason: "autoplay-rejected" as const, preferLiveHero: false },
+      { type: "FAILURE" as const, sessionId: 1, reason: "media-error" as const, preferLiveHero: true },
+    ]) {
+      let s = createInitialAwakeningState();
+      s = transitionAwakeningState(s, { type: "START_POLICY_CHECK", sessionId: 1, orientation: "mobile" });
+      s = transitionAwakeningState(s, { type: "ELIGIBLE_SHOW_POSTER", sessionId: 1 });
+      s = transitionAwakeningState(s, { type: "BEGIN_LOADING", sessionId: 1 });
+      s = transitionAwakeningState(s, bypassEvent);
+      assert.equal(isTerminalResolvedPhase(s.phase), true);
+      assert.equal(isActiveCinematicPhase(s.phase), false);
+      const terminalPhase = s.phase;
+      const terminalReason = s.reason;
+
+      // Late media/readiness/crossfade events for the same or stale session must never reopen intro
+      for (const sid of [1, 2]) {
+        s = transitionAwakeningState(s, { type: "MEDIA_READY", sessionId: sid });
+        s = transitionAwakeningState(s, { type: "PLAYBACK_STARTED", sessionId: sid });
+        s = transitionAwakeningState(s, { type: "BEGIN_CROSSFADE", sessionId: sid });
+        s = transitionAwakeningState(s, { type: "FINISH_TO_LIVE", sessionId: sid });
+        assert.equal(s.phase, terminalPhase);
+        assert.equal(s.reason, terminalReason);
+      }
+
+      // Late scene readiness may update sceneReady flag without leaving terminal state
+      s = transitionAwakeningState(s, { type: "SCENE_READY_UPDATE", sessionId: 1, ready: true });
+      assert.equal(s.phase, terminalPhase);
+      assert.equal(s.sceneReady, true);
+    }
+  });
+
+  it("handles skip before playback, orientation mismatch, repeated readiness, and explicit replay after bypass", () => {
+    let s = createInitialAwakeningState();
+    s = transitionAwakeningState(s, { type: "START_POLICY_CHECK", sessionId: 1, orientation: "mobile" });
+    s = transitionAwakeningState(s, { type: "BYPASS_TO_LIVE", sessionId: 1, reason: "reduced-motion" });
+    assert.equal(s.phase, "live");
+
+    // Repeated scene ready updates or stale loading events stay in live
+    s = transitionAwakeningState(s, { type: "BEGIN_LOADING", sessionId: 1 });
+    assert.equal(s.phase, "live");
+
+    // Only explicit REPLAY opens a new session generation
+    s = transitionAwakeningState(s, { type: "REPLAY", nextSessionId: 2, orientation: "mobile" });
+    assert.equal(s.phase, "policy-check");
+    assert.equal(s.sessionId, 2);
+    s = transitionAwakeningState(s, { type: "ELIGIBLE_SHOW_POSTER", sessionId: 2 });
+    s = transitionAwakeningState(s, { type: "BEGIN_LOADING", sessionId: 2 });
+    // Repeated readiness stays stable; orientation-mismatch terminates cleanly
+    s = transitionAwakeningState(s, { type: "MEDIA_READY", sessionId: 2 });
+    s = transitionAwakeningState(s, { type: "MEDIA_READY", sessionId: 2 });
+    assert.equal(s.phase, "ready");
+    s = transitionAwakeningState(s, { type: "TIMEOUT", sessionId: 2, reason: "orientation-mismatch", preferLiveHero: true });
+    assert.equal(s.phase, "live");
+    assert.equal(s.reason, "orientation-mismatch");
   });
 });

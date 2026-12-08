@@ -203,16 +203,17 @@ html[data-awakening-nav-locked="true"] .awakening-nav-shell {
   pointer-events: none !important;
 }
 
-/* Pre-hydration zero-flash shield for initial desktop/mobile Awakening visit (failsafe removed by gateway/script) */
+/* Pre-hydration zero-flash shield fallback styling */
 html[data-awakening-pending="true"] [data-awakening-reveal],
-html[data-awakening-pending="true"] .awakening-nav-shell {
+html[data-awakening-pending="true"] .awakening-nav-shell,
+html[data-awakening-pending="true"] [data-testid="neural-brain-fallback"] {
   opacity: 0 !important;
+  pointer-events: none !important;
 }
 
-html[data-awakening-pending="true"] [data-testid="awakening-video-layer"] {
-  display: block !important;
+html[data-awakening-pending="true"] #awakening-startup-shield {
+  display: flex !important;
   opacity: 1 !important;
-  background-color: #0D0809 !important;
 }
 
 /* Avoid costly multi-pass DWM Gaussian backdrop blurs on integrated desktop GPUs over animated WebGL */

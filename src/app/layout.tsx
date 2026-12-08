@@ -55,10 +55,16 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              'html[data-awakening-pending="true"] [data-awakening-reveal],html[data-awakening-pending="true"] .awakening-nav-shell,html[data-awakening-pending="true"] [data-testid="neural-brain-fallback"]{opacity:0!important;pointer-events:none!important}html[data-awakening-pending="true"] #awakening-startup-shield{display:flex!important;opacity:1!important}@keyframes c2ShieldHintFade{0%,35%{opacity:0}100%{opacity:.78}}',
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var p=location.pathname==='/',q=location.search||'',h=location.hash||'',r=matchMedia('(prefers-reduced-motion:reduce)').matches,l=innerWidth<1024&&innerHeight<540&&innerWidth>innerHeight,s=sessionStorage.getItem('datronix:awakening:gate-b2:completed')==='true';if(p&&!r&&!l&&!h&&q.indexOf('fallback=')===-1&&(!s||q.indexOf('intro=replay')!==-1||q.indexOf('intro=force')!==-1)){document.documentElement.setAttribute('data-awakening-pending','true');setTimeout(function(){document.documentElement.removeAttribute('data-awakening-pending')},1500);}}catch(e){}",
+              "try{var p=location.pathname==='/',q=location.search||'',h=location.hash||'',r=matchMedia('(prefers-reduced-motion:reduce)').matches,l=innerWidth<1024&&innerHeight<540&&innerWidth>innerHeight,s=sessionStorage.getItem('datronix:awakening:gate-b2:completed')==='true';if(p&&!r&&!l&&!h&&q.indexOf('fallback=')===-1&&(!s||q.indexOf('intro=replay')!==-1||q.indexOf('intro=force')!==-1)){document.documentElement.setAttribute('data-awakening-pending','true');setTimeout(function(){if(!window.__DATRONIX_AWAKENING_HYDRATED__){document.documentElement.removeAttribute('data-awakening-pending');}},4200);}}catch(e){}",
           }}
         />
       </head>

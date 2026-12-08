@@ -377,5 +377,24 @@
     "gateReport": "reviews/awakening/gate-c-1/GATE_C_1_REPORT.md",
     "framePacingMetrics": "reviews/awakening/gate-c-1/frame-pacing-metrics.json",
     "stabilityResults": "reviews/awakening/gate-c-1/stability-test-results.json"
+  },
+  "awakeningGateC_2": {
+    "status": "MOBILE_STARTUP_RECOVERY_COMPLETE_PENDING_OWNER_DEVICE_TEST",
+    "branch": "feature/awakening-cinematic",
+    "approvedHeroBaseline": "02a1fc8",
+    "previousGateC1Baseline": "b206d07",
+    "gateDSkippedFor": "Phase 2.3 Gate E1 pending",
+    "ssrInitialPosterOnly": true,
+    "inlinePrePaintShield": true,
+    "hydrationFailsafeMs": 4200,
+    "firstFrameGate": "requestVideoFrameCallback",
+    "mobileWebglDeferTimeSec": 1.2,
+    "mobileWebglDeferBufferSec": 7.2,
+    "diagScript": "cinematic/scripts/diag_gate_c2.py",
+    "verifyScript": "cinematic/scripts/verify_gate_c2_after_fix.py",
+    "gateReport": "reviews/awakening/gate-c-2/GATE_C_2_REPORT.md",
+    "mobileStartupPerformance": "reviews/awakening/gate-c-2/07-mobile-startup-performance.json",
+    "desktopPerformanceRegression": "reviews/awakening/gate-c-2/17-desktop-performance-regression.json",
+    "automatedTestResults": "reviews/awakening/gate-c-2/18-automated-test-results.json"
   }
 }

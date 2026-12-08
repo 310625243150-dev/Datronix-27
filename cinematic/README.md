@@ -16,7 +16,16 @@ Both the offline Blender pipeline and the live React Three Fiber scene read from
 ## Current Environment Audit Status
 - **Blender:** Verified **Blender 5.3.0** (`NVIDIA GeForce RTX 5050 Laptop GPU`, `OPTIX` backend).
 - **FFmpeg / FFprobe:** Verified **FFmpeg 9.1** & **FFprobe 9.1**.
-- **Approval Gate Status:** **Gate C + Gate C.1 Desktop Runtime Stability Recovery Complete on `feature/awakening-cinematic`** (awaiting owner approval before Gate D Neural Passage).
+- **Approval Gate Status:** **Gate C + Gate C.1 + Gate C.2 Complete on `feature/awakening-cinematic`** (`Gate D` deferred; `Gate E1` / owner physical iOS & Android confirmation pending).
+
+## Gate C.2 Mobile Startup Reliability & First-Paint QA (`scripts/diag_gate_c2.py`, `scripts/verify_gate_c2_after_fix.py`)
+```bash
+# 1. Reproduce & compare Gate C vs Gate C.1 mobile startup waterfalls
+python cinematic/scripts/diag_gate_c2.py
+
+# 2. Verify mobile network matrix (1-25 Mbps, 400ms RTT, WebKit, skip/late-event, 5 viewports, 8 routes) and 180s desktop regression
+python cinematic/scripts/verify_gate_c2_after_fix.py --stage all
+```
 
 ## Gate C.1 Desktop Runtime Stability & Frame-Pacing QA (`scripts/diag_gate_c1.py`, `scripts/verify_gate_c1_after_fix.py`)
 ```bash
