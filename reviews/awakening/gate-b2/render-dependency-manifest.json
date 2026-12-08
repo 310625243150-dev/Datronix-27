@@ -1,0 +1,67 @@
+{
+  "manifestVersion": "2.0.0-gate-b2",
+  "approvedGateB12Commit": "e4b76ed",
+  "reusedDesktopRange": [
+    166,
+    225
+  ],
+  "reusedMobileRange": [
+    166,
+    225
+  ],
+  "newlyRenderedRange": [
+    1,
+    165
+  ],
+  "b12BaselineHashes": {
+    "manifestVersion": "1.2.0-gate-b1-2",
+    "approvedLiveBaselineCommit": "02a1fc8",
+    "stableReleaseTag": "v0.2.0-hero-stable",
+    "desktopDependency": {
+      "rigVersion": "1.2.0-gate-b1-2",
+      "sourceBlend": "D:\\Datronix-27\\cinematic\\.renders\\anatomical_brain_r2_1_lookdev.blend",
+      "baselineCommit": "02a1fc8",
+      "composition": "desktop",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 30,
+      "frameRange": [
+        166,
+        225
+      ],
+      "samples": 64,
+      "adaptiveThreshold": 0.02,
+      "denoiser": "OPENIMAGEDENOISE",
+      "filterWidth": 1.25,
+      "motionBlur": true,
+      "seed": 27022027,
+      "hash": "7cca2f107d046d81"
+    },
+    "mobileDependency": {
+      "rigVersion": "1.2.0-gate-b1-2",
+      "sourceBlend": "D:\\Datronix-27\\cinematic\\.renders\\anatomical_brain_r2_1_lookdev.blend",
+      "baselineCommit": "02a1fc8",
+      "composition": "mobile",
+      "resolution": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "frameRange": [
+        166,
+        225
+      ],
+      "samples": 64,
+      "adaptiveThreshold": 0.02,
+      "denoiser": "OPENIMAGEDENOISE",
+      "filterWidth": 1.25,
+      "motionBlur": true,
+      "seed": 27022027,
+      "hash": "b352fb75ff9bcf9f"
+    },
+    "gateB1_1PreservedFrames": 0,
+    "reason": "Resolution upgraded to Full HD (1920x1080 / 1080x1920), 30 FPS (225f), 64s/0.02 + tapered motion blur + photometric calibration."
+  }
+}

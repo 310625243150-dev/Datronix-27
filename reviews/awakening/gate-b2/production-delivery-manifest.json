@@ -1,0 +1,353 @@
+{
+  "manifestVersion": "2.0.0-gate-b2",
+  "videos": {
+    "desktop_hq_mp4": {
+      "assetId": "desktop_hq_mp4",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-desktop-hq.mp4",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-desktop-hq.mp4",
+      "orientation": "desktop",
+      "tier": "hq",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "aspectRatio": "16:9",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "h264",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "mimeType": "video/mp4",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 8460831,
+      "avgBitrateKbps": 9024.9,
+      "sha256": "22536cb115e6e8d243f54c5e2acb481b7ff69450605a89209642cd6e0dcb8fc8",
+      "audioStreams": 0,
+      "vmaf": 96.17,
+      "ssim": 0.87026,
+      "psnrDb": 33.54,
+      "recommendedUsage": "High-bandwidth / desktop reference playback"
+    },
+    "desktop_hq_webm": {
+      "assetId": "desktop_hq_webm",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-desktop-hq.webm",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-desktop-hq.webm",
+      "orientation": "desktop",
+      "tier": "hq",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "aspectRatio": "16:9",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "vp9",
+      "container": "matroska,webm",
+      "mimeType": "video/webm",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 10499975,
+      "avgBitrateKbps": 11200.0,
+      "sha256": "e1bae594f012bc5c16e696442b15746003be10719cddfe9dbb39d225348f4d98",
+      "audioStreams": 0,
+      "vmaf": 96.52,
+      "ssim": 0.871,
+      "psnrDb": 34.48,
+      "recommendedUsage": "High-bandwidth / desktop reference playback"
+    },
+    "desktop_opt_mp4": {
+      "assetId": "desktop_opt_mp4",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-desktop-optimized.mp4",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-desktop-optimized.mp4",
+      "orientation": "desktop",
+      "tier": "optimized",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "aspectRatio": "16:9",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "h264",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "mimeType": "video/mp4",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 4681844,
+      "avgBitrateKbps": 4994.0,
+      "sha256": "746d8bc01ed47f9dcc013f13d5ffbea7c53116680755d2fb35cae3ea3d9b5c4e",
+      "audioStreams": 0,
+      "vmaf": 92.08,
+      "ssim": 0.86248,
+      "psnrDb": 31.88,
+      "recommendedUsage": "Default balanced web delivery"
+    },
+    "desktop_opt_webm": {
+      "assetId": "desktop_opt_webm",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-desktop-optimized.webm",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-desktop-optimized.webm",
+      "orientation": "desktop",
+      "tier": "optimized",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "aspectRatio": "16:9",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "vp9",
+      "container": "matroska,webm",
+      "mimeType": "video/webm",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 4713343,
+      "avgBitrateKbps": 5027.6,
+      "sha256": "7123f43007f3e6b9de8434dd32f5e5cd1d5dc8984c71188ec2e61337fc210ce3",
+      "audioStreams": 0,
+      "vmaf": 90.6,
+      "ssim": 0.86228,
+      "psnrDb": 32.3,
+      "recommendedUsage": "Default balanced web delivery"
+    },
+    "mobile_hq_mp4": {
+      "assetId": "mobile_hq_mp4",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-mobile-hq.mp4",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-mobile-hq.mp4",
+      "orientation": "mobile",
+      "tier": "hq",
+      "resolution": [
+        1080,
+        1920
+      ],
+      "aspectRatio": "9:16",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "h264",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "mimeType": "video/mp4",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 8705402,
+      "avgBitrateKbps": 9285.8,
+      "sha256": "b550c581116f593a45587b2334307951f8ec517ea76a7d7d09e8f12fb1a5b6ce",
+      "audioStreams": 0,
+      "vmaf": 95.04,
+      "ssim": 0.87359,
+      "psnrDb": 33.03,
+      "recommendedUsage": "High-bandwidth / desktop reference playback"
+    },
+    "mobile_hq_webm": {
+      "assetId": "mobile_hq_webm",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-mobile-hq.webm",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-mobile-hq.webm",
+      "orientation": "mobile",
+      "tier": "hq",
+      "resolution": [
+        1080,
+        1920
+      ],
+      "aspectRatio": "9:16",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "vp9",
+      "container": "matroska,webm",
+      "mimeType": "video/webm",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 10561061,
+      "avgBitrateKbps": 11265.1,
+      "sha256": "edbb3e2869374caf9f6ffc992701229593afeee2c798868080d7a250066b2769",
+      "audioStreams": 0,
+      "vmaf": 95.76,
+      "ssim": 0.87431,
+      "psnrDb": 33.79,
+      "recommendedUsage": "High-bandwidth / desktop reference playback"
+    },
+    "mobile_opt_mp4": {
+      "assetId": "mobile_opt_mp4",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-mobile-optimized.mp4",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-mobile-optimized.mp4",
+      "orientation": "mobile",
+      "tier": "optimized",
+      "resolution": [
+        900,
+        1600
+      ],
+      "aspectRatio": "9:16",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "h264",
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "mimeType": "video/mp4",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 3673935,
+      "avgBitrateKbps": 3918.9,
+      "sha256": "33ca24db7230b13db648a7479ca3a0e7c1aae19f6c5f1c019436f2da55bd7e77",
+      "audioStreams": 0,
+      "vmaf": 88.33,
+      "ssim": 0.84439,
+      "psnrDb": 29.69,
+      "recommendedUsage": "Default balanced web delivery"
+    },
+    "mobile_opt_webm": {
+      "assetId": "mobile_opt_webm",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-mobile-optimized.webm",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-mobile-optimized.webm",
+      "orientation": "mobile",
+      "tier": "optimized",
+      "resolution": [
+        1080,
+        1920
+      ],
+      "aspectRatio": "9:16",
+      "fps": 30,
+      "frameCount": 225,
+      "durationSec": 7.5,
+      "codec": "vp9",
+      "container": "matroska,webm",
+      "mimeType": "video/webm",
+      "pixFmt": "yuv420p",
+      "colorMetadata": {
+        "space": "bt709",
+        "range": "tv",
+        "primaries": "bt709"
+      },
+      "sizeBytes": 3871447,
+      "avgBitrateKbps": 4129.5,
+      "sha256": "8819a1fd3d1cf9128a7f5af38005c302dc80f95c550f6fbae371c7b3d89cec62",
+      "audioStreams": 0,
+      "vmaf": 88.07,
+      "ssim": 0.86466,
+      "psnrDb": 31.28,
+      "recommendedUsage": "Default balanced web delivery"
+    }
+  },
+  "posters": {
+    "desktop_initial": {
+      "assetId": "poster_desktop_initial",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-desktop-initial.webp",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-desktop-initial.webp",
+      "orientation": "desktop",
+      "posterType": "initial",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "format": "image/webp",
+      "sizeBytes": 3776,
+      "sha256": "ac967f3c1985ed6aae0abad8874534ebd37f98c3c1ede25b3f983e76f3892d2a",
+      "sourceFrame": "frame_0001.png"
+    },
+    "mobile_initial": {
+      "assetId": "poster_mobile_initial",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-mobile-initial.webp",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-mobile-initial.webp",
+      "orientation": "mobile",
+      "posterType": "initial",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "format": "image/webp",
+      "sizeBytes": 3776,
+      "sha256": "0099c1632c06ad4a3d861acd45e415d9d05fa361081400107debc43875d69643",
+      "sourceFrame": "frame_0001.png"
+    },
+    "desktop_final": {
+      "assetId": "poster_desktop_final",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-desktop-final.webp",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-desktop-final.webp",
+      "orientation": "desktop",
+      "posterType": "final",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "format": "image/webp",
+      "sizeBytes": 215776,
+      "sha256": "52864a47f75828b29777bb2fa4a40463f4a51f3b94decbf5850551e783f9002f",
+      "sourceFrame": "frame_0225.png"
+    },
+    "mobile_final": {
+      "assetId": "poster_mobile_final",
+      "localRelativePath": "cinematic/.renders/awakening/gate-b2/delivery/datronix-awakening-mobile-final.webp",
+      "intendedPublicPath": "/assets/cinematic/datronix-awakening-mobile-final.webp",
+      "orientation": "mobile",
+      "posterType": "final",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "format": "image/webp",
+      "sizeBytes": 200060,
+      "sha256": "7538979c494cf5516460977a40c31a21b6d44afc1fd48fa0ad733d96e814bc42",
+      "sourceFrame": "frame_0225.png"
+    }
+  },
+  "audioOptional": {
+    "wavMaster": {
+      "file": "datronix-awakening-audio-original.wav",
+      "container": "wav",
+      "sizeBytes": 1440044,
+      "sizeMB": 1.373,
+      "sizeDecimalMB": 1.44,
+      "durationSec": 7.5,
+      "avgBitrateKbps": 1536.0,
+      "audioStreams": 1,
+      "sha256": "3e01a72c3c1b58559ebedf2af9682d6fb5dd961b2a2920dff7b95a07a6f799a7"
+    },
+    "opusCandidate": {
+      "file": "datronix-awakening-audio-optimized.webm",
+      "container": "matroska,webm",
+      "sizeBytes": 106306,
+      "sizeMB": 0.101,
+      "sizeDecimalMB": 0.106,
+      "durationSec": 7.508,
+      "avgBitrateKbps": 113.3,
+      "audioStreams": 1,
+      "sha256": "c1e387ec74ccead7070daf4af60ff0f7c827dba899d91120a864952dc713fd0d"
+    }
+  },
+  "policies": {
+    "selectionPolicy": "Download single variant only based on viewport (<1024px mobile vs desktop) and tier/network heuristic.",
+    "codecPolicy": "Prefer VP9 WebM when smaller/supported; fall back cleanly to High@4.1 MP4 (or default MP4 for Apple/Safari universality).",
+    "lowBandwidthAndReducedMotion": "Bypass video cleanly when prefers-reduced-motion, navigator.connection.saveData, or balanced/fallback tier; show final calibrated poster or interactive hero directly.",
+    "cachingPolicy": "Content-hashed filenames in public/assets/cinematic/ with Cache-Control: public, max-age=31536000, immutable."
+  }
+}

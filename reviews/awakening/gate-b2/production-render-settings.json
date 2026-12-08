@@ -1,0 +1,22 @@
+{
+  "resolutionDesktop": [
+    1920,
+    1080
+  ],
+  "resolutionMobile": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "totalFrames": 225,
+  "samples": 64,
+  "useAdaptiveSampling": true,
+  "adaptiveThreshold": 0.02,
+  "denoiser": "OPENIMAGEDENOISE",
+  "pixelFilterType": "BLACKMAN_HARRIS",
+  "pixelFilterWidth": 1.25,
+  "motionBlur": true,
+  "motionBlurShutterActs1To4": 0.3,
+  "motionBlurShutterRevelationEnd": 0.03,
+  "measuredDesktopSecPerFrame": 19.7
+}

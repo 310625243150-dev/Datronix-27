@@ -1,0 +1,54 @@
+{
+  "browser": "Chromium (Playwright Vulkan RTX 5050 Windows)",
+  "note": "Isolated HTML5 <video> verification only; production website Next.js integration remains pending Gate C.",
+  "results": {
+    "desktop_hq_h264": {
+      "dlMs": 38,
+      "totalMs": 1175,
+      "w": 1920,
+      "h": 1080,
+      "dur": 7.5,
+      "ct": 7.466666,
+      "droppedFrames": 0,
+      "meanLumaBrowser": 36.4,
+      "meanLumaMaster": 36.2,
+      "rmseVsMaster": 13.14
+    },
+    "desktop_opt_h264": {
+      "dlMs": 20,
+      "totalMs": 530,
+      "w": 1920,
+      "h": 1080,
+      "dur": 7.5,
+      "ct": 7.466666,
+      "droppedFrames": 0,
+      "meanLumaBrowser": 36.42,
+      "meanLumaMaster": 36.2,
+      "rmseVsMaster": 13.65
+    },
+    "desktop_opt_vp9": {
+      "dlMs": 22,
+      "totalMs": 294,
+      "w": 1920,
+      "h": 1080,
+      "dur": 7.5,
+      "ct": 7.466666,
+      "droppedFrames": 0,
+      "meanLumaBrowser": 36.47,
+      "meanLumaMaster": 36.2,
+      "rmseVsMaster": 12.71
+    },
+    "mobile_opt_h264": {
+      "dlMs": 14,
+      "totalMs": 550,
+      "w": 900,
+      "h": 1600,
+      "dur": 7.5,
+      "ct": 7.466666,
+      "droppedFrames": 0,
+      "meanLumaBrowser": 47.3,
+      "meanLumaMaster": 47.2,
+      "rmseVsMaster": 12.03
+    }
+  }
+}

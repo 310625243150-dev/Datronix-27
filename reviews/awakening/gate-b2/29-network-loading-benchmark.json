@@ -1,0 +1,85 @@
+{
+  "note": "Simulated Chrome DevTools Protocol (CDP) throughput limits over localhost HTTP.",
+  "benchmarks": [
+    {
+      "variant": "desktop_opt",
+      "file": "datronix-awakening-desktop-optimized.mp4",
+      "sizeMB": 4.465,
+      "simulatedMbps": 2,
+      "latencyMs": 80,
+      "ttfbMetaMs": 236,
+      "firstFrameMs": 246,
+      "canPlayThroughMs": 2334
+    },
+    {
+      "variant": "mobile_opt",
+      "file": "datronix-awakening-mobile-optimized.mp4",
+      "sizeMB": 3.504,
+      "simulatedMbps": 2,
+      "latencyMs": 80,
+      "ttfbMetaMs": 241,
+      "firstFrameMs": 253,
+      "canPlayThroughMs": 1836
+    },
+    {
+      "variant": "desktop_opt",
+      "file": "datronix-awakening-desktop-optimized.mp4",
+      "sizeMB": 4.465,
+      "simulatedMbps": 5,
+      "latencyMs": 50,
+      "ttfbMetaMs": 126,
+      "firstFrameMs": 140,
+      "canPlayThroughMs": 168
+    },
+    {
+      "variant": "mobile_opt",
+      "file": "datronix-awakening-mobile-optimized.mp4",
+      "sizeMB": 3.504,
+      "simulatedMbps": 5,
+      "latencyMs": 50,
+      "ttfbMetaMs": 124,
+      "firstFrameMs": 134,
+      "canPlayThroughMs": 136
+    },
+    {
+      "variant": "desktop_opt",
+      "file": "datronix-awakening-desktop-optimized.mp4",
+      "sizeMB": 4.465,
+      "simulatedMbps": 10,
+      "latencyMs": 30,
+      "ttfbMetaMs": 76,
+      "firstFrameMs": 92,
+      "canPlayThroughMs": 92
+    },
+    {
+      "variant": "mobile_opt",
+      "file": "datronix-awakening-mobile-optimized.mp4",
+      "sizeMB": 3.504,
+      "simulatedMbps": 10,
+      "latencyMs": 30,
+      "ttfbMetaMs": 78,
+      "firstFrameMs": 90,
+      "canPlayThroughMs": 91
+    },
+    {
+      "variant": "desktop_opt",
+      "file": "datronix-awakening-desktop-optimized.mp4",
+      "sizeMB": 4.465,
+      "simulatedMbps": 25,
+      "latencyMs": 15,
+      "ttfbMetaMs": 44,
+      "firstFrameMs": 58,
+      "canPlayThroughMs": 58
+    },
+    {
+      "variant": "mobile_opt",
+      "file": "datronix-awakening-mobile-optimized.mp4",
+      "sizeMB": 3.504,
+      "simulatedMbps": 25,
+      "latencyMs": 15,
+      "ttfbMetaMs": 46,
+      "firstFrameMs": 57,
+      "canPlayThroughMs": 59
+    }
+  ]
+}

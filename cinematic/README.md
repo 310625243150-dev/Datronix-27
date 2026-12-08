@@ -16,7 +16,31 @@ Both the offline Blender pipeline and the live React Three Fiber scene read from
 ## Current Environment Audit Status
 - **Blender:** Verified **Blender 5.3.0** (`NVIDIA GeForce RTX 5050 Laptop GPU`, `OPTIX` backend).
 - **FFmpeg / FFprobe:** Verified **FFmpeg 9.1** & **FFprobe 9.1**.
-- **Approval Gate Status:** **Gate B1.1 Refined Previsualization Complete on `feature/awakening-cinematic`** (awaiting owner review before Gate B2 production renders & Gate C website integration).
+- **Approval Gate Status:** **Gate B2 Final Cinematic Production & Delivery Optimization Complete on `feature/awakening-cinematic`** (awaiting owner approval before Gate C website integration).
+
+## Gate B2 Production & Delivery Pipeline (`scripts/render_awakening_gate_b2.py`, `scripts/build_gate_b2_delivery_and_qa.py`)
+```bash
+# 1. Verify B1.2 dependency hashes, reuse F166-F225, and render boundary checks
+blender -b --python cinematic/scripts/render_awakening_gate_b2.py -- --mode preflight-and-reuse
+blender -b --python cinematic/scripts/render_awakening_gate_b2.py -- --mode render-checks
+
+# 2. Render remaining F001-F165 Full-HD (1920x1080 & 1080x1920 @ 30 FPS) masters atomically
+blender -b --python cinematic/scripts/render_awakening_gate_b2.py -- --mode render --comp desktop --start 1 --end 165 --batch-size 20
+blender -b --python cinematic/scripts/render_awakening_gate_b2.py -- --mode render --comp mobile --start 1 --end 165 --batch-size 20
+
+# 3. Validate 225+225 PNG masters, benchmark H.264/VP9/AV1, build WebP posters & run browser/CDP/crossfade QA
+python cinematic/scripts/build_gate_b2_delivery_and_qa.py --stage validate-masters
+python cinematic/scripts/build_gate_b2_delivery_and_qa.py --stage encode-and-benchmark
+python cinematic/scripts/build_gate_b2_delivery_and_qa.py --stage browser-network-crossfade
+```
+
+## Gate B1.2 Photometric Calibration Reference (`build_awakening_gate_b1_2.py`)
+```bash
+blender -b --python cinematic/build_awakening_gate_b1_2.py -- --mode setup
+blender -b --python cinematic/build_awakening_gate_b1_2.py -- --mode render-f225 --comp both
+blender -b --python cinematic/build_awakening_gate_b1_2.py -- --mode render-tail --comp both
+python cinematic/build_gate_b1_2_diagnostics_and_handoff.py --stage full-qa
+```
 
 ## Gate B1.1 Refined Awakening Pipeline (`build_awakening_gate_b1_1.py`)
 ```bash

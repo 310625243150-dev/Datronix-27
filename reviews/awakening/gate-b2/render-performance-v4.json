@@ -1,0 +1,195 @@
+{
+  "gateVersion": "2.0.0-gate-b2",
+  "desktop": {
+    "reusedFrames": 60,
+    "newlyRenderedFrames": 165,
+    "newElapsedSec": 2354.96,
+    "avgNewSecPerFrame": 14.27,
+    "peakVramMiB": 4518
+  },
+  "mobile": {
+    "reusedFrames": 60,
+    "newlyRenderedFrames": 165,
+    "newElapsedSec": 2662.97,
+    "avgNewSecPerFrame": 16.14,
+    "peakVramMiB": 4507
+  },
+  "finalCrossfade": {
+    "desktop": {
+      "mp4": {
+        "file": "24-desktop-final-crossfade.mp4",
+        "container": "mov,mp4,m4a,3gp,3g2,mj2",
+        "sizeBytes": 6783926,
+        "sizeMB": 6.47,
+        "sizeDecimalMB": 6.784,
+        "durationSec": 3.3,
+        "avgBitrateKbps": 16445.9,
+        "audioStreams": 0,
+        "codec": "h264",
+        "profile": "High",
+        "level": 41,
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "nbFrames": 99,
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "colorPrimaries": null,
+        "colorTransfer": null,
+        "dar": null
+      },
+      "startXfadeLuma": 35.62,
+      "midXfadeLuma": 38.25,
+      "endXfadeLuma": 35.05,
+      "webglTailLuma": 35.37,
+      "maxFrameLumaStep": 0.53,
+      "delivF225Stats": {
+        "full": {
+          "mean": 35.39,
+          "p5": 12.13,
+          "p50": 14.63,
+          "p95": 152.69,
+          "p99": 228.3,
+          "rms": 46.72,
+          "clip253Pct": 0.0102
+        },
+        "brain": {
+          "mean": 87.63,
+          "p5": 23.27,
+          "p50": 63.77,
+          "p95": 223.14,
+          "p99": 241.67,
+          "rms": 63.06,
+          "clip253Pct": 0.0408
+        },
+        "bg": {
+          "mean": 19.1,
+          "p5": 12.13,
+          "p50": 12.84,
+          "p95": 36.69,
+          "p99": 144.44,
+          "rms": 22.52,
+          "clip253Pct": 0.0006
+        }
+      },
+      "webglStats": {
+        "full": {
+          "mean": 35.05,
+          "p5": 7.32,
+          "p50": 16.23,
+          "p95": 141.56,
+          "p99": 233.39,
+          "rms": 46.18,
+          "clip253Pct": 0.0137
+        },
+        "brain": {
+          "mean": 81.43,
+          "p5": 25.5,
+          "p50": 54.13,
+          "p95": 225.28,
+          "p99": 245.62,
+          "rms": 62.84,
+          "clip253Pct": 0.0528
+        },
+        "bg": {
+          "mean": 20.59,
+          "p5": 7.03,
+          "p50": 13.29,
+          "p95": 58.86,
+          "p99": 151.4,
+          "rms": 26.2,
+          "clip253Pct": 0.0016
+        }
+      }
+    },
+    "mobile": {
+      "mp4": {
+        "file": "25-mobile-final-crossfade.mp4",
+        "container": "mov,mp4,m4a,3gp,3g2,mj2",
+        "sizeBytes": 5290396,
+        "sizeMB": 5.045,
+        "sizeDecimalMB": 5.29,
+        "durationSec": 3.3,
+        "avgBitrateKbps": 12825.2,
+        "audioStreams": 0,
+        "codec": "h264",
+        "profile": "High",
+        "level": 41,
+        "width": 1080,
+        "height": 1920,
+        "fps": "30/1",
+        "nbFrames": 99,
+        "pixFmt": "yuv420p",
+        "colorSpace": "bt709",
+        "colorRange": "tv",
+        "colorPrimaries": null,
+        "colorTransfer": null,
+        "dar": null
+      },
+      "startXfadeLuma": 46.0,
+      "midXfadeLuma": 48.77,
+      "endXfadeLuma": 47.85,
+      "webglTailLuma": 47.35,
+      "maxFrameLumaStep": 0.52,
+      "delivF225Stats": {
+        "full": {
+          "mean": 45.57,
+          "p5": 16.96,
+          "p50": 20.88,
+          "p95": 179.48,
+          "p99": 234.29,
+          "rms": 51.57,
+          "clip253Pct": 0.0497
+        },
+        "brain": {
+          "mean": 114.06,
+          "p5": 40.15,
+          "p50": 96.37,
+          "p95": 230.49,
+          "p99": 247.83,
+          "rms": 61.84,
+          "clip253Pct": 0.1699
+        },
+        "bg": {
+          "mean": 24.93,
+          "p5": 16.82,
+          "p50": 17.96,
+          "p95": 46.0,
+          "p99": 155.27,
+          "rms": 21.63,
+          "clip253Pct": 0.0135
+        }
+      },
+      "webglStats": {
+        "full": {
+          "mean": 47.85,
+          "p5": 11.08,
+          "p50": 24.04,
+          "p95": 186.34,
+          "p99": 241.12,
+          "rms": 53.46,
+          "clip253Pct": 0.0382
+        },
+        "brain": {
+          "mean": 119.72,
+          "p5": 51.28,
+          "p50": 98.32,
+          "p95": 238.11,
+          "p99": 249.14,
+          "rms": 61.66,
+          "clip253Pct": 0.158
+        },
+        "bg": {
+          "mean": 26.18,
+          "p5": 10.79,
+          "p50": 19.48,
+          "p95": 61.45,
+          "p99": 132.37,
+          "rms": 23.37,
+          "clip253Pct": 0.0021
+        }
+      }
+    }
+  }
+}

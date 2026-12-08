@@ -1,0 +1,32 @@
+{
+  "desktop": {
+    "totalExpected": 225,
+    "reusedOrExisting": 6,
+    "newlyRendered": 159,
+    "failed": [],
+    "remaining": 0,
+    "lastCompletedFrame": 163,
+    "currentAct": "Act IV (Awakening)",
+    "avgSecPerFrame": 13.95,
+    "etaMinutes": 0.0,
+    "elapsedSec": 2222.45,
+    "peakVramMiB": 4518,
+    "peakTempC": 59.9,
+    "gpuBackend": "OPTIX"
+  },
+  "mobile": {
+    "totalExpected": 225,
+    "reusedOrExisting": 6,
+    "newlyRendered": 159,
+    "failed": [],
+    "remaining": 0,
+    "lastCompletedFrame": 163,
+    "currentAct": "Act IV (Awakening)",
+    "avgSecPerFrame": 15.65,
+    "etaMinutes": 0.0,
+    "elapsedSec": 2491.87,
+    "peakVramMiB": 4507,
+    "peakTempC": 60.2,
+    "gpuBackend": "OPTIX"
+  }
+}
